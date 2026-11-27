@@ -8,7 +8,7 @@ const defaultGlobalConfigSettings: RecursiveRequired<SystemSettings.all> = {
   app: {
     colorMode: 'light',
     useLocale: 'zh_CN',
-    whiteRoute: ['login'],
+    whiteRoute: ['login', 'register', 'forgotPassword'],
     pageAnimate: 'ma-slide-down',
     enableWatermark: false,
     primaryColor: '#2563EB',

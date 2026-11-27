@@ -43,13 +43,14 @@ final class UserRepository extends IRepository
             unset($params['nickname']);
         }
 
-        $query->with(['profile', 'adminSetting']);
+        $query->with(['profile', 'adminSetting', 'roles:id,code']);
         return parent::handleSearch($query, $params);
     }
 
     public function handleItems(Collection $items): Collection
     {
         foreach ($items as $item) {
+            $item->appendRoleCodesForAdminList();
             $item->setHidden(['profile', 'adminSetting', 'password']);
             foreach ($item->adminSetting?->toArray() ?? [] as $k => $v) {
                 if ($k == 'id') continue;

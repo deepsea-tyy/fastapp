@@ -7,6 +7,7 @@ namespace App\Http\Admin\Request\Permission;
 
 use App\Common\Request\Traits\HttpMethodTrait;
 use App\Common\Request\Traits\NoAuthorizeTrait;
+use App\Model\Permission\Role;
 use Hyperf\Validation\Request\FormRequest;
 
 class RoleRequest extends FormRequest
@@ -23,6 +24,7 @@ class RoleRequest extends FormRequest
                 'string',
                 'max:60',
                 'regex:/^[a-zA-Z0-9_]+$/',
+                'not_in:' . Role::CODE_SUPER_ADMIN,
             ],
             'data_scope' => 'nullable|integer|in:1,2,3,4,5',
             'status' => 'sometimes|integer|in:1,2',

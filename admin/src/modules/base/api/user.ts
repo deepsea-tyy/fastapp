@@ -1,5 +1,6 @@
 
 import type { PageList, ResponseStruct } from '#/global'
+import { SUPER_ADMIN_ROLE_CODE } from './role.ts'
 
 export interface UserVo {
   id?: number
@@ -17,6 +18,13 @@ export interface UserVo {
   login_time?: string
   remark?: string
   password?: string
+  /** 管理端列表下发的角色标识，用于只认 code 的超管判断 */
+  role_codes?: string[]
+}
+
+/** 用户行是否超管：只认 role_codes 含 SUPER_ADMIN_ROLE_CODE */
+export function isSuperAdminUser(row?: Pick<UserVo, 'role_codes'> | null): boolean {
+  return !!row?.role_codes?.includes(SUPER_ADMIN_ROLE_CODE)
 }
 
 export interface UserSearchVo {

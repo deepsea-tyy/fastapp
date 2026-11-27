@@ -89,7 +89,7 @@ final class User extends Model
 
     public function deleted(Deleted $event): void
     {
-        $this->getRoles()?->detach();
+        $this->roles()->detach();
         $this->adminSetting?->delete();
         $this->profile?->delete();
     }
@@ -116,14 +116,37 @@ final class User extends Model
         $this->password = 123456;
     }
 
-    public function isSuperAdmin(): ?bool
+    public function isSuperAdmin(): bool
     {
-        return $this->getRoles()?->contains('code', 'SuperAdmin');
+        if ($this->relationLoaded('roles')) {
+            return $this->roles->contains('code', Role::CODE_SUPER_ADMIN);
+        }
+        return $this->roles()->where('code', Role::CODE_SUPER_ADMIN)->exists();
     }
 
-    public function getRoles(): ?Collection
+    /** 管理端用户列表：下发 role_codes，不暴露 roles 关联 */
+    public function appendRoleCodesForAdminList(): void
     {
-        return $this->roles()->get();
+        $this->setAttribute(
+            'role_codes',
+            $this->relationLoaded('roles')
+                ? $this->roles->pluck('code')->values()->all()
+                : []
+        );
+        $this->makeHidden('roles');
+    }
+
+    /**
+     * 读角色：关联已 load 时用内存，否则查库。写操作只用 roles()。
+     *
+     * @return Collection<int, Role>
+     */
+    public function rolesForAuth(): Collection
+    {
+        if ($this->relationLoaded('roles')) {
+            return $this->roles->where('status', Status::Normal)->values();
+        }
+        return $this->roles()->where('status', Status::Normal)->get();
     }
 
     /**
@@ -142,8 +165,11 @@ final class User extends Model
             ->values();
     }
 
-    public function hasPermission(string $permission): ?bool
+    public function hasPermission(string $permission): bool
     {
-        return $this->getRoles()?->whereRelation('menus', 'name', $permission)->exists();
+        return $this->roles()
+            ->where('status', Status::Normal)
+            ->whereRelation('menus', 'name', $permission)
+            ->exists();
     }
 }

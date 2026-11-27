@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Admin\Service;
 
+use App\Common\AttachmentMediaProbe;
 use App\Common\IService;
+use App\Common\Tools;
 use App\Common\Upload\FileStorage;
 use App\Common\Upload\StoredFile;
 use App\Model\Attachment;
@@ -64,10 +66,21 @@ final class AttachmentService extends IService
 
     private function createFromStoredFile(StoredFile $file, int $userId, string $originName): Attachment
     {
-        return $this->repository->create(array_merge($file->toArray(), [
+        $row = array_merge($file->toArray(), [
             'created_by' => $userId,
             'origin_name' => $originName,
             'source' => 1,
-        ]));
+        ]);
+        unset($row['storage_path']);
+        $abs = Tools::storage_path(ltrim((string) (parse_url($file->publicUrl(), PHP_URL_PATH) ?: ''), '/'));
+        $meta = AttachmentMediaProbe::forUpload($abs, (string) $file->suffix, (string) $file->mimeType);
+        if ($meta['image_wh']) {
+            $row['image_wh'] = $meta['image_wh'];
+        }
+        if ($meta['duration_ms']) {
+            $row['duration_ms'] = $meta['duration_ms'];
+        }
+
+        return $this->repository->create($row);
     }
 }

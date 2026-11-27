@@ -31,6 +31,12 @@ use Hyperf\DbConnection\Model\Model;
  */
 final class Role extends Model
 {
+    /** 最高权限角色标识（只认 code，禁止用固定用户/角色主键 id） */
+    public const CODE_SUPER_ADMIN = 'SuperAdmin';
+
+    /** 管理端注册默认角色标识 */
+    public const CODE_REGISTER_DEFAULT = 'admin';
+
     /**
      * The table associated with the model.
      */
@@ -54,6 +60,11 @@ final class Role extends Model
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
+
+    public function isSuperAdminRole(): bool
+    {
+        return $this->code == self::CODE_SUPER_ADMIN;
+    }
 
     /**
      * 通过中间表获取菜单.

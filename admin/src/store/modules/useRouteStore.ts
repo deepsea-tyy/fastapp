@@ -10,7 +10,7 @@ const useRouteStore = defineStore(
         const routesRaw = ref<RouteRecordRaw[]>([])
 
         async function initRoutes(router: Router, menus: any[]) {
-            const menuRoutes = menuToRoutes(menus)
+            const menuRoutes = menuToRoutes(menus ?? [])
             const home = firstMenuRoute(menuRoutes)
             const layout = rootLayout(home?.path ?? NOT_FOUND_PATH)
 

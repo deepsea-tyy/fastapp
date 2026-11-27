@@ -29,6 +29,15 @@ function hide() {
   dropdownRef.value?.hide()
 }
 
+function releasePopperFocus() {
+  const active = document.activeElement
+  if (!(active instanceof HTMLElement))
+    return
+  if (!active.closest('.v-popper__popper'))
+    return
+  active.blur()
+}
+
 const dropdownClass = computed(() => {
   return mergeClassName([
     'min-w-[13rem] p-1.5',
@@ -54,6 +63,7 @@ defineExpose({
     :popper-triggers="props.triggers.includes('click') ? undefined : ['hover']"
     :dispose-timeout="null"
     @show="emit('show')"
+    @hide="releasePopperFocus"
   >
     <slot />
     <template #popper>

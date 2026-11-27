@@ -1,6 +1,6 @@
 
 import type { MaProTableColumns, MaProTableExpose } from '@/components/ma-pro-table'
-import type { UserVo } from '~/base/api/user.ts'
+import { isSuperAdminUser, type UserVo } from '~/base/api/user.ts'
 import type { UseDrawerExpose } from '@/hooks/useDrawer.ts'
 
 import defaultAvatar from '/defaultAvatar.jpg'
@@ -9,21 +9,21 @@ import { useMessage } from '@/hooks/useMessage.ts'
 import { deleteByIds, resetPassword } from '~/base/api/user.ts'
 import { ResultCode } from '@/utils/ResultCode.ts'
 import hasAuth from '@/utils/permission/hasAuth.ts'
-import {formatFileUrl} from "@/utils/common.ts";
+import { formatFileUrl } from '@/utils/common.ts'
 
 export default function getTableColumns(drawer: UseDrawerExpose, formRef: any, t: any): MaProTableColumns[] {
   const dictStore = useDictStore()
   const msg = useMessage()
 
   const showBtn = (auth: string | string[], row: UserVo) => {
-    return hasAuth(auth) && row.id !== 1
+    return hasAuth(auth) && !isSuperAdminUser(row)
   }
 
   return [
     // 多选列
     { type: 'selection', showOverflowTooltip: false, label: () => t('crud.selection'),
-      cellRender: ({ row }): any => row.id === 1 ? '-' : undefined,
-      selectable: (row: UserVo) => ![1].includes(row.id as number),
+      cellRender: ({ row }): any => isSuperAdminUser(row) ? '-' : undefined,
+      selectable: (row: UserVo) => !isSuperAdminUser(row),
     },
     // 索引序号列
     { type: 'index' },
@@ -83,7 +83,7 @@ export default function getTableColumns(drawer: UseDrawerExpose, formRef: any, t
             onClick: ({ row }, proxy: MaProTableExpose) => {
               msg.delConfirm(t('crud.delDataMessage')).then(async () => {
                 const response = await deleteByIds([row.id])
-                if (response.code === ResultCode.SUCCESS) {
+                if (response.code == ResultCode.SUCCESS) {
                   msg.success(t('crud.delSuccess'))
                   proxy.refresh()
                 }
@@ -108,7 +108,7 @@ export default function getTableColumns(drawer: UseDrawerExpose, formRef: any, t
             onClick: ({ row }) => {
               msg.confirm(t('baseUserManage.setPassword')).then(async () => {
                 const response = await resetPassword(row.id)
-                if (response.code === ResultCode.SUCCESS) {
+                if (response.code == ResultCode.SUCCESS) {
                   msg.success(t('baseUserManage.setPasswordSuccess'))
                 }
               })
@@ -116,7 +116,7 @@ export default function getTableColumns(drawer: UseDrawerExpose, formRef: any, t
           },
           {
             name: 'noAllowSuperAdmin',
-            show: ({ row }) => row.id === 1,
+            show: ({ row }) => isSuperAdminUser(row),
             disabled: () => true,
             text: () => t('crud.superAdminNoEdit'),
           },

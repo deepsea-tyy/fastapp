@@ -117,7 +117,7 @@ async function handleEnable() {
       enableSetup.value = false
       enableCode.value = ''
       secretData.value = null
-      await userStore.requestUserInfo()
+      await userStore.requestUserInfo(true)
     }
   }
   catch (error: any) {
@@ -139,7 +139,7 @@ async function handleDisable() {
     if (response.code === 200) {
       msg.success(t('google2faDisableSuccess'))
       disableCode.value = ''
-      await userStore.requestUserInfo()
+      await userStore.requestUserInfo(true)
     }
   }
   catch (error: any) {

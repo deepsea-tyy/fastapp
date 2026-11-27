@@ -60,12 +60,17 @@ const maDrawer: UseDrawerExpose = useDrawer({
       }).catch()
     }
     else {
+      if (setFormRef.value?.isReadOnly?.()) {
+        maDrawer.close()
+        okLoadingState(false)
+        return
+      }
       const elForm = setFormRef.value.maForm.getElFormRef()
       // 验证通过后
       elForm.validate().then(() => {
         // 设置角色
         setFormRef.value.saveUserRole().then((res: any) => {
-          res.code === ResultCode.SUCCESS ? msg.success(t('baseUserManage.setRoleSuccess')) : msg.error(res.message)
+          res.code == ResultCode.SUCCESS ? msg.success(t('baseUserManage.setRoleSuccess')) : msg.error(res.message)
           maDrawer.close()
         }).catch((err: any) => {
           msg.alertError(err)

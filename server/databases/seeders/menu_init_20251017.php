@@ -40,11 +40,15 @@ class MenuInit20251017 extends Seeder
             'user_type' => '100',
             'status' => 1,
         ]);
-        $role = Role::query()->firstOrCreate([
-            'name' => '超级管理员',
-            'code' => 'SuperAdmin',
-        ]);
-        $entity->roles()->sync($role);
+        $role = Role::query()->firstOrCreate(
+            ['code' => Role::CODE_SUPER_ADMIN],
+            [
+                'name' => '超级管理员',
+                'status' => 1,
+                'data_scope' => 1,
+            ]
+        );
+        $entity->roles()->sync([$role->id]);
         Db::table('rules')->firstOrCreate([
             'v0' => 'admin',
             'v1' => 'superAdmin',

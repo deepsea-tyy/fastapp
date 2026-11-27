@@ -5,11 +5,11 @@ import { useI18n } from 'vue-i18n'
 import useUserStore from '@/store/modules/useUserStore.ts'
 import useHttp from '@/hooks/auto-imports/useHttp.ts'
 import type { ResponseStruct } from '#/global'
+import { loginInputClass } from '../useLoginEmailForm.ts'
 
 const { t } = useI18n()
 const isProduction: boolean = import.meta.env.MODE === 'production'
 const userStore = useUserStore()
-const router = useRouter()
 const isFormSubmit = ref(false)
 const needGoogle2fa = ref(false)
 const captchaImage = ref('')
@@ -26,8 +26,6 @@ const form = reactive<{
   vcode: isProduction ? '' : '1234',
   google2fa_code: '',
 })
-
-const inputClass = '!bg-white !text-black !ring-gray-2 !focus-ring-[rgb(var(--ui-primary))] !placeholder-stone-4'
 
 async function getCaptcha() {
   const res: ResponseStruct<{ code: string; image: string }> = await useHttp().get(
@@ -79,21 +77,15 @@ function buildSubmitData() {
 }
 
 async function handleLoginSuccess(userData: any) {
-  if (userData?.verify_again === 'google2fa_code' && !needGoogle2fa.value) {
-    needGoogle2fa.value = true
-    // 切换到 Google 2FA 模式时，保留验证码，只清空 Google 2FA 码
-    form.google2fa_code = ''
-    // 如果验证码为空，重新获取
-    if (!form.vcode && isProduction) {
-      getCaptcha()
+  if (userData?.verify_again) {
+    if (userData.verify_again == 'google2fa_code' && !needGoogle2fa.value) {
+      needGoogle2fa.value = true
+      form.google2fa_code = ''
+      if (!form.vcode && isProduction)
+        getCaptcha()
+      nextTick(() => google2faInputRef.value?.el?.focus())
     }
-    nextTick(() => google2faInputRef.value?.el?.focus())
     return
-  }
-
-  if (userData && !userData.verify_again) {
-    const redirect = router.currentRoute.value.query?.redirect
-    await router.push({ path: typeof redirect === 'string' && redirect ? redirect : '/' })
   }
 
   needGoogle2fa.value = false
@@ -144,7 +136,7 @@ onMounted(() => {
       </div>
       <m-input
         v-model="form.username"
-        :class="inputClass"
+        :class="loginInputClass"
         name="username"
         :placeholder="t('loginForm.usernamePlaceholder')"
         @blur="validateField"
@@ -156,7 +148,7 @@ onMounted(() => {
       </div>
       <m-input
         v-model="form.password"
-        :class="inputClass"
+        :class="loginInputClass"
         name="password"
         type="password"
         :placeholder="t('loginForm.passwordPlaceholder')"
@@ -169,7 +161,7 @@ onMounted(() => {
       </div>
       <m-input
         v-model="form.vcode"
-        :class="inputClass"
+        :class="loginInputClass"
         name="vcode"
         :placeholder="t('loginForm.codePlaceholder')"
         @blur="validateField"
@@ -193,7 +185,7 @@ onMounted(() => {
       <m-input
         ref="google2faInputRef"
         v-model="form.google2fa_code"
-        :class="inputClass"
+        :class="loginInputClass"
         name="google2fa_code"
         :placeholder="t('loginForm.google2fa_codePlaceholder')"
         :disabled="isFormSubmit"
@@ -203,7 +195,7 @@ onMounted(() => {
     <div class="mine-login-form-item mt-2">
       <m-button
         type="submit"
-        class="!bg-[rgb(var(--ui-primary))] !text-gray-1 !active-bg-[rgb(var(--ui-primary))] !hover-bg-[rgb(var(--ui-primary)/.75)]"
+        class="mine-login-submit"
         :class="isFormSubmit ? 'loading' : ''"
       >
         <ma-svg-icon
@@ -212,13 +204,13 @@ onMounted(() => {
         {{ t('loginForm.loginButton') }}
       </m-button>
     </div>
+    <div class="mine-login-form-links">
+      <RouterLink :to="{ name: 'register' }">
+        {{ t('loginForm.registerLink') }}
+      </RouterLink>
+      <RouterLink :to="{ name: 'forgotPassword' }">
+        {{ t('loginForm.forgotLink') }}
+      </RouterLink>
+    </div>
   </form>
 </template>
-
-<style scoped lang="scss">
-.loading {
-  @apply cursor-wait;
-
-  background-color: rgb(var(--ui-primary) / 45%) !important;
-}
-</style>

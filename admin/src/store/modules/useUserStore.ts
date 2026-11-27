@@ -1,10 +1,14 @@
 import useCache from '@/hooks/useCache.ts'
 import type { ResponseStruct } from '#/global'
 import useHttp from '@/hooks/auto-imports/useHttp.ts'
+import { ResultCode } from '@/utils/ResultCode.ts'
+import * as AccountApi from '~/base/api/account.ts'
+import type { AccountPayload } from '~/base/api/account.ts'
 import * as PermissionApi from '~/base/api/permission.ts'
 import type { MenuVo, RoleVo } from '~/base/api/permission.ts'
 import { recursionGetKey } from '@/utils/recursionGetKey.ts'
 import useWebSocketStore from './useWebSocketStore'
+import { hasSuperAdminRole } from '~/base/api/role.ts'
 
 export interface LoginParams {
   username: string
@@ -15,6 +19,7 @@ export interface LoginResult {
   access_token: string
   expire_at: number
   refresh_token: string
+  verify_again?: string
 }
 
 export interface UserInfo {
@@ -36,12 +41,12 @@ function logoutApi(): Promise<ResponseStruct<null>> {
   return useHttp().post('/admin/passport/logout')
 }
 
-/**
- * Passport login
- * @param data
- */
 function loginApi(data: LoginParams): Promise<ResponseStruct<LoginResult>> {
   return useHttp().post('/admin/passport/login', data)
+}
+
+function listPayload<T>(raw: unknown): T[] {
+  return Array.isArray(raw) ? raw : []
 }
 
 const useUserStore = defineStore(
@@ -83,64 +88,99 @@ const useUserStore = defineStore(
 
     async function refreshRole() {
       const res = await PermissionApi.getRoles()
-      setRoles(res.data)
+      setRoles(listPayload<RoleVo>(res.data))
     }
 
     async function refreshMenu() {
       const res = await PermissionApi.getMenus()
-      setMenu(res.data)
+      setMenu(listPayload<MenuVo>(res.data))
     }
 
-    async function login(data: { username: string, password: string, code: string, [key: string]: any }) {
-      await usePluginStore().callHooks('loginBefore', data)
-      return new Promise((resolve, reject) => {
-        loginApi(data).then(async (res) => {
-          token.value = res.data.access_token
-          cache.set('token', res.data.access_token)
-          cache.set('expire', useDayjs().unix() + res.data.expire_at, { exp: res.data.expire_at })
-          cache.set('refresh_token', res.data.refresh_token)
-          await usePluginStore().callHooks('login', { username: data.username, ...res.data })
-          // WebSocket 会通过 token watch 自动初始化
-          resolve(res.data)
-        }).catch((error) => {
-          reject(error)
-        })
-      })
+    async function persistLoginTokens(data: LoginResult, username = '') {
+      token.value = data.access_token
+      cache.set('token', data.access_token)
+      cache.set('expire', useDayjs().unix() + data.expire_at, { exp: data.expire_at })
+      cache.set('refresh_token', data.refresh_token)
+      await usePluginStore().callHooks('login', { username, ...data })
     }
-    async function requestUserInfo(): Promise<void> {
+
+    async function bootstrapSession(force = false): Promise<boolean> {
+      if (!force && getUserInfo())
+        return true
       try {
         const routeStore = useRouteStore()
         const { data } = await getInfo()
+        if (!data)
+          throw new Error('getInfo empty')
         setUserInfo(data)
-        if (data?.lang) {
+        if (data?.lang)
           setLanguage(data.lang)
-        }
         await refreshMenu()
         await refreshRole()
         await routeStore.initRoutes(router, getMenu())
         const codes: string[] = recursionGetKey(getMenu(), 'name')
-        getRoles().includes('SuperAdmin') && codes.unshift('*')
+        isSuperAdmin() && codes.unshift('*')
         setPermissions(codes)
         await usePluginStore().callHooks('getUserInfo', data)
+        return true
       }
-      // eslint-disable-next-line unused-imports/no-unused-vars
-      catch (e) {
+      catch {
         await logout()
+        return false
       }
+    }
+
+    async function enterSession(data: LoginResult, username: string) {
+      if (!data?.access_token)
+        return
+      await persistLoginTokens(data, username)
+      if (!await bootstrapSession(true))
+        return
+      const redirect = router.currentRoute.value.query?.redirect
+      const path = typeof redirect == 'string' && redirect ? redirect : '/'
+      await router.replace({ path })
+    }
+
+    async function runAuthEntry(
+      credentials: Record<string, unknown>,
+      request: () => Promise<ResponseStruct<LoginResult>>,
+    ): Promise<LoginResult> {
+      await usePluginStore().callHooks('loginBefore', credentials)
+      const res = await request()
+      if (res.code != ResultCode.SUCCESS)
+        throw res
+      if (res.data?.verify_again)
+        return res.data
+      const username = String(credentials.username ?? credentials.email ?? '')
+      await enterSession(res.data, username)
+      return res.data
+    }
+
+    async function login(data: { username: string, password: string, code: string, [key: string]: any }) {
+      return runAuthEntry(data, () => loginApi(data))
+    }
+
+    async function registerAndEnter(payload: AccountPayload) {
+      return runAuthEntry(
+        { username: payload.email.trim(), ...payload },
+        () => AccountApi.register(payload),
+      )
+    }
+
+    async function requestUserInfo(force = false) {
+      await bootstrapSession(force)
     }
 
     async function logout(redirect = router.currentRoute.value.fullPath) {
       await usePluginStore().callHooks('logout')
 
-      // 调用退出登录接口
       try {
         await logoutApi()
       } catch (error) {
-        // 即使接口失败也继续执行本地清理
+        //
       }
 
       useTabStore().clearTab()
-      // 退出登录时关闭 WebSocket 连接
       const wsStore = useWebSocketStore()
       wsStore.closeWebSocket()
       clearInfo()
@@ -199,6 +239,11 @@ const useUserStore = defineStore(
       return true
     }
 
+    /** 当前会话是否超管：只认角色标识 */
+    function isSuperAdmin(): boolean {
+      return hasSuperAdminRole(getRoles())
+    }
+
     async function clearCache() {
       await useHttp().get('/admin/user/clearCache')
     }
@@ -219,17 +264,19 @@ const useUserStore = defineStore(
       token,
       isLogin,
       login,
+      registerAndEnter,
+      requestUserInfo,
       logout,
       getDropdownMenu,
       setDropdownMenuState,
       clearCache,
       setLanguage,
       getLanguage,
-      requestUserInfo,
       getUserInfo,
       setPermissions,
       getPermissions,
       getRoles,
+      isSuperAdmin,
       getLocales,
       setLocales,
       getMenu,

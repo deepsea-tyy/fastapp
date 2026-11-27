@@ -264,10 +264,11 @@ class CurrentUser
      */
     public function resetPassword(int $id): bool
     {
-        $user = User::query()->find($id);
+        $user = User::query()->with('roles')->find($id);
         if (!$user) {
             return false;
         }
+        $this->assertUserMutable($user);
         $user->resetPassword();
         $user->save();
         return true;
@@ -313,7 +314,8 @@ class CurrentUser
      */
     public function grantRoles(int $userId, array $roleCodes): void
     {
-        $user = User::query()->findOrFail($userId);
+        $user = User::query()->with('roles')->findOrFail($userId);
+        $this->assertUserMutable($user);
         $roleIds = Role::query()->whereIn('code', $roleCodes)->pluck('id');
         $user->roles()->sync($roleIds);
         $this->clearCache($userId);
@@ -364,10 +366,11 @@ class CurrentUser
         $userProfileData = $this->extractUserProfileData($data);
 
         return Db::transaction(function () use ($id, $userData, $adminSettingData, $userProfileData, $withAdminSetting, $withProfile) {
-            $user = User::query()->find($id);
+            $user = User::query()->with('roles')->find($id);
             if (!$user) {
                 return null;
             }
+            $this->assertUserMutable($user);
 
             if (!empty($userData)) {
                 $user->update($userData);
@@ -408,8 +411,9 @@ class CurrentUser
         return Db::transaction(function () use ($ids) {
             $deletedCount = 0;
             foreach ($ids as $userId) {
-                $user = User::query()->find($userId);
+                $user = User::query()->with('roles')->find($userId);
                 if ($user) {
+                    $this->assertUserMutable($user);
                     $user->delete();
                     $this->clearCache($userId);
                     $deletedCount++;
@@ -455,10 +459,20 @@ class CurrentUser
             return false;
         }
         $user = $this->getCachedUser($userId, false, false);
-        return (bool)($user?->roles->contains('code', 'SuperAdmin'));
+        return (bool) $user?->isSuperAdmin();
     }
 
     // ========== 私有辅助方法 ==========
+
+    private function assertUserMutable(User $user): void
+    {
+        if ($user->isSuperAdmin()) {
+            throw new BusinessException(
+                code: ResultCode::FORBIDDEN,
+                message: '拥有 ' . Role::CODE_SUPER_ADMIN . ' 角色的用户不允许此操作'
+            );
+        }
+    }
 
     private function extractUserData(array $data): array
     {
@@ -503,8 +517,8 @@ class CurrentUser
             return $query;
         }
 
-        $roles = $user->getRoles()?->where('status', Status::Normal);
-        if (!$roles || $roles->isEmpty()) {
+        $roles = $user->rolesForAuth();
+        if ($roles->isEmpty()) {
             return $query->where('created_by', $user->id);
         }
 

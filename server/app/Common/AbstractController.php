@@ -10,17 +10,17 @@ use Hyperf\Context\ApplicationContext;
 
 abstract class AbstractController
 {
-    protected function success(mixed $data = [], ?string $message = null): Result
+    protected function success(mixed $data = null, ?string $message = null): Result
     {
         return new Result(ResultCode::SUCCESS, $message, $data);
     }
 
-    protected function error(?string $message = null, mixed $data = []): Result
+    protected function error(?string $message = null, mixed $data = null): Result
     {
         return new Result(ResultCode::FAIL, $message, $data);
     }
 
-    protected function json(ResultCode $code, mixed $data = [], ?string $message = null): Result
+    protected function json(ResultCode $code, mixed $data = null, ?string $message = null): Result
     {
         return new Result($code, $message, $data);
     }

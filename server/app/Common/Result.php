@@ -31,7 +31,8 @@ class Result implements Arrayable
         return [
             'code' => $this->code->value,
             'message' => $this->message,
-            'data' => $this->data ?: new \StdClass(),
+            // 空数组是合法列表回包，不能用 ?: 收成 {}（前端 .map 会挂）
+            'data' => empty($this->data) ? new \StdClass() : $this->data,
         ];
     }
 }

@@ -12,7 +12,7 @@ const globalConfigSettings: SystemSettings.all = {
     // 默认语言包：zh_CN | zh_TW | en 等
     useLocale: 'zh_CN',
     // 免登录校验的路由 name 列表
-    whiteRoute: ['login'],
+    whiteRoute: ['login', 'register', 'forgotPassword'],
     // 页面切换动画：ma-fade | ma-slide-right | ma-slide-left | ma-slide-down | ma-slide-up
     pageAnimate: 'ma-slide-right',
     // 是否开启全屏水印

@@ -16,6 +16,24 @@ const router = createRouter({
                 i18n: 'menu.login',
             },
         },
+        {
+            name: 'register',
+            path: '/register',
+            component: () => import('~/base/views/login/index.vue'),
+            meta: {
+                title: '注册',
+                i18n: 'menu.register',
+            },
+        },
+        {
+            name: 'forgotPassword',
+            path: '/forgot-password',
+            component: () => import('~/base/views/login/index.vue'),
+            meta: {
+                title: '忘记密码',
+                i18n: 'menu.forgotPassword',
+            },
+        },
     ],
 })
 
@@ -23,7 +41,7 @@ router.beforeEach(async (to, from, next) => {
     const settingStore = useSettingStore()
     const userStore = useUserStore()
     if (userStore.isLogin) {
-        if (to.name === 'login') {
+        if (to.name == 'login' || to.name == 'register' || to.name == 'forgotPassword') {
             next({
                 path: '/',
                 replace: true,

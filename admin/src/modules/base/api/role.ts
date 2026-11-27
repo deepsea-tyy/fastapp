@@ -11,6 +11,19 @@ export interface RoleVo {
   remark?: string
 }
 
+/** 与后端 Role::CODE_SUPER_ADMIN 一致；只认标识，不认角色 id */
+export const SUPER_ADMIN_ROLE_CODE = 'SuperAdmin'
+
+/** 角色行是否超管角色 */
+export function isSuperAdminRole(row?: Pick<RoleVo, 'code'> | null): boolean {
+  return row?.code == SUPER_ADMIN_ROLE_CODE
+}
+
+/** 会话角色码列表是否含超管 */
+export function hasSuperAdminRole(roleCodes: string[]): boolean {
+  return roleCodes.includes(SUPER_ADMIN_ROLE_CODE)
+}
+
 export interface RoleSearchVo {
   name?: string
   code?: string

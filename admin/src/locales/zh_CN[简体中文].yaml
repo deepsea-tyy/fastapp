@@ -10,6 +10,19 @@ loginForm:
   vcodePlaceholder: 请输入验证码
   google2fa_codePlaceholder: 请输入Google验证码
   welcomeBack: 欢迎回来
+  registerTitle: 注册账号
+  forgotTitle: 重置密码
+  registerLink: 注册
+  forgotLink: 忘记密码?
+  backToLogin: 返回登录
+  emailLabel: 邮箱
+  emailPlaceholder: 请输入邮箱
+  emailCodeLabel: 邮箱验证码
+  sendCode: 发送验证码
+  registerButton: 注册
+  resetButton: 重置密码
+  newPasswordPlaceholder: 请输入新密码
+  resetSuccess: 密码重置成功
 base:
   goHome: 回到首页
   settings:
@@ -96,6 +109,8 @@ menu:
   dashboard:report: 统计报表
   uc:logs: 日志
   login: 登录
+  register: 注册
+  forgotPassword: 忘记密码
   uc:message: 消息
   welcome: 欢迎页
   dashboard: 仪表盘

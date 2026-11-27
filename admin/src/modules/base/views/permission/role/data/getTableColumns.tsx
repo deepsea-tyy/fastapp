@@ -1,6 +1,6 @@
 
 import type { MaProTableColumns, MaProTableExpose } from '@/components/ma-pro-table'
-import type { RoleVo } from '~/base/api/role.ts'
+import { isSuperAdminRole, type RoleVo } from '~/base/api/role.ts'
 import type { UseDrawerExpose } from '@/hooks/useDrawer.ts'
 
 import { ElTag } from 'element-plus'
@@ -14,14 +14,16 @@ export default function getTableColumns(drawer: UseDrawerExpose, formRef: any, t
   const msg = useMessage()
 
   const showBtn = (auth: string | string[], row: RoleVo) => {
-    return hasAuth(auth) && row.id !== 1
+    return hasAuth(auth) && !isSuperAdminRole(row)
   }
+
+  const showSetPermission = () => hasAuth('permission:role:save')
 
   return [
     // 多选列
     { type: 'selection', showOverflowTooltip: false, label: () => t('crud.selection'),
-      cellRender: ({ row }): any => row.id === 1 ? '-' : undefined,
-      selectable: (row: RoleVo) => ![1].includes(row.id as number),
+      cellRender: ({ row }): any => isSuperAdminRole(row) ? '-' : undefined,
+      selectable: (row: RoleVo) => !isSuperAdminRole(row),
     },
     // 索引序号列
     { type: 'index' },
@@ -61,7 +63,7 @@ export default function getTableColumns(drawer: UseDrawerExpose, formRef: any, t
         actions: [
           {
             name: 'setPermission',
-            show: ({ row }) => showBtn(['permission:role:getMenu', 'permission:role:setMenu'], row),
+            show: () => showSetPermission(),
             icon: 'material-symbols:checklist-rounded',
             text: () => t('baseRoleManage.setPermission'),
             onClick: ({ row }) => {
@@ -87,18 +89,12 @@ export default function getTableColumns(drawer: UseDrawerExpose, formRef: any, t
             onClick: ({ row }, proxy: MaProTableExpose) => {
               msg.delConfirm(t('crud.delDataMessage')).then(async () => {
                 const response = await deleteByIds([row.id])
-                if (response.code === ResultCode.SUCCESS) {
+                if (response.code == ResultCode.SUCCESS) {
                   msg.success(t('crud.delSuccess'))
                   await proxy.refresh()
                 }
               })
             },
-          },
-          {
-            name: 'noAllowSuperAdmin',
-            show: ({ row }) => row.id === 1 && row.code === 'SuperAdmin',
-            disabled: () => true,
-            text: () => t('crud.superAdminNoEdit'),
           },
         ],
       },

@@ -10,6 +10,19 @@ loginForm:
   vcodePlaceholder: 請輸入驗證碼
   google2fa_codePlaceholder: 請輸入Google驗證碼
   welcomeBack: 歡迎回來
+  registerTitle: 註冊賬號
+  forgotTitle: 重置密碼
+  registerLink: 註冊
+  forgotLink: 忘記密碼?
+  backToLogin: 返回登錄
+  emailLabel: 郵箱
+  emailPlaceholder: 請輸入郵箱
+  emailCodeLabel: 郵箱驗證碼
+  sendCode: 發送驗證碼
+  registerButton: 註冊
+  resetButton: 重置密碼
+  newPasswordPlaceholder: 請輸入新密碼
+  resetSuccess: 密碼重置成功
 base:
   goHome: 回到首頁
   settings:
@@ -96,6 +109,8 @@ menu:
   dashboard:report: 統計報表
   uc:logs: 日志
   login: 登錄
+  register: 註冊
+  forgotPassword: 忘記密碼
   uc:message: 消息
   welcome: 歡迎頁
   dashboard: 儀表盤

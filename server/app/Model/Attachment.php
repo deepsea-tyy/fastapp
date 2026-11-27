@@ -26,14 +26,25 @@ use Hyperf\DbConnection\Model\Model;
  * @property Carbon $created_at 创建时间
  * @property Carbon $updated_at 更新时间
  * @property string $remark 备注
- * @property array|null $image_wh 图片宽高[w,h]，null=未标准化
+ * @property array|null $image_wh 素材真实宽高[w,h]；有值=已标准化（gif/mp4 上传/二次加工写真实像素；静图 normalize 写画布预设）
  * @property array|null $infer 推理快照：appearance_selection/seed/width/height/steps/cfg
  * @property int|null $duration_ms 音频/视频时长(ms)；0=非音视频或未探测
  * @property int $source 来源:0=系统AI生成,1=用户上传
+ * @property string|null $asset_type 资源类型
  * @property int|null $parent_id 来源附件ID
  */
 final class Attachment extends Model
 {
+    /** 故事视觉资源类型闭集（character / prop / …） */
+    public const STORY_TYPES = [
+        'character',
+        'prop',
+        'scene',
+        'costume',
+        'creature',
+        'vehicle',
+    ];
+
     /**
      * The table associated with the model.
      */

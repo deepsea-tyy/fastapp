@@ -13,6 +13,8 @@ tools/.venv/
 # tools/models：忽略常见权重文件，保留目录结构与 .gitkeep
 tools/models
 /tools/uv.lock
+/tools/uv.lock.*
+/tools/pyproject.toml
 /server/storage
 /tools/runtime/*
 /tools/inferkit/out/*
@@ -24,3 +26,4 @@ chromedriver
 *.vrm
 /composer.phar
 /tools/MocapAnything/
+/tools/uv

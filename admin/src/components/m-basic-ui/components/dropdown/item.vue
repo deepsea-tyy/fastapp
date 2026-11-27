@@ -1,6 +1,10 @@
 
 <script setup lang="ts">
+import DropdownContextInjectionKey from './symbols'
+
 defineOptions({ name: 'MDropdownItem' })
+
+const dropdown = inject(DropdownContextInjectionKey, null)
 
 const props = withDefaults(
   defineProps<{
@@ -22,10 +26,7 @@ function onClick(e: MouseEvent) {
     return
   }
   props.handle(e)
-  // 移除焦点，避免 aria-hidden 警告
-  if (e.target instanceof HTMLElement) {
-    e.target.blur()
-  }
+  dropdown?.hide()
 }
 </script>
 

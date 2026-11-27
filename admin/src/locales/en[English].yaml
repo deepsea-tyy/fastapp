@@ -10,6 +10,19 @@ loginForm:
   vcodePlaceholder: please input captcha
   google2fa_codePlaceholder: please input Google verification code
   welcomeBack: Welcome Back
+  registerTitle: Register
+  forgotTitle: Reset Password
+  registerLink: Register
+  forgotLink: Forgot password?
+  backToLogin: Back to login
+  emailLabel: Email
+  emailPlaceholder: please input email
+  emailCodeLabel: Email code
+  sendCode: Send code
+  registerButton: Register
+  resetButton: Reset password
+  newPasswordPlaceholder: please input new password
+  resetSuccess: Password reset successfully
 base:
   goHome: Back to Home
   settings:
@@ -96,6 +109,8 @@ menu:
   dashboard:report: Statistics reports
   uc:logs: Logs
   login: Login
+  register: Register
+  forgotPassword: Forgot password
   uc:message: Message
   welcome: Welcome Page
   dashboard: Dashboard

@@ -54,7 +54,7 @@ final class PermissionController extends AbstractController
         return $this->success(
             data: $this->currentUser->isSuperAdmin()
                 ? $this->roleRepository->list(['status' => Status::Normal])
-                : $this->currentUser->getInfo(withRoles: true)?->getRoles()
+                : $this->currentUser->getInfo(withRoles: true)?->rolesForAuth()
         );
     }
 

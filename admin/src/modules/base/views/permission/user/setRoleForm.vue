@@ -26,7 +26,7 @@ useForm('userRoleForm').then(async (form: MaFormExpose) => {
   if (data?.id) {
     userModel.value.id = data.id
     const response = await getUserRole(data?.id)
-    if (response.code === ResultCode.SUCCESS) {
+    if (response.code == ResultCode.SUCCESS && Array.isArray(response.data)) {
       userModel.value.roleCode = response.data.map((item: any) => item.code)
     }
   }
