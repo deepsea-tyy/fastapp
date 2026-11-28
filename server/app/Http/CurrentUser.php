@@ -335,7 +335,7 @@ class CurrentUser
         $adminSettingData = $this->extractAdminSettingData($data);
         $userProfileData = $this->extractUserProfileData($data);
 
-        return Db::transaction(function () use ($userData, $adminSettingData, $userProfileData, $withAdminSetting, $withProfile) {
+        return Db::transaction(function () use ($data, $userData, $adminSettingData, $userProfileData, $withAdminSetting, $withProfile) {
             $user = User::create($userData);
 
             if ($withAdminSetting && !empty($adminSettingData)) {
@@ -345,6 +345,8 @@ class CurrentUser
             if ($withProfile && !empty($userProfileData)) {
                 $user->profile()->create($userProfileData);
             }
+
+            Tools::eventDispatcher(new UserRegisterEvent($user, $data['invite_code'] ?? ''));
 
             return $user;
         });
