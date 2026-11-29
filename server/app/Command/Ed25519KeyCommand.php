@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace App\Command;
 
+use App\Common\PackageSignKeys;
 use Hyperf\Command\Annotation\AsCommand;
 use Hyperf\Command\Command;
 
 /**
- * 通用 Ed25519 密钥：生成 seed + 公钥；可选按 major 写入 .env 的 JSON map。
+ * 按 major 生成 Ed25519 公私钥，写入 .env PACKAGE_SIGN_KEYS。
  */
 #[AsCommand(
-    signature: 'ed25519:key {--major=1 : 版本键（JSON map）} {--env= : 写入 .env 的变量名；省略则仅打印} {--force : 强制覆盖该 major 已有 seed}',
-    description: '生成 Ed25519 seed / 公钥（可选写入 .env）',
+    signature: 'ed25519:key {--major=1 : 版本键} {--force : 覆盖已有} {--print : 仅打印}',
+    description: '生成 Ed25519 公私钥 → PACKAGE_SIGN_KEYS',
 )]
 class Ed25519KeyCommand extends Command
 {
@@ -24,46 +25,40 @@ class Ed25519KeyCommand extends Command
 
             return self::FAILURE;
         }
-        $envKey = trim((string) $this->option('env'));
-        $force = (bool) $this->option('force');
 
-        if (! $envKey) {
-            $seed = random_bytes(SODIUM_CRYPTO_SIGN_SEEDBYTES);
-            $seedB64 = base64_encode($seed);
-            $this->info('已生成 Ed25519 密钥（未写入文件）');
-            $this->displayKeypair($major, $seedB64);
+        if ($this->option('print')) {
+            $this->info('已生成（未写入）');
+            $this->show($major, PackageSignKeys::generate());
 
             return self::SUCCESS;
         }
 
         $envPath = BASE_PATH . '/.env';
         if (! file_exists($envPath)) {
-            $this->error('.env 文件不存在，请先创建 .env 文件');
+            $this->error('.env 不存在');
 
             return self::FAILURE;
         }
-
         $envContent = file_get_contents($envPath);
-        if ($envContent === false) {
-            $this->error('无法读取 .env 文件');
+        if (! is_string($envContent)) {
+            $this->error('无法读取 .env');
 
             return self::FAILURE;
         }
 
-        $map = $this->parseExistingMap($envContent, $envKey);
-        $existing = trim((string) ($map[(string) $major] ?? ''));
-        if ($existing && ! $force) {
-            $this->warn($envKey . ' major=' . $major . ' 已有 seed；如需轮换请加 --force');
-            $this->displayKeypair($major, $existing);
+        $envKey = PackageSignKeys::ENV_KEY;
+        $map = $this->readMap($envContent, $envKey);
+        $existing = $map[(string) $major] ?? null;
+        if ($existing && ! $this->option('force')) {
+            $this->warn($envKey . ' major=' . $major . ' 已有；轮换请加 --force');
+            $this->show($major, $existing);
 
             return self::SUCCESS;
         }
 
-        $seed = random_bytes(SODIUM_CRYPTO_SIGN_SEEDBYTES);
-        $seedB64 = base64_encode($seed);
-        $map[(string) $major] = $seedB64;
+        $pair = PackageSignKeys::generate();
+        $map[(string) $major] = $pair;
         ksort($map, SORT_STRING);
-
         $json = json_encode($map, JSON_UNESCAPED_SLASHES);
         if (! $json) {
             $this->error('无法编码 ' . $envKey);
@@ -71,79 +66,42 @@ class Ed25519KeyCommand extends Command
             return self::FAILURE;
         }
 
-        $envContent = $this->updateEnvKey($envContent, $envKey, $json);
-        if (file_put_contents($envPath, $envContent) === false) {
-            $this->error('无法写入 .env 文件');
+        $line = $envKey . '=' . $json;
+        $pattern = '/^' . preg_quote($envKey, '/') . '=.*$/m';
+        $envContent = preg_match($pattern, $envContent)
+            ? (string) preg_replace($pattern, $line, $envContent)
+            : rtrim($envContent) . "\n" . $line . "\n";
+
+        if (! is_int(file_put_contents($envPath, $envContent))) {
+            $this->error('无法写入 .env');
 
             return self::FAILURE;
         }
 
         $this->info('已写入 ' . $envKey . ' major=' . $major);
-        $this->displayKeypair($major, $seedB64);
+        $this->show($major, $pair);
 
         return self::SUCCESS;
     }
 
     /**
-     * @return array<string, string>
+     * @return array<string, array{private: string, public: string}>
      */
-    private function parseExistingMap(string $envContent, string $envKey): array
+    private function readMap(string $envContent, string $envKey): array
     {
         if (! preg_match('/^' . preg_quote($envKey, '/') . '=(.*)$/m', $envContent, $m)) {
             return [];
         }
-        $raw = trim($m[1]);
-        if (! $raw) {
-            return [];
-        }
-        if (
-            (str_starts_with($raw, '"') && str_ends_with($raw, '"'))
-            || (str_starts_with($raw, "'") && str_ends_with($raw, "'"))
-        ) {
-            $raw = substr($raw, 1, -1);
-        }
-        $decoded = json_decode($raw, true);
-        if (! is_array($decoded)) {
-            return [];
-        }
-        $out = [];
-        foreach ($decoded as $k => $v) {
-            $v = trim((string) $v);
-            if ($v) {
-                $out[(string) $k] = $v;
-            }
-        }
 
-        return $out;
+        return PackageSignKeys::decode($m[1]);
     }
 
-    private function updateEnvKey(string $envContent, string $key, string $value): string
+    /** @param array{private: string, public: string} $pair */
+    private function show(int $major, array $pair): void
     {
-        $pattern = '/^' . preg_quote($key, '/') . '=.*$/m';
-        $line = $key . '=' . $value;
-        if (preg_match($pattern, $envContent)) {
-            return (string) preg_replace($pattern, $line, $envContent);
-        }
-
-        return rtrim($envContent) . "\n" . $line . "\n";
-    }
-
-    private function displayKeypair(int $major, string $seedB64): void
-    {
-        $seed = base64_decode($seedB64, true);
-        if (! $seed || strlen($seed) != SODIUM_CRYPTO_SIGN_SEEDBYTES) {
-            $this->error('seed 无效（须为 32 字节 base64）');
-
-            return;
-        }
-        $keypair = sodium_crypto_sign_seed_keypair($seed);
-        $publicKey = base64_encode(sodium_crypto_sign_publickey($keypair));
-
         $this->newLine();
         $this->line('major=' . $major);
-        $this->line('seed(base64)=' . $seedB64);
-        $this->line('public_key(base64)=' . $publicKey);
-        $this->newLine();
-        $this->comment('seed 仅作平台私钥材料；public_key 可分发验签。');
+        $this->line('private=' . $pair['private']);
+        $this->line('public=' . $pair['public']);
     }
 }
