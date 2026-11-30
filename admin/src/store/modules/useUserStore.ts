@@ -1,6 +1,7 @@
 import useCache from '@/hooks/useCache.ts'
 import type { ResponseStruct } from '#/global'
 import useHttp from '@/hooks/auto-imports/useHttp.ts'
+import request from '@/utils/http'
 import { ResultCode } from '@/utils/ResultCode.ts'
 import * as AccountApi from '~/base/api/account.ts'
 import type { AccountPayload } from '~/base/api/account.ts'
@@ -35,10 +36,6 @@ export interface UserInfo {
 
 function getInfo(): Promise<ResponseStruct<UserInfo>> {
   return useHttp().get('/admin/passport/getInfo')
-}
-
-function logoutApi(): Promise<ResponseStruct<null>> {
-  return useHttp().post('/admin/passport/logout')
 }
 
 function loginApi(data: LoginParams): Promise<ResponseStruct<LoginResult>> {
@@ -96,11 +93,15 @@ const useUserStore = defineStore(
       setMenu(listPayload<MenuVo>(res.data))
     }
 
-    async function persistLoginTokens(data: LoginResult, username = '') {
+    function applyTokens(data: Pick<LoginResult, 'access_token' | 'expire_at' | 'refresh_token'>) {
       token.value = data.access_token
       cache.set('token', data.access_token)
       cache.set('expire', useDayjs().unix() + data.expire_at, { exp: data.expire_at })
       cache.set('refresh_token', data.refresh_token)
+    }
+
+    async function persistLoginTokens(data: LoginResult, username = '') {
+      applyTokens(data)
       await usePluginStore().callHooks('login', { username, ...data })
     }
 
@@ -171,25 +172,34 @@ const useUserStore = defineStore(
       await bootstrapSession(force)
     }
 
+    let loggingOut = false
+
+    /** 清本地会话并进登录页；服务端注销走裸 axios，不进 401 拦截器 */
     async function logout(redirect = router.currentRoute.value.fullPath) {
-      await usePluginStore().callHooks('logout')
-
+      if (loggingOut)
+        return
+      loggingOut = true
       try {
-        await logoutApi()
-      } catch (error) {
-        //
+        await usePluginStore().callHooks('logout')
+        const accessToken = token.value
+        useTabStore().clearTab()
+        useWebSocketStore().closeWebSocket()
+        clearInfo()
+        if (accessToken) {
+          void request.createHttp().post('/admin/passport/logout', null, {
+            headers: { Authorization: `Bearer ${accessToken}` },
+          }).catch(() => {})
+        }
+        if (router.currentRoute.value.name != 'login') {
+          await router.push({
+            name: 'login',
+            query: { redirect },
+          })
+        }
       }
-
-      useTabStore().clearTab()
-      const wsStore = useWebSocketStore()
-      wsStore.closeWebSocket()
-      clearInfo()
-      await router.push({
-        name: 'login',
-        query: {
-          ...(router.currentRoute.value.name !== 'login' && { redirect }),
-        },
-      })
+      finally {
+        loggingOut = false
+      }
     }
 
     function setLanguage(langName: string) {
@@ -267,6 +277,7 @@ const useUserStore = defineStore(
       registerAndEnter,
       requestUserInfo,
       logout,
+      applyTokens,
       getDropdownMenu,
       setDropdownMenuState,
       clearCache,

@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Common\Tools;
+
 return [
     'locale' => 'zh_CN',
     'fallback_locale' => 'zh_CN',
-    'path' => BASE_PATH . '/storage/languages',
+    'path' => Tools::storage_path('languages'),
 ];

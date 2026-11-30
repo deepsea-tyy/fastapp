@@ -1,30 +1,23 @@
-# swoole-cli + phar → 单文件 fastapp（build 根目录）
+# 包 fastapp：phar + swoole → 单文件 SFX。不含 ffmpeg/uv（属 cmd）。不加载 lib/shell。
 
-_runtime_lib_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-# shellcheck source=../vendor/ffmpeg.sh
-source "$_runtime_lib_dir/../vendor/ffmpeg.sh"
+_fastapp_lib_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=../vendor/swoole-cli.sh
-source "$_runtime_lib_dir/../vendor/swoole-cli.sh"
+source "$_fastapp_lib_dir/../vendor/swoole-cli.sh"
 # shellcheck source=phar.sh
-source "$_runtime_lib_dir/phar.sh"
+source "$_fastapp_lib_dir/phar.sh"
 
 desktop_build_sfx() {
-  local bundle swoole_cli pack_sfx sfx_target
+  local swoole_cli bundle sfx_target
 
   echo "==> build phar"
-  if desktop_force_stage; then
-    desktop_build_phar || return 1
-  else
-    desktop_ensure_phar || return 1
-  fi
+  desktop_build_phar || return 1
 
   desktop_ensure_swoole_cli || return 1
   swoole_cli=$DESKTOP_SWOOLE_CLI
   bundle=$DESKTOP_SWOOLE_BUNDLE
 
-  pack_sfx=$(desktop_pack_sfx_for_bundle "$bundle")
-  if [ ! -f "$pack_sfx" ]; then
-    echo "pack-sfx.php 不存在: $pack_sfx" >&2
+  if [ ! -f "$DESKTOP_PACK_SFX" ]; then
+    echo "pack-sfx.php 不存在: $DESKTOP_PACK_SFX" >&2
     return 1
   fi
 
@@ -32,9 +25,9 @@ desktop_build_sfx() {
   rm -f "$sfx_target"
 
   echo "==> pack SFX ($swoole_cli)"
-  "$swoole_cli" "$pack_sfx" "$DESKTOP_PHAR" "$sfx_target"
+  "$swoole_cli" "$DESKTOP_PACK_SFX" "$DESKTOP_PHAR" "$sfx_target"
 
-  if desktop_stage_is_windows; then
+  if desktop_pkg_is_windows; then
     local runtime_dir="$bundle/bin"
     if [ -d "$runtime_dir" ]; then
       echo "==> copy Windows runtime libs"
@@ -56,15 +49,9 @@ desktop_build_sfx() {
   echo "==> SFX ready: $sfx_target"
 }
 
-desktop_stage_runtime() {
-  desktop_ensure_ffmpeg || return 1
-
-  if desktop_should_build "$(desktop_sfx_target)"; then
-    echo "    build SFX (phar + fastapp)"
-    desktop_build_sfx
-  else
-    echo "    skip SFX (profile=$DESKTOP_STAGE_PROFILE; DESKTOP_FORCE=1 to rebuild)"
-  fi
+desktop_prepare_fastapp() {
+  echo "    build SFX (phar + fastapp)"
+  desktop_build_sfx || return 1
 
   local sfx_target
   sfx_target=$(desktop_sfx_target)

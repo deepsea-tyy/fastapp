@@ -9,6 +9,7 @@ declare(strict_types=1);
  * @contact  group@hyperf.io
  * @license  https://github.com/hyperf/hyperf/blob/master/LICENSE
  */
+use App\Common\Tools;
 use Hyperf\View\Mode;
 use Hyperf\ViewEngine\HyperfViewEngine;
 
@@ -16,8 +17,8 @@ return [
     'engine' => HyperfViewEngine::class,
     'mode' => Mode::SYNC,
     'config' => [
-        'view_path' => BASE_PATH . '/storage/view/',
-        'cache_path' => BASE_PATH . '/runtime/view/',
+        'view_path' => Tools::storage_path('view/'),
+        'cache_path' => Tools::runtime_path('view/'),
         'charset' => 'UTF-8',
     ],
 
@@ -27,7 +28,7 @@ return [
             'App\View\Component\\',
         ],
         'components' => [
-            'components.', // BASE_PATH . '/storage/view/components/'
+            'components.', // Tools::storage_path('view/components/')
         ],
     ],
 
@@ -38,6 +39,6 @@ return [
 
     # View namespaces. (Used for packages)
     'namespaces' => [
-        // 'admin' => BASE_PATH . '/storage/view/vendor/admin',
+        // 'admin' => Tools::storage_path('view/vendor/admin'),
     ],
 ];

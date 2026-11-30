@@ -1,37 +1,26 @@
 #!/bin/bash
+# 壳准备：只同步 tauri.conf / icons / splash。不打 7z；不加载 lib/pack。
 set -euo pipefail
 
 _scripts_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=lib/common.sh
 source "$_scripts_dir/lib/common.sh"
+# shellcheck source=lib/shell/targets.sh
+source "$_scripts_dir/lib/shell/targets.sh"
+# shellcheck source=lib/shell/gates.sh
+source "$_scripts_dir/lib/shell/gates.sh"
 
-DESKTOP_STAGE_PROFILE="${1:-${DESKTOP_STAGE_PROFILE:-build}}"
-export DESKTOP_STAGE_PROFILE
+DESKTOP_SHELL_PROFILE="${1:-${DESKTOP_SHELL_PROFILE:-build}}"
+export DESKTOP_SHELL_PROFILE
 
 desktop_init
+desktop_init_shell_targets
 
-echo "==> stage profile: $DESKTOP_STAGE_PROFILE"
+echo "==> shell profile: $DESKTOP_SHELL_PROFILE"
 
-echo "==> [1/4] tauri-conf"
-# shellcheck source=lib/stage/tauri-conf.sh
-source "$_scripts_dir/lib/stage/tauri-conf.sh"
-desktop_stage_tauri_conf
+echo "==> [1/1] tauri-conf"
+# shellcheck source=lib/shell/tauri-conf.sh
+source "$_scripts_dir/lib/shell/tauri-conf.sh"
+desktop_shell_sync_conf
 
-echo "==> [2/4] ui"
-# shellcheck source=lib/stage/fonts.sh
-source "$_scripts_dir/lib/stage/fonts.sh"
-# shellcheck source=lib/stage/ui.sh
-source "$_scripts_dir/lib/stage/ui.sh"
-desktop_stage_ui
-
-echo "==> [3/4] runtime"
-# shellcheck source=lib/stage/runtime.sh
-source "$_scripts_dir/lib/stage/runtime.sh"
-desktop_stage_runtime
-
-echo "==> [4/4] data"
-# shellcheck source=lib/stage/data.sh
-source "$_scripts_dir/lib/stage/data.sh"
-desktop_stage_data
-
-echo "==> stage ready: $DESKTOP_BUILD_DIR"
+echo "==> shell prep ready"

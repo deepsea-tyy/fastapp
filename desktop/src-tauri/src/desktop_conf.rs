@@ -10,6 +10,7 @@ pub struct DesktopConf {
     pub data_dir: String,
     pub app_port: u16,
     pub app_ws_port: u16,
+    pub manifest_url: String,
 }
 
 impl DesktopConf {
@@ -22,6 +23,11 @@ impl DesktopConf {
             data_dir: desktop["dataDir"].as_str()?.to_string(),
             app_port: desktop["appPort"].as_u64()? as u16,
             app_ws_port: desktop["appWsPort"].as_u64()? as u16,
+            manifest_url: desktop
+                .get("manifestUrl")
+                .and_then(|x| x.as_str())
+                .unwrap_or("")
+                .to_string(),
         })
     }
 }
@@ -30,7 +36,7 @@ pub fn init() {
     let path = conf_path();
     let cfg = DesktopConf::load(&path).unwrap_or_else(|| {
         panic!(
-            "tauri.conf.json 未找到或无效：{}（请先执行 stage.sh dev/build）",
+            "tauri.conf.json missing or invalid: {} (run stage.sh for dev/build first)",
             path.display()
         )
     });
@@ -59,4 +65,8 @@ pub fn app_port() -> u16 {
 
 pub fn app_ws_port() -> u16 {
     config().app_ws_port
+}
+
+pub fn manifest_url() -> String {
+    config().manifest_url.clone()
 }

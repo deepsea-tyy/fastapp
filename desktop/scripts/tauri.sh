@@ -16,9 +16,12 @@ desktop_tauri_build() {
 
   # shellcheck source=lib/common.sh
   source "$_scripts_dir/lib/common.sh"
+  # shellcheck source=lib/shell/targets.sh
+  source "$_scripts_dir/lib/shell/targets.sh"
 
   export DESKTOP_PKG_PLATFORM="$platform"
   desktop_init
+  desktop_init_shell_targets
 
   case "$DESKTOP_PKG_PLATFORM" in
     macArm | macIntel)
@@ -29,7 +32,8 @@ desktop_tauri_build() {
       ;;
   esac
 
-  desktop_clean_all
+  echo "==> clean rust target: $DESKTOP_ROOT/src-tauri/target"
+  rm -rf "$DESKTOP_ROOT/src-tauri/target"
 
   bash "$_scripts_dir/stage.sh" build
 
@@ -41,7 +45,6 @@ desktop_tauri_build() {
   export CI=true
 
   echo "==> tauri build platform=$DESKTOP_PKG_PLATFORM target=$DESKTOP_RUST_TARGET bundles=$DESKTOP_TAURI_BUNDLES"
-  echo "    stage dir: $DESKTOP_BUILD_DIR"
   if $open_after_build; then
     echo "    open after build: on"
   else
@@ -56,12 +59,41 @@ desktop_tauri_build() {
   fi
 
   echo "==> build done"
-  echo "    stage:   $DESKTOP_BUILD_DIR"
   echo "    bundle:  $(desktop_tauri_output_dir)"
 
   if $open_after_build; then
     desktop_open_bundle_artifact || true
   fi
+}
+
+desktop_tauri_dev() {
+  # shellcheck source=lib/common.sh
+  source "$_scripts_dir/lib/common.sh"
+  # shellcheck source=lib/shell/targets.sh
+  source "$_scripts_dir/lib/shell/targets.sh"
+  # shellcheck source=lib/shell/lifecycle.sh
+  source "$_scripts_dir/lib/shell/lifecycle.sh"
+  desktop_init
+  desktop_init_shell_targets
+
+  bash "$_scripts_dir/stage.sh" dev
+
+  _desktop_dev_stopped=0
+  _desktop_dev_stop() {
+    if [ "$_desktop_dev_stopped" = 1 ]; then
+      return 0
+    fi
+    _desktop_dev_stopped=1
+    desktop_lifecycle_stop
+  }
+  # 启前 / 退出：同一 stop（清过期 + 关本壳 Hyperf）。不用 exec，保留 trap。
+  _desktop_dev_stop
+  trap '_desktop_dev_stop' EXIT
+  trap '_desktop_dev_stop; exit 130' INT
+  trap '_desktop_dev_stop; exit 143' TERM
+
+  cd "$_desktop_root"
+  pnpm exec tauri dev
 }
 
 case "${1:-}" in
@@ -70,8 +102,7 @@ case "${1:-}" in
     desktop_tauri_build "${1:-}"
     ;;
   dev)
-    bash "$_scripts_dir/stage.sh" dev
-    cd "$_desktop_root" && exec pnpm exec tauri dev
+    desktop_tauri_dev
     ;;
   *)
     cd "$_desktop_root" && exec pnpm exec tauri "$@"

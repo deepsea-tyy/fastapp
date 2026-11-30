@@ -21,6 +21,16 @@ use Hyperf\HttpServer\Contract\ResponseInterface as HttpResponse;
 #[Controller]
 class FileController extends AbstractController
 {
+    private const PKG_SCHEMA_VERSIONS = [1];
+
+    private const PKG_PLATFORMS = ['macArm', 'macIntel', 'win'];
+
+    /** 分平台组件 */
+    private const PKG_PLATFORM_COMPONENTS = ['cmd', 'fastapp'];
+
+    /** 通用组件 */
+    private const PKG_COMMON_COMPONENTS = ['ui', 'storage', 'tools'];
+
     public function __construct(
         protected readonly HttpResponse $response,
         protected readonly AttachmentService $attachmentService,
@@ -56,6 +66,95 @@ class FileController extends AbstractController
         }
 
         return $this->streamBinary($filePath, $mimeType, $filename, $request);
+    }
+
+    /** 桌面壳运行时清单：storage/pkg/v{N}/{platform}/manifest.json */
+    #[GetMapping(path: '/api/file/manifest')]
+    public function getManifest(): ResponseInterface
+    {
+        $request = Tools::getContainer()->get(RequestInterface::class);
+        $platform = (string) $request->query('platform', '');
+        $v = (int) $request->query('v', 1);
+
+        if (!$this->isValidPkgSchema($v) || !$this->isValidPkgPlatform($platform)) {
+            return $this->response->withStatus(400);
+        }
+
+        $filePath = Tools::storage_path("pkg/v{$v}/{$platform}/manifest.json");
+        if (!is_file($filePath)) {
+            return $this->response->withStatus(404);
+        }
+
+        $content = file_get_contents($filePath);
+        if (!is_string($content)) {
+            return $this->response->withStatus(500);
+        }
+
+        return $this->response
+            ->withHeader('Content-Type', 'application/json; charset=utf-8')
+            ->withHeader('Content-Disposition', 'inline; filename="manifest.json"')
+            ->withHeader('Content-Length', (string) strlen($content))
+            ->withBody(new SwooleStream($content));
+    }
+
+    /** 桌面壳组件包：platform → cmd/fastapp；common → ui/storage/tools */
+    #[GetMapping(path: '/api/file/pkg')]
+    public function getPkg(): ResponseInterface
+    {
+        $request = Tools::getContainer()->get(RequestInterface::class);
+        $platform = (string) $request->query('platform', '');
+        $component = (string) $request->query('component', '');
+        $v = (int) $request->query('v', 1);
+
+        if (!$this->isValidPkgSchema($v) || !$this->isValidPkgComponent($component)) {
+            return $this->response->withStatus(400);
+        }
+
+        if ($this->isPlatformComponent($component)) {
+            if (!$this->isValidPkgPlatform($platform)) {
+                return $this->response->withStatus(400);
+            }
+            $rel = "pkg/v{$v}/{$platform}/{$component}.7z";
+        } else {
+            $rel = "pkg/v{$v}/common/{$component}.7z";
+        }
+
+        $filePath = Tools::storage_path($rel);
+        if (!is_file($filePath)) {
+            return $this->response->withStatus(404);
+        }
+
+        return $this->streamBinary(
+            $filePath,
+            'application/x-7z-compressed',
+            basename($filePath),
+            $request,
+        );
+    }
+
+    private function isValidPkgSchema(int $v): bool
+    {
+        return in_array($v, self::PKG_SCHEMA_VERSIONS, true);
+    }
+
+    private function isValidPkgPlatform(string $platform): bool
+    {
+        return $platform && in_array($platform, self::PKG_PLATFORMS, true);
+    }
+
+    private function isValidPkgComponent(string $component): bool
+    {
+        return $this->isPlatformComponent($component) || $this->isCommonComponent($component);
+    }
+
+    private function isPlatformComponent(string $component): bool
+    {
+        return in_array($component, self::PKG_PLATFORM_COMPONENTS, true);
+    }
+
+    private function isCommonComponent(string $component): bool
+    {
+        return in_array($component, self::PKG_COMMON_COMPONENTS, true);
     }
 
     private function streamBinary(string $filePath, string $mimeType, string $filename, RequestInterface $request): ResponseInterface
@@ -116,6 +215,7 @@ class FileController extends AbstractController
             'ppt' => 'application/vnd.ms-powerpoint',
             'pptx' => 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
             'zip' => 'application/zip',
+            '7z' => 'application/x-7z-compressed',
             'rar' => 'application/x-rar-compressed',
             'mp4' => 'video/mp4',
             'avi' => 'video/x-msvideo',

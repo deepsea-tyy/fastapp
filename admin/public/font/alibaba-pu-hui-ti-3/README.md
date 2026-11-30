@@ -73,7 +73,4 @@ curl -fsSL -o "$DEST/sc-bold.woff2" \
 
 ## 校验
 
-```bash
-export REPO_ROOT=$PWD
-source desktop/scripts/lib/stage/fonts.sh && desktop_sync_fonts
-```
+桌面包 ui 时自动告警缺失（`pnpm --dir desktop run pack <平台> ui`）。命令与边界只认 [`desktop/README.md`](../../../../desktop/README.md)。

@@ -29,7 +29,7 @@ export default async ({ mode, command }) => {
       port: Number(env.VITE_APP_PORT ?? process.env.port),
     },
     esbuild: {
-      drop: isProduction() && process.env.DESKTOP_STAGE_PROFILE !== 'dev' ? ['console', 'debugger'] : [],
+      drop: isProduction() ? ['console', 'debugger'] : [],
     },
     // 构建选项 https://cn.vite.dev/config/#server-fsserve-root
     build: {

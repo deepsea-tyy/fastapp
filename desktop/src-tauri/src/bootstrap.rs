@@ -1,195 +1,324 @@
-use std::fs;
-use std::path::{Path, PathBuf};
+//! 启动编排：ensure / check；进度事件。下载见 download，安装见 install，进程见 process。
+//! 组件处理严格串行：每个组件先下载再安装，不并行。
+//! IPC 侧按组件切段 spawn_blocking，完成一个再处理下一个。
 
-use tauri::{AppHandle, Manager};
+use serde::Serialize;
+use tauri::{AppHandle, Emitter};
 
+use crate::download::{
+    download_component, fetch_manifest, load_runtime_state, needs_update, save_runtime_state,
+    ComponentSpec, InstalledComponent, RuntimeManifest, RuntimeState, COMPONENTS,
+};
 use crate::exec::make_cmd_executable;
-use crate::paths::{dev_build_dir, write_log, AppPaths};
+use crate::install::{self, component_missing};
+use crate::paths::{path_to_string, write_log, AppPaths};
+use crate::process;
 
-const BUNDLED_PREFIX: &str = "bundled";
-
-pub fn install_bundled_once(app: &AppHandle, paths: &AppPaths) -> Result<(), String> {
-    let bundled = resolve_bundled_dir(app)?;
-    if !bundled.is_dir() {
-        return Err(format!(
-            "安装包内未找到 bundled 资源: {}",
-            bundled.display()
-        ));
-    }
-
-    // 启动管线第 1 步（splash → install_bundled）：装/刷 AppData 资源。
-    // 第 2 步 start_services：start → wait 8501 → navigate（见 process::start_all）。
-    #[cfg(dev)]
-    if paths.fastapp_binary().is_file() {
-        write_log(paths, "install dev refresh bundled -> AppData");
-        return refresh_runtime_assets(paths, &bundled);
-    }
-
-    #[cfg(not(dev))]
-    if paths.fastapp_binary().is_file() {
-        write_log(paths, "install skip (already installed)");
-        paths.ensure_dirs();
-        seed_missing_storage(paths, &bundled)?;
-        return Ok(());
-    }
-
-    install_runtime_assets(paths, &bundled)?;
-    write_log(paths, "install_bundled_once done");
-    Ok(())
+#[derive(Clone, Serialize, Default)]
+pub struct BootstrapProgress {
+    pub phase: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub message: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub component: Option<String>,
+    /// pending | downloading | installing | done | failed
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub status: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub index: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub count: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub downloaded: Option<u64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub total: Option<u64>,
+    /// plan 预告：待更新组件名列表（全 pending）
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub items: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub log: Option<String>,
 }
 
-/// 安装替换：先停 Hyperf，再换 fastapp/ui/cmd，再 seed。勿在运行中覆盖 SFX。
-fn refresh_runtime_assets(paths: &AppPaths, bundled: &Path) -> Result<(), String> {
-    crate::process::stop_all(paths);
-    install_runtime_assets(paths, bundled)
+/// prepare 结果：待串行更新的组件清单。
+pub struct UpdatePlan {
+    pub manifest: RuntimeManifest,
+    pub state: RuntimeState,
+    pub items: Vec<(String, ComponentSpec)>,
 }
 
-fn install_runtime_assets(paths: &AppPaths, bundled: &Path) -> Result<(), String> {
-    copy_file_if_exists(paths, bundled, bundled_fastapp_name(), &paths.fastapp_binary())?;
-    copy_dir_if_exists(paths, bundled, "ui", &paths.ui)?;
-    copy_dir_if_exists(paths, bundled, "cmd", &paths.cmd)?;
+fn emit(app: &AppHandle, paths: &AppPaths, progress: BootstrapProgress) {
+    // 仅 log 字段落盘；字节进度回调不写文件，避免刷屏。
+    if let Some(line) = progress.log.as_deref() {
+        write_log(paths, line);
+    }
+    let _ = app.emit("bootstrap://progress", &progress);
+}
+
+pub fn emit_phase(app: &AppHandle, paths: &AppPaths, phase: &str, message: &str) {
+    emit(
+        app,
+        paths,
+        BootstrapProgress {
+            phase: phase.into(),
+            message: Some(message.into()),
+            log: Some(message.into()),
+            ..Default::default()
+        },
+    );
+}
+
+fn emit_step(
+    app: &AppHandle,
+    paths: &AppPaths,
+    phase: &str,
+    component: &str,
+    status: &str,
+    index: u32,
+    count: u32,
+    message: &str,
+    downloaded: Option<u64>,
+    total: Option<u64>,
+    log: Option<&str>,
+) {
+    emit(
+        app,
+        paths,
+        BootstrapProgress {
+            phase: phase.into(),
+            message: Some(message.into()),
+            component: Some(component.into()),
+            status: Some(status.into()),
+            index: Some(index),
+            count: Some(count),
+            downloaded,
+            total,
+            log: log.map(|s| s.into()),
+            ..Default::default()
+        },
+    );
+}
+
+/// 检查 manifest、算出待更新清单并 emit plan（全部 pending）。不下载。
+pub fn prepare_runtime(app: &AppHandle, paths: &AppPaths) -> Result<UpdatePlan, String> {
     paths.ensure_dirs();
-    make_cmd_executable(paths);
-    seed_missing_storage(paths, bundled)
+    emit_phase(app, paths, "checking", "Checking runtime");
+
+    let (manifest_url, manifest) = fetch_manifest(paths)?;
+    emit(
+        app,
+        paths,
+        BootstrapProgress {
+            phase: "checking".into(),
+            message: Some("Manifest ready".into()),
+            log: Some(format!("manifest {manifest_url}")),
+            ..Default::default()
+        },
+    );
+
+    let state = load_runtime_state(paths);
+
+    #[cfg(dev)]
+    let force_refresh = true;
+    #[cfg(not(dev))]
+    let force_refresh = false;
+
+    let mut items: Vec<(String, ComponentSpec)> = Vec::new();
+    for key in COMPONENTS {
+        let spec = manifest
+            .components
+            .get(*key)
+            .ok_or_else(|| format!("manifest missing {key}"))?
+            .clone();
+        let force = *key != "storage" && force_refresh;
+        if component_missing(paths, key) || needs_update(&spec, &state, key, force) {
+            items.push(((*key).to_string(), spec));
+        }
+    }
+
+    if items.is_empty() {
+        emit_phase(app, paths, "checking", "Up to date");
+        return Ok(UpdatePlan {
+            manifest,
+            state,
+            items,
+        });
+    }
+
+    let names: Vec<String> = items.iter().map(|(n, _)| n.clone()).collect();
+    emit(
+        app,
+        paths,
+        BootstrapProgress {
+            phase: "checking".into(),
+            message: Some(format!("{} to update", items.len())),
+            status: Some("pending".into()),
+            count: Some(items.len() as u32),
+            items: Some(names.clone()),
+            log: Some(format!("plan: {}", names.join(", "))),
+            ..Default::default()
+        },
+    );
+
+    if items
+        .iter()
+        .any(|(n, _)| n == "fastapp" || n == "ui" || n == "tools")
+    {
+        process::stop(paths);
+        emit_phase(app, paths, "checking", "Stopped previous service");
+    }
+
+    Ok(UpdatePlan {
+        manifest,
+        state,
+        items,
+    })
 }
 
-/// Fill missing storage artifacts from bundled without overwriting existing user data.
-fn seed_missing_storage(paths: &AppPaths, bundled: &Path) -> Result<(), String> {
-    let bundled_storage = bundled.join("storage");
-    if !bundled_storage.is_dir() {
+/// 串行更新单个组件：下载 → 安装 → 写 runtime.json → emit done。
+pub fn update_one_component(
+    app: &AppHandle,
+    paths: &AppPaths,
+    name: &str,
+    spec: &ComponentSpec,
+    index: u32,
+    count: u32,
+    state: &mut RuntimeState,
+    manifest_version: &str,
+) -> Result<(), String> {
+    let label = format!("{name} ({index}/{count})");
+
+    emit_step(
+        app,
+        paths,
+        "downloading",
+        name,
+        "downloading",
+        index,
+        count,
+        &format!("Download {label}"),
+        Some(0),
+        spec.size,
+        Some(&format!("download {name}")),
+    );
+    let archive = download_component(paths, name, spec, |downloaded, total| {
+        emit_step(
+            app,
+            paths,
+            "downloading",
+            name,
+            "downloading",
+            index,
+            count,
+            &format!("Download {label}"),
+            Some(downloaded),
+            total.or(spec.size),
+            None,
+        );
+    })?;
+
+    emit_step(
+        app,
+        paths,
+        "installing",
+        name,
+        "installing",
+        index,
+        count,
+        &format!("Install {label}"),
+        None,
+        None,
+        Some(&format!(
+            "install {name} <- {}",
+            path_to_string(&archive)
+        )),
+    );
+    install::apply_component(paths, name, &archive)?;
+
+    state.components.insert(
+        name.to_string(),
+        InstalledComponent {
+            version: spec.version.clone(),
+            sha256: spec.sha256.clone(),
+        },
+    );
+    state.version = manifest_version.to_string();
+    save_runtime_state(paths, state)?;
+
+    emit_step(
+        app,
+        paths,
+        "installing",
+        name,
+        "done",
+        index,
+        count,
+        &format!("Done {label}"),
+        None,
+        None,
+        Some(&format!("installed {name}")),
+    );
+    Ok(())
+}
+
+pub fn emit_component_failed(
+    app: &AppHandle,
+    paths: &AppPaths,
+    name: &str,
+    index: u32,
+    count: u32,
+    err: &str,
+) {
+    emit_step(
+        app,
+        paths,
+        "failed",
+        name,
+        "failed",
+        index,
+        count,
+        err,
+        None,
+        None,
+        Some(err),
+    );
+}
+
+pub fn check_runtime(app: &AppHandle, paths: &AppPaths) -> Result<(), String> {
+    emit_phase(app, paths, "checking", "Verifying components");
+
+    if !paths.ffmpeg_binary().is_file() {
         return Err(format!(
-            "bundled/storage 不存在: {}",
-            bundled_storage.display()
+            "ffmpeg missing: {}",
+            paths.ffmpeg_binary().display()
         ));
     }
-
-    let storage = paths.storage_dir();
-    fs::create_dir_all(storage.join("uploads")).map_err(|e| e.to_string())?;
-
-    let db_dest = storage.join("fastapp.sqlite");
-    if !db_dest.is_file() {
-        let db_src = bundled_storage.join("fastapp.sqlite");
-        if !db_src.is_file() {
-            return Err("bundled/storage/fastapp.sqlite 不存在".into());
-        }
-        fs::copy(&db_src, &db_dest).map_err(|e| e.to_string())?;
-        write_log(
-            paths,
-            &format!("seed storage/fastapp.sqlite -> {}", db_dest.display()),
-        );
+    if !paths.ffprobe_binary().is_file() {
+        return Err(format!(
+            "ffprobe missing: {}",
+            paths.ffprobe_binary().display()
+        ));
+    }
+    if !paths.uv_binary().is_file() {
+        return Err(format!("uv missing: {}", paths.uv_binary().display()));
+    }
+    if !paths.fastapp_binary().is_file() {
+        return Err(format!(
+            "fastapp missing: {}",
+            paths.fastapp_binary().display()
+        ));
+    }
+    if !paths.storage_dir().join("fastapp.sqlite").is_file() {
+        return Err(format!(
+            "storage missing: {}",
+            paths.storage_dir().join("fastapp.sqlite").display()
+        ));
+    }
+    if !paths.ui_index().is_file() {
+        return Err(format!("ui missing: {}", paths.ui_index().display()));
     }
 
-    for name in ["languages"] {
-        let dest = storage.join(name);
-        if dest.is_dir() {
-            continue;
-        }
-        let src = bundled_storage.join(name);
-        if !src.is_dir() {
-            return Err(format!("bundled/storage/{name} 不存在"));
-        }
-        fs::create_dir_all(&dest).map_err(|e| e.to_string())?;
-        copy_dir_all(&src, &dest)?;
-        write_log(
-            paths,
-            &format!("seed storage/{name}/ -> {}", dest.display()),
-        );
-    }
-
-    Ok(())
-}
-
-pub fn resolve_bundled_dir(app: &AppHandle) -> Result<PathBuf, String> {
-    if let Ok(resource) = app.path().resource_dir() {
-        let bundled = resource.join(BUNDLED_PREFIX);
-        if bundled.is_dir() {
-            return Ok(bundled);
-        }
-    }
-    let dev = dev_build_dir();
-    if dev.is_dir() {
-        return Ok(dev);
-    }
-    app.path()
-        .resource_dir()
-        .map(|p| p.join(BUNDLED_PREFIX))
-        .map_err(|e| e.to_string())
-}
-
-fn bundled_fastapp_name() -> &'static str {
-    #[cfg(windows)]
-    {
-        "fastapp.exe"
-    }
-    #[cfg(not(windows))]
-    {
-        "fastapp"
-    }
-}
-
-fn copy_file_if_exists(
-    paths: &AppPaths,
-    bundled: &Path,
-    name: &str,
-    dest: &Path,
-) -> Result<(), String> {
-    let src = bundled.join(name);
-    if !src.is_file() {
-        return Err(format!("bundled/{name} 不存在"));
-    }
-    if let Some(parent) = dest.parent() {
-        fs::create_dir_all(parent).map_err(|e| e.to_string())?;
-    }
-    // 原子替换（.new → rename）；调用方须已 stop，勿在运行中覆盖 SFX
-    let tmp = dest.with_extension("new");
-    fs::copy(&src, &tmp).map_err(|e| e.to_string())?;
-    #[cfg(windows)]
-    {
-        if dest.exists() {
-            fs::remove_file(dest).map_err(|e| e.to_string())?;
-        }
-    }
-    fs::rename(&tmp, dest).map_err(|e| e.to_string())?;
-    write_log(paths, &format!("install {name} -> {}", dest.display()));
-    Ok(())
-}
-
-fn copy_dir_if_exists(
-    paths: &AppPaths,
-    bundled: &Path,
-    name: &str,
-    dest: &Path,
-) -> Result<(), String> {
-    let src = bundled.join(name);
-    if !src.is_dir() {
-        return Err(format!("bundled/{name} 不存在"));
-    }
-    // ui：先删后拷，避免 AppData 合并残留旧 hash chunk（与 stage rsync --delete 一致）
-    if name == "ui" && dest.exists() {
-        fs::remove_dir_all(dest).map_err(|e| e.to_string())?;
-        write_log(paths, &format!("wipe {name}/ -> {}", dest.display()));
-    }
-    fs::create_dir_all(dest).map_err(|e| e.to_string())?;
-    copy_dir_all(&src, dest)?;
-    write_log(paths, &format!("install {name}/ -> {}", dest.display()));
-    Ok(())
-}
-
-fn copy_dir_all(src: &Path, dest: &Path) -> Result<(), String> {
-    for entry in fs::read_dir(src).map_err(|e| e.to_string())? {
-        let entry = entry.map_err(|e| e.to_string())?;
-        let ty = entry.file_type().map_err(|e| e.to_string())?;
-        let from = entry.path();
-        let to = dest.join(entry.file_name());
-        if ty.is_dir() {
-            fs::create_dir_all(&to).map_err(|e| e.to_string())?;
-            copy_dir_all(&from, &to)?;
-        } else {
-            if let Some(parent) = to.parent() {
-                fs::create_dir_all(parent).map_err(|e| e.to_string())?;
-            }
-            fs::copy(&from, &to).map_err(|e| e.to_string())?;
-        }
-    }
+    make_cmd_executable(paths);
+    install::ensure_tools_writable_dirs(paths)?;
+    emit_phase(app, paths, "checking", "Verified");
     Ok(())
 }

@@ -5,13 +5,13 @@ use std::path::{Path, PathBuf};
 use serde::Serialize;
 
 use crate::desktop_conf;
-use crate::platform;
 
 #[derive(Clone, Debug, Serialize)]
 pub struct AppPaths {
     pub root: PathBuf,
     pub ui: PathBuf,
     pub cmd: PathBuf,
+    pub tools: PathBuf,
     pub logs: PathBuf,
 }
 
@@ -23,6 +23,7 @@ impl AppPaths {
         Self {
             ui: root.join("ui"),
             cmd: root.join("cmd"),
+            tools: root.join("tools"),
             logs: root.join("logs"),
             root,
         }
@@ -36,7 +37,9 @@ impl AppPaths {
             &self.runtime_dir(),
             &self.ui,
             &self.cmd,
+            &self.tools,
             &self.logs,
+            &self.download_dir(),
         ] {
             let _ = fs::create_dir_all(p);
         }
@@ -65,6 +68,14 @@ impl AppPaths {
         self.root.join("runtime")
     }
 
+    pub fn download_dir(&self) -> PathBuf {
+        self.root.join(".download")
+    }
+
+    pub fn runtime_state_path(&self) -> PathBuf {
+        self.root.join("runtime.json")
+    }
+
     pub fn ffmpeg_binary(&self) -> PathBuf {
         let bin = self.cmd.join("ffmpeg");
         if bin.is_file() {
@@ -73,6 +84,37 @@ impl AppPaths {
         #[cfg(windows)]
         {
             let exe = self.cmd.join("ffmpeg.exe");
+            if exe.is_file() {
+                return exe;
+            }
+        }
+        bin
+    }
+
+    pub fn ffprobe_binary(&self) -> PathBuf {
+        let bin = self.cmd.join("ffprobe");
+        if bin.is_file() {
+            return bin;
+        }
+        #[cfg(windows)]
+        {
+            let exe = self.cmd.join("ffprobe.exe");
+            if exe.is_file() {
+                return exe;
+            }
+        }
+        bin
+    }
+
+    /// tools 用的 uv（与 ffmpeg 同在 AppData/cmd，平台包）。
+    pub fn uv_binary(&self) -> PathBuf {
+        let bin = self.cmd.join("uv");
+        if bin.is_file() {
+            return bin;
+        }
+        #[cfg(windows)]
+        {
+            let exe = self.cmd.join("uv.exe");
             if exe.is_file() {
                 return exe;
             }
@@ -137,8 +179,8 @@ pub fn path_to_string(p: &Path) -> String {
     p.to_string_lossy().into_owned()
 }
 
-pub fn dev_build_dir() -> PathBuf {
+/// 本地 pkg 根：`server/storage/pkg/v1`（相对仓库）。
+pub fn dev_pkg_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../build")
-        .join(platform::dev_pkg_platform())
+        .join("../../server/storage/pkg/v1")
 }

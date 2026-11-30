@@ -18,6 +18,17 @@ Router::get('/', static function () {
         ->withBody(new SwooleStream((string) file_get_contents($index)));
 });
 
+Router::get('/health', static function () {
+    $body = json_encode([
+        'status' => 'ready',
+        'version' => (string) env('APP_VERSION', '1.0.0'),
+    ], JSON_UNESCAPED_UNICODE);
+
+    return (new Response())
+        ->withHeader('Content-Type', 'application/json; charset=utf-8')
+        ->withBody(new SwooleStream((string) $body));
+});
+
 Router::get('/favicon.ico', static function () {
     return '';
 });

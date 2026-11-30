@@ -17,7 +17,7 @@
         "minWidth": 960,
         "minHeight": 600,
         "resizable": true,
-        "backgroundColor": "#0f1117",
+        "backgroundColor": "#d4eef5",
         "dragDropEnabled": false
       }
     ],
@@ -31,12 +31,6 @@
       "app",
       "dmg"
     ],
-    "resources": {
-      "../build/macArm/fastapp": "bundled/fastapp",
-      "../build/macArm/ui/": "bundled/ui/",
-      "../build/macArm/cmd/": "bundled/cmd/",
-      "../build/macArm/storage/": "bundled/storage/"
-    },
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -50,6 +44,7 @@
     "desktop": {
       "dataDir": "StoryStudio",
       "logo": "assets/logo.png",
+      "manifestUrl": "http://127.0.0.1:8511/api/file/manifest",
       "appPort": 8501,
       "appWsPort": 8502
     }

@@ -1,7 +1,9 @@
 pub mod bootstrap;
 pub mod commands;
 pub mod desktop_conf;
+pub mod download;
 pub mod exec;
+pub mod install;
 pub mod paths;
 pub mod platform;
 pub mod process;
@@ -18,7 +20,8 @@ pub fn run() {
         .plugin(tauri_plugin_shell::init())
         .invoke_handler(tauri::generate_handler![
             commands::get_app_paths,
-            commands::install_bundled,
+            commands::ensure_runtime,
+            commands::check_runtime,
             commands::start_services,
         ])
         .setup(|app| {
@@ -48,16 +51,7 @@ pub fn run() {
         .run(|app_handle, event| {
             match event {
                 tauri::RunEvent::Exit | tauri::RunEvent::ExitRequested { .. } => {
-                    let paths = paths::AppPaths::resolve();
-                    process::stop_all(&paths);
-                }
-                tauri::RunEvent::WindowEvent {
-                    label,
-                    event: tauri::WindowEvent::CloseRequested { .. },
-                    ..
-                } if label == "main" => {
-                    let paths = paths::AppPaths::resolve();
-                    process::stop_all(&paths);
+                    process_stop();
                 }
                 _ => {}
             }
@@ -65,11 +59,14 @@ pub fn run() {
         });
 }
 
+fn process_stop() {
+    process::stop(&AppPaths::resolve());
+}
+
 #[cfg(unix)]
 fn setup_ctrlc_handler() {
     let _ = ctrlc::set_handler(|| {
-        let paths = AppPaths::resolve();
-        process::stop_all(&paths);
+        process_stop();
         std::process::exit(0);
     });
 }
@@ -80,8 +77,8 @@ fn setup_ctrlc_handler() {}
 fn setup_tray(app: &AppHandle) {
     use tauri::menu::{Menu, MenuItem};
     use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-    let show = MenuItem::with_id(app, "show", "显示窗口", true, None::<&str>).unwrap();
-    let quit = MenuItem::with_id(app, "quit", "退出", true, None::<&str>).unwrap();
+    let show = MenuItem::with_id(app, "show", "Show", true, None::<&str>).unwrap();
+    let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>).unwrap();
     let menu = Menu::with_items(app, &[&show, &quit]).unwrap();
     let mut builder = TrayIconBuilder::new().menu(&menu);
     if let Some(icon) = app.default_window_icon() {
@@ -96,8 +93,7 @@ fn setup_tray(app: &AppHandle) {
                 }
             }
             "quit" => {
-                let paths = AppPaths::resolve();
-                process::stop_all(&paths);
+                process_stop();
                 app.exit(0);
             }
             _ => {}

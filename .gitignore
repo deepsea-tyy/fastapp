@@ -1,23 +1,9 @@
-tools/.env
 test*
 
 # tools：运行日志与 Python 虚拟环境
-tools/logs/
-tools/.venv/
 
 # Cursor 自动保存的临时文件（仅根目录）
 /.cursor
-/server/plugin/ds/ex
-/server/plugin/ds/quant/
-/server/chromedriver
-# tools/models：忽略常见权重文件，保留目录结构与 .gitkeep
-tools/models
-/tools/uv.lock
-/tools/uv.lock.*
-/tools/pyproject.toml
-/server/storage
-/tools/runtime/*
-/tools/inferkit/out/*
 __pycache__
 chromedriver
 /desktop/src-tauri/gen/
@@ -25,5 +11,3 @@ chromedriver
 /desktop/assets
 *.vrm
 /composer.phar
-/tools/MocapAnything/
-/tools/uv

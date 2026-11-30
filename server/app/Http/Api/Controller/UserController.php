@@ -48,7 +48,7 @@ class UserController extends AbstractController
         $user = '';
         if ($validated['type'] == LoginType::USERNAME_PASSWORD->value) {
             $user = $this->currentUser->findUser(['username' => $validated['username']]);
-            if ($user) return $this->error(Tools::__('user.username_exist'));
+            if ($user) return $this->error(trans('user.username_exist'));
             $user = $this->currentUser->create($validated);
         }
         if ($validated['type'] == LoginType::MOBILE_CODE->value) {

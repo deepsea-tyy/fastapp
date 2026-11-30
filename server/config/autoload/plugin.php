@@ -2,14 +2,19 @@
 
 declare(strict_types=1);
 
+use App\Common\Tools;
+
 return [
 
     /*
      * The root directory where the front-end code resides.
      *
      * 前端代码所在根目录.
+     * 桌面：AppData/ui；开发：{repo}/admin
      */
-    'front_directory' => dirname(BASE_PATH) . '/admin',
+    'front_directory' => Tools::is_desktop_runtime()
+        ? Tools::disk_path('ui')
+        : dirname(Tools::app_root()) . '/admin',
     'composer' => [
         /*
          * composer executes the program directly from composer by default,

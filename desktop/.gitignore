@@ -3,5 +3,7 @@ node_modules/
 target/
 *.log
 build/
-bundle/
 .work/
+cmd/darwin-arm64
+cmd/windows-x64
+cmd/darwin-x64

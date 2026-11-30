@@ -5,10 +5,7 @@ vendor/
 .env
 .DS_Store
 *.lock
-storage/swagger
-storage/uploads
-storage/video/*
-!storage/video/.gitkeep
+storage
 code-generator.php
 composer.phar
 swoole-cli
@@ -17,6 +14,10 @@ keyandcontent.json
 .phpstorm*
 phpstan*
 databases/data/*.sqlite
-/runtime/*
-/server/pkg
+runtime/*
 fastapp.phar
+plugin/ds/ex
+plugin/ds/quant
+uploads/*
+tmp/*
+fastapp

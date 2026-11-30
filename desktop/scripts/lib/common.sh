@@ -1,4 +1,5 @@
-# 公共加载入口：core 模块（stage/vendor 由 stage.sh 按需加载）。
+# 共用：仅 paths / platform（PKG 选型）。
+# 壳另载 lib/shell/*；包另载 lib/pack/*。互不 source 对方。
 
 if [ -n "${DESKTOP_LOADED:-}" ]; then
   return 0 2>/dev/null || exit 0
@@ -11,11 +12,3 @@ _lib_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 source "$_lib_dir/core/paths.sh"
 # shellcheck source=core/platform.sh
 source "$_lib_dir/core/platform.sh"
-# shellcheck source=core/gates.sh
-source "$_lib_dir/core/gates.sh"
-# shellcheck source=core/server-env.sh
-source "$_lib_dir/core/server-env.sh"
-# shellcheck source=core/clean.sh
-source "$_lib_dir/core/clean.sh"
-# shellcheck source=core/branding.sh
-source "$_lib_dir/core/branding.sh"

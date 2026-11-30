@@ -43,19 +43,6 @@ class Tools
     }
 
     /**
-     * 翻译函数（简化版）
-     *
-     * @param string $t
-     * @param array $re 替换参数数组
-     * @param int $userId
-     * @return array|string 翻译后的文本或数组
-     */
-    public static function __(string $t, array $re = [], int $userId = 0): array|string
-    {
-        return trans($t, $re, self::lang($userId));
-    }
-
-    /**
      * 获取当前语言代码
      *
      * @param bool $format 是否格式化（将下划线替换为横线），默认false

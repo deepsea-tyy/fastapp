@@ -8,8 +8,9 @@ import { ResultCode } from './ResultCode.ts'
 
 const cache = useCache()
 
-const requestList = ref<any[]>([])
-const isRefreshToken = ref<boolean>(false)
+const requestList = ref<Array<(ok: boolean) => void>>([])
+const isRefreshToken = ref(false)
+let kicking = false
 
 function createHttp(baseUrl: string | null = null, config: AxiosRequestConfig = {}): AxiosInstance {
   const env = import.meta.env
@@ -42,7 +43,24 @@ http.interceptors.request.use(
   },
 )
 
-let isLogout = false
+/** 提示并踢回登录；由 store.logout 清会话。防并发 401 反复踢 */
+async function kickSession(message: string) {
+  if (kicking)
+    return
+  kicking = true
+  try {
+    Message.error(message, { zIndex: 9999 })
+    await useUserStore().logout()
+  }
+  finally {
+    kicking = false
+  }
+}
+
+function flushQueue(ok: boolean) {
+  requestList.value.forEach(cb => cb(ok))
+  requestList.value = []
+}
 
 http.interceptors.response.use(
   async (response: AxiosResponse): Promise<any> => {
@@ -57,7 +75,7 @@ http.interceptors.response.use(
           const reader = new FileReader()
           reader.onload = () => {
             const result = JSON.parse(reader.result as string)
-            if (result.code !== ResultCode.SUCCESS) {
+            if (result.code != ResultCode.SUCCESS) {
               Message.error(result.message || '下载失败', { zIndex: 9999 })
               reject(result)
             }
@@ -83,91 +101,76 @@ http.interceptors.response.use(
       })
     }
 
-    if (response?.data?.code === ResultCode.SUCCESS) {
+    if (response?.data?.code == ResultCode.SUCCESS) {
       return Promise.resolve(response.data)
     }
-    else {
-      switch (response?.data?.code) {
-        case ResultCode.UNAUTHORIZED:
-        {
-          const logout = async () => {
-            if (isLogout === false) {
-              isLogout = true
-              setTimeout(() => isLogout = false, 5000)
-              Message.error(response?.data?.message ?? '登录已过期', { zIndex: 9999 })
-              await useUserStore().logout()
-            }
-          }
-          // 检查token是否需要刷新
-          if (userStore.isLogin && !isRefreshToken.value) {
-            isRefreshToken.value = true
-            if (!cache.get('refresh_token')) {
-              await logout()
-              break
-            }
 
-            try {
-              const refreshTokenResponse = await createHttp().get('/admin/passport/refresh', {
-                params: {
-                  refresh_token: cache.get('refresh_token'),
-                },
-              })
+    const errorData = response.data ? { ...response.data, _errorHandled: true } : { _errorHandled: true }
 
-              if (refreshTokenResponse.data.code !== 200) {
-                await logout()
-                break
+    switch (response?.data?.code) {
+      case ResultCode.UNAUTHORIZED: {
+        // 已在踢出 / 未登录：直接失败，禁止挂进刷新队列
+        if (kicking || !userStore.isLogin)
+          return Promise.reject(errorData)
+
+        // 刷新进行中：排队等结果（成功重放 / 失败 reject）
+        if (isRefreshToken.value) {
+          return new Promise((resolve, reject) => {
+            requestList.value.push((ok) => {
+              if (!ok) {
+                reject(errorData)
+                return
               }
-              else {
-                const { data } = refreshTokenResponse.data
-                userStore.token = data.access_token
-                cache.set('token', data.access_token)
-                cache.set('expire', useDayjs().unix() + data.expire_at, { exp: data.expire_at })
-                cache.set('refresh_token', data.refresh_token)
-
-                config.headers!.Authorization = `Bearer ${userStore.token}`
-                requestList.value.map((cb: any) => cb())
-                requestList.value = []
-                return http(config)
-              }
-            }
-            // eslint-disable-next-line unused-imports/no-unused-vars
-            catch (e: any) {
-              requestList.value.map((cb: any) => cb())
-              await logout()
-              break
-            }
-            finally {
-              requestList.value = []
-              isRefreshToken.value = false
-            }
-          }
-          else {
-            return new Promise((resolve) => {
-              requestList.value.push(() => {
-                config.headers!.Authorization = `Bearer ${cache.get('token')}`
-                resolve(http(config))
-              })
+              config.headers!.Authorization = `Bearer ${cache.get('token')}`
+              resolve(http(config))
             })
-          }
+          })
         }
-        case ResultCode.DISABLED: {
-          Message.error(response?.data?.message ?? '账号已被禁用', {zIndex: 9999})
-          await useUserStore().logout()
-          break
-        }
-        default:
-          Message.error(response?.data?.message ?? '服务器错误', { zIndex: 9999 })
-          break
-      }
 
-      // 添加标记表示错误已被处理，避免二次弹框
-      const errorData = response.data ? { ...response.data, _errorHandled: true } : { _errorHandled: true }
-      return Promise.reject(errorData)
+        isRefreshToken.value = true
+        const refreshToken = cache.get('refresh_token')
+        if (!refreshToken) {
+          isRefreshToken.value = false
+          await kickSession(response?.data?.message ?? '登录已过期')
+          return Promise.reject(errorData)
+        }
+
+        try {
+          const refreshTokenResponse = await createHttp().get('/admin/passport/refresh', {
+            params: { refresh_token: refreshToken },
+          })
+          if (refreshTokenResponse.data.code != ResultCode.SUCCESS)
+            throw new Error('refresh failed')
+
+          const { data } = refreshTokenResponse.data
+          userStore.applyTokens(data)
+          config.headers!.Authorization = `Bearer ${userStore.token}`
+          flushQueue(true)
+          return http(config)
+        }
+        catch {
+          flushQueue(false)
+          await kickSession(response?.data?.message ?? '登录已过期')
+          return Promise.reject(errorData)
+        }
+        finally {
+          isRefreshToken.value = false
+        }
+      }
+      case ResultCode.DISABLED: {
+        await kickSession(response?.data?.message ?? '账号已被禁用')
+        break
+      }
+      default:
+        Message.error(response?.data?.message ?? '服务器错误', { zIndex: 9999 })
+        break
     }
+
+    return Promise.reject(errorData)
   },
   async (error: any) => {
     const serverError = useDebounceFn(async () => {
-      if (error && error.response && error.response.status === 500) {
+      if (error?.response?.status == 500) {
         Message.error(error.message ?? '服务器错误', { zIndex: 9999 })
       }
     }, 3000, { maxWait: 5000 })

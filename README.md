@@ -21,7 +21,7 @@ fastapp/
 说明：
 
 - **admin**：目录 `admin/` 为管理后台**前端**；HTTP 前缀 `/admin/`* 为管理端 API。
-- **desktop**：桌面端工程，安装包含 SFX `fastapp`、ui、ffmpeg，见 [desktop/README.md](desktop/README.md)。
+- **desktop**：桌面端空壳；运行时按 Manifest 下载 7z（cmd/fastapp/ui/storage/tools），见 [desktop/README.md](desktop/README.md)。
 
 
 
