@@ -82,4 +82,9 @@ flowchart TD
 | `GET /api/file/manifest?platform=&v=1` | 清单 |
 | `GET /api/file/pkg?platform=&component=&v=1` | 组件 7z |
 
+| 层 | 职责 |
+|----|------|
+| `download::fetch_manifest` | 远程 → 写/读 `.download/manifest.json`；无则 Err |
+| `bootstrap::prepare_runtime` | 有清单则算 plan；缓存只补缺失；无清单且组件已齐则空 plan；首次 Err |
+
 `runtime.json` 不能代替入口文件检查。

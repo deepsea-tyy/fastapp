@@ -7,7 +7,7 @@ use tauri::{AppHandle, Emitter};
 
 use crate::download::{
     download_component, fetch_manifest, load_runtime_state, needs_update, save_runtime_state,
-    ComponentSpec, InstalledComponent, RuntimeManifest, RuntimeState, COMPONENTS,
+    ComponentSpec, InstalledComponent, RuntimeState, COMPONENTS,
 };
 use crate::exec::make_cmd_executable;
 use crate::install::{self, component_missing};
@@ -41,7 +41,7 @@ pub struct BootstrapProgress {
 
 /// prepare 结果：待串行更新的组件清单。
 pub struct UpdatePlan {
-    pub manifest: RuntimeManifest,
+    pub version: String,
     pub state: RuntimeState,
     pub items: Vec<(String, ComponentSpec)>,
 }
@@ -103,19 +103,42 @@ pub fn prepare_runtime(app: &AppHandle, paths: &AppPaths) -> Result<UpdatePlan, 
     paths.ensure_dirs();
     emit_phase(app, paths, "checking", "Checking runtime");
 
-    let (manifest_url, manifest) = fetch_manifest(paths)?;
+    let state = load_runtime_state(paths);
+
+    let fetched = match fetch_manifest(paths) {
+        Ok(f) => f,
+        Err(err) => {
+            // 无远程 / 无缓存：已装齐则跳过更新；首次才 Err。
+            if components_ready(paths, &state) {
+                emit_phase(app, paths, "checking", "Using installed runtime");
+                return Ok(UpdatePlan {
+                    version: state.version.clone(),
+                    state,
+                    items: Vec::new(),
+                });
+            }
+            return Err(err);
+        }
+    };
+
     emit(
         app,
         paths,
         BootstrapProgress {
             phase: "checking".into(),
-            message: Some("Manifest ready".into()),
-            log: Some(format!("manifest {manifest_url}")),
+            message: Some(if fetched.cached {
+                "Manifest cached".into()
+            } else {
+                "Manifest ready".into()
+            }),
+            log: Some(format!(
+                "manifest {}{}",
+                fetched.label,
+                if fetched.cached { " (cache)" } else { "" }
+            )),
             ..Default::default()
         },
     );
-
-    let state = load_runtime_state(paths);
 
     #[cfg(dev)]
     let force_refresh = true;
@@ -124,13 +147,22 @@ pub fn prepare_runtime(app: &AppHandle, paths: &AppPaths) -> Result<UpdatePlan, 
 
     let mut items: Vec<(String, ComponentSpec)> = Vec::new();
     for key in COMPONENTS {
-        let spec = manifest
+        let spec = fetched
+            .manifest
             .components
             .get(*key)
             .ok_or_else(|| format!("manifest missing {key}"))?
             .clone();
+        // 缺失必补；缓存源只补缺失（缺网），远程才比 version / force。
+        if component_missing(paths, key) {
+            items.push(((*key).to_string(), spec));
+            continue;
+        }
+        if fetched.cached {
+            continue;
+        }
         let force = *key != "storage" && force_refresh;
-        if component_missing(paths, key) || needs_update(&spec, &state, key, force) {
+        if needs_update(&spec, &state, key, force) {
             items.push(((*key).to_string(), spec));
         }
     }
@@ -138,7 +170,7 @@ pub fn prepare_runtime(app: &AppHandle, paths: &AppPaths) -> Result<UpdatePlan, 
     if items.is_empty() {
         emit_phase(app, paths, "checking", "Up to date");
         return Ok(UpdatePlan {
-            manifest,
+            version: fetched.manifest.version,
             state,
             items,
         });
@@ -168,7 +200,7 @@ pub fn prepare_runtime(app: &AppHandle, paths: &AppPaths) -> Result<UpdatePlan, 
     }
 
     Ok(UpdatePlan {
-        manifest,
+        version: fetched.manifest.version,
         state,
         items,
     })
@@ -283,38 +315,22 @@ pub fn emit_component_failed(
     );
 }
 
+fn components_ready(paths: &AppPaths, state: &RuntimeState) -> bool {
+    if state.version.is_empty() {
+        return false;
+    }
+    COMPONENTS
+        .iter()
+        .all(|key| state.components.contains_key(*key) && !component_missing(paths, key))
+}
+
 pub fn check_runtime(app: &AppHandle, paths: &AppPaths) -> Result<(), String> {
     emit_phase(app, paths, "checking", "Verifying components");
 
-    if !paths.ffmpeg_binary().is_file() {
-        return Err(format!(
-            "ffmpeg missing: {}",
-            paths.ffmpeg_binary().display()
-        ));
-    }
-    if !paths.ffprobe_binary().is_file() {
-        return Err(format!(
-            "ffprobe missing: {}",
-            paths.ffprobe_binary().display()
-        ));
-    }
-    if !paths.uv_binary().is_file() {
-        return Err(format!("uv missing: {}", paths.uv_binary().display()));
-    }
-    if !paths.fastapp_binary().is_file() {
-        return Err(format!(
-            "fastapp missing: {}",
-            paths.fastapp_binary().display()
-        ));
-    }
-    if !paths.storage_dir().join("fastapp.sqlite").is_file() {
-        return Err(format!(
-            "storage missing: {}",
-            paths.storage_dir().join("fastapp.sqlite").display()
-        ));
-    }
-    if !paths.ui_index().is_file() {
-        return Err(format!("ui missing: {}", paths.ui_index().display()));
+    for key in COMPONENTS {
+        if component_missing(paths, key) {
+            return Err(format!("{key} missing"));
+        }
     }
 
     make_cmd_executable(paths);

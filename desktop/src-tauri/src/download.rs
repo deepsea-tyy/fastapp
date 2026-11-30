@@ -55,11 +55,45 @@ pub struct RuntimeState {
     pub components: BTreeMap<String, InstalledComponent>,
 }
 
-pub fn fetch_manifest(paths: &AppPaths) -> Result<(String, RuntimeManifest), String> {
+/// 远程或本地缓存的 manifest。`cached` 表示远程失败后读 `.download/manifest.json`。
+pub struct FetchedManifest {
+    pub label: String,
+    pub manifest: RuntimeManifest,
+    pub cached: bool,
+}
+
+/// 拉 manifest：远程优先；失败则读缓存。无远程且无缓存 → Err（首次）。
+pub fn fetch_manifest(paths: &AppPaths) -> Result<FetchedManifest, String> {
     let url = resolve_manifest_url()?;
-    let raw = fetch_bytes(&url)?;
+    match fetch_bytes(&url) {
+        Ok(raw) => {
+            let manifest = parse_manifest(&raw)?;
+            fs::create_dir_all(paths.download_dir()).map_err(|e| e.to_string())?;
+            fs::write(paths.download_dir().join("manifest.json"), &raw)
+                .map_err(|e| e.to_string())?;
+            Ok(FetchedManifest {
+                label: url,
+                manifest,
+                cached: false,
+            })
+        }
+        Err(err) => {
+            let cache = paths.download_dir().join("manifest.json");
+            match read_manifest_file(&cache) {
+                Ok(manifest) => Ok(FetchedManifest {
+                    label: format!("cache:{}", cache.display()),
+                    manifest,
+                    cached: true,
+                }),
+                Err(_) => Err(err),
+            }
+        }
+    }
+}
+
+fn parse_manifest(raw: &[u8]) -> Result<RuntimeManifest, String> {
     let manifest: RuntimeManifest =
-        serde_json::from_slice(&raw).map_err(|e| format!("manifest parse failed: {e}"))?;
+        serde_json::from_slice(raw).map_err(|e| format!("manifest parse failed: {e}"))?;
     if manifest.schema != PKG_SCHEMA {
         return Err(format!(
             "unsupported manifest schema={} (need {PKG_SCHEMA})",
@@ -71,9 +105,15 @@ pub fn fetch_manifest(paths: &AppPaths) -> Result<(String, RuntimeManifest), Str
             return Err(format!("manifest missing components.{key}"));
         }
     }
-    fs::create_dir_all(paths.download_dir()).map_err(|e| e.to_string())?;
-    fs::write(paths.download_dir().join("manifest.json"), &raw).map_err(|e| e.to_string())?;
-    Ok((url, manifest))
+    Ok(manifest)
+}
+
+fn read_manifest_file(path: &Path) -> Result<RuntimeManifest, String> {
+    if !path.is_file() {
+        return Err("no cached manifest".into());
+    }
+    let raw = fs::read(path).map_err(|e| e.to_string())?;
+    parse_manifest(&raw)
 }
 
 pub fn load_runtime_state(paths: &AppPaths) -> RuntimeState {

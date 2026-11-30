@@ -42,7 +42,7 @@ pub async fn ensure_runtime(app: AppHandle) -> Result<(), String> {
     }
 
     let count = plan.items.len() as u32;
-    let manifest_version = plan.manifest.version.clone();
+    let manifest_version = plan.version.clone();
     let mut state = plan.state;
 
     for (i, (name, spec)) in plan.items.into_iter().enumerate() {
