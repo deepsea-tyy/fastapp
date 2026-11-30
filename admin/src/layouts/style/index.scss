@@ -2,7 +2,7 @@
   @apply h-full relative overflow-hidden;
 
   & .mine-wrapper {
-    @apply flex relative h-full;
+    @apply flex relative h-full min-h-0;
 
     transition: width 0.3s, transform 0.5s, box-shadow 0.3s, top 0.3s;
 
@@ -12,10 +12,10 @@
   }
 
   & .mine-main {
-    @apply w-full relative overflow-y-auto overflow-x-hidden flex flex-col
+    @apply relative flex flex-col flex-1 min-w-0 min-h-0 h-full
+      overflow-y-auto overflow-x-hidden
       bg-gray-1 text-gray-8 dark-bg-dark-9 dark-text-gray-2
     ;
-    height: calc(100% - var(--mine-g-footer-height));
 
     transition: all 0.3s;
   }
@@ -27,7 +27,7 @@
   }
 
   & .mine-worker-area--full {
-    @apply flex-1 min-h-0 p-0 m-0;
+    @apply flex flex-col flex-1 min-h-0 p-0 m-0;
 
     & > .router-view {
       @apply flex flex-col flex-1 min-h-0 h-full;
@@ -40,6 +40,10 @@
     .mine-card {
       @apply m-0 p-0 rounded-none h-full;
     }
+  }
+
+  & .mine-iframe-area {
+    @apply relative z-10 flex-1 min-h-0;
   }
 
   & .mine-aside {

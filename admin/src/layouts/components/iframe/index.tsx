@@ -1,20 +1,12 @@
-
-import getOnlyWorkAreaHeight from '@/utils/getOnlyWorkAreaHeight.ts'
-
 export default defineComponent({
   name: 'MineIframe',
   setup() {
     const route = useRoute()
     const routers = useRouter().getRoutes()
     const iframeStore = useIframeKeepAliveStore()
-    const list = computed(() => iframeStore.iframeList ?? [])
-    onMounted(() => {
-      const iframeArea = document.querySelector('.mine-iframe-area') as HTMLDivElement
-      iframeArea.classList.add('overflow-hidden')
-      iframeArea.style.height = `${getOnlyWorkAreaHeight() + 48}px`
-    })
+
     return () => (
-      <div class="mine-layout h-full w-full">
+      <div class="mine-layout h-full w-full overflow-hidden">
         {iframeStore.iframeList?.map((name: string) => {
           return (
             <iframe

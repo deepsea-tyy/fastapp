@@ -1,9 +1,7 @@
-
 import { KeepAlive, Transition } from 'vue'
 import { RouterView } from 'vue-router'
 import MineSearchPanel from './components/search-panel'
 import MineSubAside from './components/sub-aside'
-import MineFooter from './components/footer'
 import MineBackTop from './components/back-top'
 import MineIframe from './components/iframe'
 import '@/layouts/style/index.scss'
@@ -54,25 +52,24 @@ export default defineComponent({
             <div class={{
               'mine-worker-area': true,
               'mine-worker-area--full': route.meta?.fullPage,
-            }}>
+            }}
+            v-show={route.meta?.type != 'I'}
+            >
               <RouterView class="router-view">
                 {({ Component }) => (
                   <Transition name={appSetting.pageAnimate} mode="out-in">
                     <KeepAlive include={keepAliveStore.list}>
-                      {(keepAliveStore.getShowState() && route.meta.type !== 'I') && <Component key={route.fullPath} />}
+                      {(keepAliveStore.getShowState() && route.meta.type != 'I') && <Component key={route.fullPath} />}
                     </KeepAlive>
                   </Transition>
                 )}
-
               </RouterView>
             </div>
-            <div class="mine-iframe-area" v-show={route.meta?.type === 'I'}>
+            <div class="mine-iframe-area" v-show={route.meta?.type == 'I'}>
               <MineIframe />
             </div>
-            <MineFooter />
             <MineBackTop />
           </div>
-
         </div>
         <div class="mine-max-size-exit" onClick={() => useTabStore().exitMaxSizeTab()}>
           <ma-svg-icon name="i-material-symbols:close" size={50} />
