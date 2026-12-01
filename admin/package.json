@@ -25,6 +25,7 @@
   "dependencies": {
     "@imengyu/vue3-context-menu": "^1.5.2",
     "@pixiv/three-vrm": "^3.4.2",
+    "@takahirox/three-mmd": "^0.1.4",
     "@tinymce/tinymce-vue": "^6.1.0",
     "@vueuse/core": "^12.8.2",
     "@vueuse/integrations": "^12.8.2",
@@ -48,7 +49,7 @@
     "radix-vue": "^1.9.17",
     "sortablejs": "1.15.6",
     "spark-md5": "^3.0.2",
-    "three": "^0.182.0",
+    "three": "^0.186.1",
     "three.quarks": "^0.17.1",
     "tinymce": "^7.7.2",
     "troika-three-text": "^0.52.5",

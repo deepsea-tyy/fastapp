@@ -9,24 +9,22 @@ desktop_read_ui_conf() {
     return 1
   fi
 
+  # 只读 branding；API/WS 端口由 admin/.env.production 手控，不从 tauri.conf 覆盖
   parsed=$(node -e "
     const c = JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'));
     const d = c.plugins?.desktop || {};
     if (!c.productName || typeof c.productName !== 'string') process.exit(2);
     if (!d.logo || typeof d.logo !== 'string') process.exit(3);
-    if (!Number.isFinite(d.appPort) || !Number.isFinite(d.appWsPort)) process.exit(4);
     const q = (s) => \"'\" + String(s).replace(/'/g, \"'\\\\''\") + \"'\";
     process.stdout.write('PRODUCT_NAME=' + q(c.productName) + '\n');
     process.stdout.write('LOGO_REL=' + q(d.logo) + '\n');
-    process.stdout.write('DESKTOP_APP_PORT=' + d.appPort + '\n');
-    process.stdout.write('DESKTOP_APP_WS_PORT=' + d.appWsPort + '\n');
   " "$conf") || {
-    echo "tauri.conf.json 缺少 productName / logo / appPort / appWsPort" >&2
+    echo "tauri.conf.json 缺少 productName / logo" >&2
     return 1
   }
 
   eval "$parsed"
-  export PRODUCT_NAME LOGO_REL DESKTOP_APP_PORT DESKTOP_APP_WS_PORT
+  export PRODUCT_NAME LOGO_REL
 }
 
 desktop_sync_admin_branding() {
@@ -53,16 +51,13 @@ desktop_prepare_ui() {
   echo "==> clean admin dist: $DESKTOP_ADMIN_DIST"
   rm -rf "$DESKTOP_ADMIN_DIST"
   desktop_sync_admin_branding || return 1
-  echo "    build admin dist (VITE_APP_TITLE=$PRODUCT_NAME; API=http://127.0.0.1:${DESKTOP_APP_PORT})"
+  echo "    build admin dist (VITE_APP_TITLE=$PRODUCT_NAME; API/WS 用 admin/.env.production)"
   (
     cd "$REPO_ROOT/admin" &&
       VITE_APP_ROOT_BASE=/ \
         VITE_APP_TITLE="$PRODUCT_NAME" \
         VITE_APP_LOGO=/logo.png \
         VITE_APP_DESKTOP=1 \
-        VITE_APP_API_BASEURL="http://127.0.0.1:${DESKTOP_APP_PORT}" \
-        VITE_APP_FILE_BASEURL="http://127.0.0.1:${DESKTOP_APP_PORT}/api/file" \
-        VITE_APP_WS_URL="ws://127.0.0.1:${DESKTOP_APP_WS_PORT}/ws" \
         pnpm build
   ) || return 1
 

@@ -27,19 +27,24 @@ desktop_pkg_common_dir() {
   echo "$(desktop_pkg_root)/common"
 }
 
-# pack 工具二进制（cargo bin）；不是壳安装包。
+# pack 工具：独立 crate desktop/pack7z（⊥ src-tauri 壳；壳 clean target 不影响）。
+desktop_pack7z_dir() {
+  echo "$DESKTOP_ROOT/pack7z"
+}
+
 desktop_pack7z_bin() {
-  echo "$DESKTOP_ROOT/src-tauri/target/release/pack7z"
+  echo "$(desktop_pack7z_dir)/target/release/pack7z"
 }
 
 desktop_ensure_pack7z() {
-  local bin
+  local bin dir
   bin=$(desktop_pack7z_bin)
   if [ -x "$bin" ]; then
     return 0
   fi
-  echo "==> build pack7z (pack tool)" >&2
-  (cd "$DESKTOP_ROOT/src-tauri" && cargo build --release --bin pack7z) || return 1
+  dir=$(desktop_pack7z_dir)
+  echo "==> build pack7z (pack tool; $dir)" >&2
+  (cd "$dir" && cargo build --release) || return 1
   [ -x "$bin" ] || {
     echo "pack7z 构建失败: $bin" >&2
     return 1

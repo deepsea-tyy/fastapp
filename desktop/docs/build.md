@@ -15,7 +15,7 @@
 
 ## 本机
 
-Node + pnpm、`PHP 8.1+`；macOS 另需 Xcode CLT。壳 build 需 rustup+target；包打 7z 按需 `cargo build --bin pack7z`。缺工具手动装（Agent 不代装）。
+Node + pnpm、`PHP 8.1+`；macOS 另需 Xcode CLT。壳 build 需 rustup+target；包打 7z 按需编独立 crate `desktop/pack7z`（`pack.sh` 自动 `cargo build --release`，不进 `src-tauri`）。缺工具手动装（Agent 不代装）。
 
 ## 调试
 

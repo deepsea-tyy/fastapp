@@ -131,7 +131,7 @@ class CurrentUser
 
     public function create(array $data): mixed
     {
-        return Db::transaction(function () use ($data) {
+        $md = Db::transaction(function () use ($data) {
             $md = User::create($data);
             if ($md->wasRecentlyCreated) {
                 if (empty($md->username)) {
@@ -140,9 +140,12 @@ class CurrentUser
                 }
                 UserProfile::query()->create(['user_id' => $md->id, 'nickname' => 'u' . $md->no]);
             }
-            Tools::eventDispatcher(new UserRegisterEvent($md, $data['invite_code'] ?? ''));
+
             return $md;
         });
+        Tools::eventDispatcher(new UserRegisterEvent($md, $data['invite_code'] ?? ''));
+
+        return $md;
     }
 
     /**
@@ -265,11 +268,10 @@ class CurrentUser
      */
     public function resetPassword(int $id): bool
     {
-        $user = User::query()->with('roles')->find($id);
+        $user = User::query()->find($id);
         if (!$user) {
             return false;
         }
-        $this->assertUserMutable($user);
         $user->resetPassword();
         $user->save();
         return true;
@@ -316,7 +318,13 @@ class CurrentUser
     public function grantRoles(int $userId, array $roleCodes): void
     {
         $user = User::query()->with('roles')->findOrFail($userId);
-        $this->assertUserMutable($user);
+        // 超管只禁改自己的角色；资料/密码等其它更新不拦
+        if ($userId == $this->id() && $user->isSuperAdmin()) {
+            throw new BusinessException(
+                code: ResultCode::FORBIDDEN,
+                message: Role::CODE_SUPER_ADMIN . ' 不允许修改自己的角色'
+            );
+        }
         $roleIds = Role::query()->whereIn('code', $roleCodes)->pluck('id');
         $user->roles()->sync($roleIds);
         $this->clearCache($userId);
@@ -336,11 +344,11 @@ class CurrentUser
         $adminSettingData = $this->extractAdminSettingData($data);
         $userProfileData = $this->extractUserProfileData($data);
 
-        return Db::transaction(function () use ($data, $userData, $adminSettingData, $userProfileData, $withAdminSetting, $withProfile) {
+        $user = Db::transaction(function () use ($data, $userData, $adminSettingData, $userProfileData, $withAdminSetting, $withProfile) {
             $user = User::create($userData);
 
             if ($withAdminSetting) {
-                $publicKeys = PackageSignKeys::publicKeys();
+                $publicKeys = $data['package_public_keys'] ?? PackageSignKeys::publicKeys();
                 if ($publicKeys) {
                     $adminSettingData['backend_setting'] = ['package_public_keys' => $publicKeys];
                 }
@@ -351,10 +359,11 @@ class CurrentUser
                 $user->profile()->create($userProfileData);
             }
 
-            Tools::eventDispatcher(new UserRegisterEvent($user, $data['invite_code'] ?? ''));
-
             return $user;
         });
+        Tools::eventDispatcher(new UserRegisterEvent($user, $data['invite_code'] ?? ''));
+
+        return $user;
     }
 
     /**
@@ -373,11 +382,10 @@ class CurrentUser
         $userProfileData = $this->extractUserProfileData($data);
 
         return Db::transaction(function () use ($id, $userData, $adminSettingData, $userProfileData, $withAdminSetting, $withProfile) {
-            $user = User::query()->with('roles')->find($id);
+            $user = User::query()->find($id);
             if (!$user) {
                 return null;
             }
-            $this->assertUserMutable($user);
 
             if (!empty($userData)) {
                 $user->update($userData);
@@ -418,9 +426,8 @@ class CurrentUser
         return Db::transaction(function () use ($ids) {
             $deletedCount = 0;
             foreach ($ids as $userId) {
-                $user = User::query()->with('roles')->find($userId);
+                $user = User::query()->find($userId);
                 if ($user) {
-                    $this->assertUserMutable($user);
                     $user->delete();
                     $this->clearCache($userId);
                     $deletedCount++;
@@ -470,16 +477,6 @@ class CurrentUser
     }
 
     // ========== 私有辅助方法 ==========
-
-    private function assertUserMutable(User $user): void
-    {
-        if ($user->isSuperAdmin()) {
-            throw new BusinessException(
-                code: ResultCode::FORBIDDEN,
-                message: '拥有 ' . Role::CODE_SUPER_ADMIN . ' 角色的用户不允许此操作'
-            );
-        }
-    }
 
     private function extractUserData(array $data): array
     {

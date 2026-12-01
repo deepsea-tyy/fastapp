@@ -59,6 +59,16 @@ final class RoleService extends IService
         ]);
     }
 
+    /** 桌面本地注册：超管角色按 code 幂等确保存在 */
+    public function ensureSuperAdmin(): Role
+    {
+        return $this->ensureByCode(Role::CODE_SUPER_ADMIN, [
+            'name' => '超级管理员',
+            'status' => Status::Normal->value,
+            'data_scope' => 1,
+        ]);
+    }
+
     public function ensureByCode(string $code, array $defaults): Role
     {
         /** @var Role $role */

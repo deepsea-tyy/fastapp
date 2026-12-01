@@ -1,0 +1,12 @@
+[package]
+name = "pack7z"
+version = "1.0.0"
+description = "Pack-only 7z tool (B 包；不依赖 Tauri 壳)"
+edition = "2021"
+
+[[bin]]
+name = "pack7z"
+path = "src/main.rs"
+
+[dependencies]
+sevenz-rust2 = "0.19"

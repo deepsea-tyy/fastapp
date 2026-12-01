@@ -11,6 +11,7 @@ use Hyperf\Collection\Arr;
 use Hyperf\Collection\Collection;
 use Hyperf\Context\ApplicationContext;
 use Hyperf\Database\Model\Builder;
+use Hyperf\Database\Model\Relations\BelongsToMany;
 
 /**
  * Class UserRepository.
@@ -43,7 +44,13 @@ final class UserRepository extends IRepository
             unset($params['nickname']);
         }
 
-        $query->with(['profile', 'adminSetting', 'roles:id,code']);
+        $query->with([
+            'profile',
+            'adminSetting',
+            'roles' => static function (BelongsToMany $q) {
+                $q->select('role.id', 'role.code');
+            },
+        ]);
         return parent::handleSearch($query, $params);
     }
 

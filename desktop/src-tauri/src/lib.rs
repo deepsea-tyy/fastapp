@@ -7,6 +7,7 @@ pub mod install;
 pub mod paths;
 pub mod platform;
 pub mod process;
+pub mod uv_sync;
 
 use tauri::{AppHandle, Manager};
 
@@ -26,11 +27,7 @@ pub fn run() {
         ])
         .setup(|app| {
             desktop_conf::init();
-            let paths = AppPaths::resolve();
-            paths.ensure_dirs();
-            if let Some(w) = app.get_webview_window("main") {
-                let _ = w.set_title(&desktop_conf::app_name());
-            }
+            AppPaths::resolve().ensure_dirs();
             setup_tray(app.handle());
             Ok(())
         });
@@ -78,8 +75,10 @@ fn setup_tray(app: &AppHandle) {
     use tauri::menu::{Menu, MenuItem};
     use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
     let show = MenuItem::with_id(app, "show", "Show", true, None::<&str>).unwrap();
+    let retry_uv =
+        MenuItem::with_id(app, "retry_uv_sync", "Retry uv sync", true, None::<&str>).unwrap();
     let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>).unwrap();
-    let menu = Menu::with_items(app, &[&show, &quit]).unwrap();
+    let menu = Menu::with_items(app, &[&show, &retry_uv, &quit]).unwrap();
     let mut builder = TrayIconBuilder::new().menu(&menu);
     if let Some(icon) = app.default_window_icon() {
         builder = builder.icon(icon.clone());
@@ -91,6 +90,9 @@ fn setup_tray(app: &AppHandle) {
                     let _ = w.show();
                     let _ = w.set_focus();
                 }
+            }
+            "retry_uv_sync" => {
+                uv_sync::spawn_if_needed(app);
             }
             "quit" => {
                 process_stop();

@@ -58,8 +58,9 @@ if (!mainBinaryName || /[/\\:*?"<>|]/.test(mainBinaryName)) {
 }
 tauriConf.mainBinaryName = mainBinaryName;
 
+// 窗口标题默认空；运行时仅 uv_sync 写进度/失败（不显示产品名）
 if (tauriConf.app?.windows?.[0]) {
-  tauriConf.app.windows[0].title = name;
+  tauriConf.app.windows[0].title = '';
 }
 
 // 安装包不打运行时组件（cmd/fastapp/ui/storage/tools 均按 manifest 下载）

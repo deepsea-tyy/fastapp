@@ -15,6 +15,7 @@ use Hyperf\HttpServer\Annotation\Controller;
 use Hyperf\HttpServer\Annotation\GetMapping;
 use Hyperf\HttpServer\Contract\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
+use Hyperf\HttpMessage\Stream\SwooleFileStream;
 use Hyperf\HttpMessage\Stream\SwooleStream;
 use Hyperf\HttpServer\Contract\ResponseInterface as HttpResponse;
 
@@ -30,6 +31,12 @@ class FileController extends AbstractController
 
     /** 通用组件 */
     private const PKG_COMMON_COMPONENTS = ['ui', 'storage', 'tools'];
+
+    /** 模型包 lane：storage/pkg/models/{runtime}/ */
+    private const MODEL_PKG_RUNTIMES = ['mlx', 'cuda', 'common'];
+
+    /** Range 单段上限，避免 fread 无界撑爆 worker */
+    private const MAX_RANGE_BYTES = 8 * 1024 * 1024;
 
     public function __construct(
         protected readonly HttpResponse $response,
@@ -132,9 +139,48 @@ class FileController extends AbstractController
         );
     }
 
+    /** 模型权重包：storage/pkg/models/{runtime}/{key}/{artifact}.7z */
+    #[GetMapping(path: '/api/file/model')]
+    public function getModel(): ResponseInterface
+    {
+        $request = Tools::getContainer()->get(RequestInterface::class);
+        $runtime = (string) $request->query('runtime', '');
+        $key = (string) $request->query('key', '');
+        $artifact = (string) $request->query('artifact', '');
+
+        if (!$this->isValidModelPkgRuntime($runtime)
+            || !$this->isValidModelPkgToken($key)
+            || !$this->isValidModelPkgToken($artifact)
+        ) {
+            return $this->response->withStatus(400);
+        }
+
+        $filePath = Tools::storage_path("pkg/models/{$runtime}/{$key}/{$artifact}.7z");
+        if (!is_file($filePath)) {
+            return $this->response->withStatus(404);
+        }
+
+        return $this->streamBinary(
+            $filePath,
+            'application/x-7z-compressed',
+            basename($filePath),
+            $request,
+        );
+    }
+
     private function isValidPkgSchema(int $v): bool
     {
         return in_array($v, self::PKG_SCHEMA_VERSIONS, true);
+    }
+
+    private function isValidModelPkgRuntime(string $runtime): bool
+    {
+        return $runtime && in_array($runtime, self::MODEL_PKG_RUNTIMES, true);
+    }
+
+    private function isValidModelPkgToken(string $token): bool
+    {
+        return $token && (bool) preg_match('/^[A-Za-z0-9._-]+$/', $token);
     }
 
     private function isValidPkgPlatform(string $platform): bool
@@ -159,13 +205,13 @@ class FileController extends AbstractController
 
     private function streamBinary(string $filePath, string $mimeType, string $filename, RequestInterface $request): ResponseInterface
     {
-        $fileSize = filesize($filePath);
+        $fileSize = (int) filesize($filePath);
         $range = $request->getHeaderLine('Range');
 
         if ($range && preg_match('/bytes=(\d+)-(\d*)/', $range, $matches)) {
             $start = (int) $matches[1];
             $end = $matches[2] !== '' ? (int) $matches[2] : $fileSize - 1;
-            $end = min($end, $fileSize - 1);
+            $end = min($end, $fileSize - 1, $start + self::MAX_RANGE_BYTES - 1);
 
             if ($start > $end || $start >= $fileSize) {
                 return $this->response->withStatus(416)
@@ -184,16 +230,15 @@ class FileController extends AbstractController
                 ->withHeader('Accept-Ranges', 'bytes')
                 ->withHeader('Content-Range', 'bytes ' . $start . '-' . $end . '/' . $fileSize)
                 ->withHeader('Content-Length', (string) $length)
-                ->withBody(new SwooleStream($content));
+                ->withBody(new SwooleStream($content ?: ''));
         }
 
-        $content = file_get_contents($filePath);
-
+        // 全量：Swoole sendfile，不把文件读进 PHP 堆
         return $this->response->withHeader('Content-Type', $mimeType)
             ->withHeader('Content-Disposition', 'inline; filename="' . $filename . '"')
             ->withHeader('Accept-Ranges', 'bytes')
             ->withHeader('Content-Length', (string) $fileSize)
-            ->withBody(new SwooleStream($content));
+            ->withBody(new SwooleFileStream($filePath));
     }
 
     private function getMimeType(string $filePath): string

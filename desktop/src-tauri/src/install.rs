@@ -5,6 +5,7 @@ use std::path::{Path, PathBuf};
 
 use sevenz_rust2::{default_entry_extract_fn, decompress_file, decompress_file_with_extract_fn};
 
+use crate::desktop_conf;
 use crate::exec::{ensure_unix_executable, make_dir_binaries_executable};
 use crate::paths::{write_log, AppPaths};
 
@@ -116,21 +117,50 @@ fn ensure_dir_writable(path: &Path) {
     }
 }
 
-/// tools/.env：`uv`/`ffmpeg` 指向 disk_root 下 `/cmd`（与 PHP 桌面布局一致）；保留其余键。
-fn ensure_tools_env(paths: &AppPaths) -> Result<(), String> {
+/// tools/.env：`uv`/`ffmpeg` → `/cmd`；`MODEL_PKG_BASE` ← `modelPkgBase`（空=不写/清掉走 HF）。
+pub fn ensure_tools_env(paths: &AppPaths) -> Result<(), String> {
+    if !paths.tools.is_dir() {
+        return Ok(());
+    }
     let env_path = paths.tools.join(".env");
     let existing = if env_path.is_file() {
         fs::read_to_string(&env_path).unwrap_or_default()
     } else {
         String::new()
     };
-    let next = upsert_env_keys(
-        &existing,
-        &[("uv", "/cmd"), ("ffmpeg", "/cmd"), ("BIND_HOST", "127.0.0.1")],
-    );
+    let model_pkg_base = desktop_conf::model_pkg_base();
+    let next = if model_pkg_base.is_empty() {
+        remove_env_key(
+            &upsert_env_keys(
+                &existing,
+                &[("uv", "/cmd"), ("ffmpeg", "/cmd"), ("BIND_HOST", "127.0.0.1")],
+            ),
+            "MODEL_PKG_BASE",
+        )
+    } else {
+        upsert_env_keys(
+            &existing,
+            &[
+                ("uv", "/cmd"),
+                ("ffmpeg", "/cmd"),
+                ("BIND_HOST", "127.0.0.1"),
+                ("MODEL_PKG_BASE", &model_pkg_base),
+            ],
+        )
+    };
     if next != existing {
         fs::write(&env_path, next).map_err(|e| e.to_string())?;
-        write_log(paths, "tools .env: uv=/cmd ffmpeg=/cmd");
+        write_log(
+            paths,
+            &format!(
+                "tools .env: uv=/cmd ffmpeg=/cmd MODEL_PKG_BASE={}",
+                if model_pkg_base.is_empty() {
+                    "(unset)"
+                } else {
+                    &model_pkg_base
+                }
+            ),
+        );
     }
     Ok(())
 }
@@ -159,8 +189,28 @@ fn upsert_env_keys(content: &str, pairs: &[(&str, &str)]) -> String {
             lines.push(format!("{key}={value}"));
         }
     }
+    env_lines_to_string(lines)
+}
+
+fn remove_env_key(content: &str, key: &str) -> String {
+    let prefix = format!("{key}=");
+    let lines: Vec<String> = content
+        .lines()
+        .filter(|line| {
+            let trimmed = line.trim();
+            if trimmed.starts_with('#') {
+                return true;
+            }
+            !(trimmed.starts_with(&prefix) || trimmed == key)
+        })
+        .map(|l| l.to_string())
+        .collect();
+    env_lines_to_string(lines)
+}
+
+fn env_lines_to_string(lines: Vec<String>) -> String {
     let mut out = lines.join("\n");
-    if !out.ends_with('\n') {
+    if !out.is_empty() && !out.ends_with('\n') {
         out.push('\n');
     }
     out

@@ -14,10 +14,6 @@ crate-type = ["lib", "cdylib", "staticlib"]
 name = "StoryStudio"
 path = "src/main.rs"
 
-[[bin]]
-name = "pack7z"
-path = "src/bin/pack7z.rs"
-
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 

@@ -1,5 +1,6 @@
 //! 将目录内容打成 7z（归档根 = 目录内文件，无多余一层目录名）。
 //! usage: pack7z <src_dir> <out.7z>
+//! 仅 B 包使用；crate 独立于 src-tauri，禁止挂进壳。
 
 use std::env;
 use std::path::Path;

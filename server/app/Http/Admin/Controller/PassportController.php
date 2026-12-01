@@ -42,11 +42,8 @@ final class PassportController extends AbstractController
         if (!$user || !$user->verifyPassword($password)) {
             throw new BusinessException(message: trans('user.password_error'));
         }
-        // 开发环境无需验证
-        $isProd = \Hyperf\Config\config('env') === 'prod';
-
         // 根据验证码类型进行验证
-        if ($isProd) {
+        if (env('Login_ADMIN_CAPTCHA')) {
             // 验证图形验证码
             $code = $validated['code'] ?? '';
             $cacheKey = 'admin:captcha:' . $request->ip();
@@ -62,7 +59,6 @@ final class PassportController extends AbstractController
         if (empty($validated['google2fa_code']) && $user->google2fa) {
             return $this->success(['verify_again' => 'google2fa_code']);
         }
-
         if ($user->google2fa) {
             $this->twoFAService->verifyGoogle2fa($user->google2fa, $validated['google2fa_code']);
         }

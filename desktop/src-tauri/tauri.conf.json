@@ -11,7 +11,7 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "StoryStudio",
+        "title": "",
         "width": 1280,
         "height": 800,
         "minWidth": 960,
@@ -45,6 +45,7 @@
       "dataDir": "StoryStudio",
       "logo": "assets/logo.png",
       "manifestUrl": "http://127.0.0.1:8511/api/file/manifest",
+      "modelPkgBase": "http://127.0.0.1:8511/api/file/model",
       "appPort": 8501,
       "appWsPort": 8502
     }

@@ -1,0 +1,213 @@
+//! 壳独占：tools 就绪后异步 `uv sync`。不阻塞启动；标题仅写 sync 进度/失败。
+//! ⊥ install / process / bootstrap；Python 不检测、不调用。
+
+use std::fs;
+use std::io::{BufRead, BufReader, Read};
+use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::thread;
+use std::time::{Duration, Instant};
+
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use tauri::{AppHandle, Manager};
+
+use crate::paths::{write_log, AppPaths};
+
+static SYNC_RUNNING: AtomicBool = AtomicBool::new(false);
+
+#[derive(Serialize, Deserialize)]
+struct SyncStamp {
+    profile: String,
+    source_sha256: String,
+}
+
+fn profile() -> &'static str {
+    #[cfg(target_os = "macos")]
+    {
+        "mlx"
+    }
+    #[cfg(target_os = "windows")]
+    {
+        "cuda"
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    {
+        "mlx"
+    }
+}
+
+fn source_pyproject(paths: &AppPaths) -> PathBuf {
+    paths
+        .tools
+        .join(format!("pyproject.{}.toml", profile()))
+}
+
+fn stamp_path(paths: &AppPaths) -> PathBuf {
+    paths.tools.join("runtime").join("uv_sync.json")
+}
+
+fn venv_dir(paths: &AppPaths) -> PathBuf {
+    paths.tools.join(".venv")
+}
+
+fn file_sha256(path: &Path) -> Result<String, String> {
+    let bytes = fs::read(path).map_err(|e| format!("read {}: {e}", path.display()))?;
+    let mut hasher = Sha256::new();
+    hasher.update(&bytes);
+    Ok(hex::encode(hasher.finalize()))
+}
+
+fn load_stamp(paths: &AppPaths) -> Option<SyncStamp> {
+    let raw = fs::read_to_string(stamp_path(paths)).ok()?;
+    serde_json::from_str(&raw).ok()
+}
+
+fn write_stamp(paths: &AppPaths, stamp: &SyncStamp) -> Result<(), String> {
+    let dir = paths.tools.join("runtime");
+    fs::create_dir_all(&dir).map_err(|e| format!("create runtime: {e}"))?;
+    let body = serde_json::to_string_pretty(stamp).map_err(|e| e.to_string())?;
+    fs::write(stamp_path(paths), body).map_err(|e| format!("write stamp: {e}"))
+}
+
+/// 本模块自检：不调用 install::component_missing。
+fn ready(paths: &AppPaths) -> bool {
+    paths.uv_binary().is_file() && source_pyproject(paths).is_file()
+}
+
+fn is_done(paths: &AppPaths) -> bool {
+    if !ready(paths) || !venv_dir(paths).is_dir() {
+        return false;
+    }
+    let Ok(sha) = file_sha256(&source_pyproject(paths)) else {
+        return false;
+    };
+    let Some(stamp) = load_stamp(paths) else {
+        return false;
+    };
+    stamp.profile == profile() && stamp.source_sha256 == sha
+}
+
+fn set_title(app: &AppHandle, title: &str) {
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.set_title(title);
+    }
+}
+
+fn truncate(s: &str, max: usize) -> String {
+    let mut out: String = s.chars().take(max).collect();
+    if s.chars().count() > max {
+        out.push('…');
+    }
+    out
+}
+
+/// 非阻塞：需要则后台跑 sync；已完成或已在跑则立刻返回。
+pub fn spawn_if_needed(app: &AppHandle) {
+    let paths = AppPaths::resolve();
+    if !ready(&paths) {
+        write_log(&paths, "uv_sync skip: tools/uv not ready");
+        return;
+    }
+    if is_done(&paths) {
+        write_log(&paths, "uv_sync skip: already done");
+        return;
+    }
+    if SYNC_RUNNING
+        .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
+        .is_err()
+    {
+        write_log(&paths, "uv_sync skip: already running");
+        return;
+    }
+
+    let app = app.clone();
+    thread::spawn(move || {
+        let paths = AppPaths::resolve();
+        let result = run_sync(&app, &paths);
+        SYNC_RUNNING.store(false, Ordering::SeqCst);
+        match result {
+            Ok(()) => {
+                write_log(&paths, "uv_sync done");
+                set_title(&app, "");
+            }
+            Err(err) => {
+                write_log(&paths, &format!("uv_sync failed: {err}"));
+                set_title(&app, &format!("uv sync failed: {}", truncate(&err, 80)));
+            }
+        }
+    });
+}
+
+fn run_sync(app: &AppHandle, paths: &AppPaths) -> Result<(), String> {
+    let prof = profile();
+    let src = source_pyproject(paths);
+    let src_name = src
+        .file_name()
+        .and_then(|s| s.to_str())
+        .unwrap_or("pyproject.toml");
+    let sha = file_sha256(&src)?;
+
+    let dest = paths.tools.join("pyproject.toml");
+    fs::copy(&src, &dest).map_err(|e| format!("cp {src_name} → pyproject.toml: {e}"))?;
+    write_log(paths, &format!("uv_sync: cp {src_name} ({prof})"));
+
+    set_title(app, "uv sync…");
+
+    let mut cmd = Command::new(paths.uv_binary());
+    cmd.arg("sync")
+        .current_dir(&paths.tools)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+
+    let mut child = cmd.spawn().map_err(|e| format!("spawn uv sync: {e}"))?;
+    let stdout = child.stdout.take();
+    let stderr = child.stderr.take();
+    let app_out = app.clone();
+    let app_err = app.clone();
+    let t_out = thread::spawn(move || pipe_progress(stdout, &app_out));
+    let t_err = thread::spawn(move || pipe_progress(stderr, &app_err));
+
+    let status = child.wait().map_err(|e| format!("wait uv sync: {e}"))?;
+    let _ = t_out.join();
+    let _ = t_err.join();
+
+    if !status.success() {
+        return Err(format!("uv sync exit {}", status.code().unwrap_or(-1)));
+    }
+    if !venv_dir(paths).is_dir() {
+        return Err(".venv missing after uv sync".into());
+    }
+
+    write_stamp(
+        paths,
+        &SyncStamp {
+            profile: prof.to_string(),
+            source_sha256: sha,
+        },
+    )
+}
+
+fn pipe_progress<R: Read>(stream: Option<R>, app: &AppHandle) {
+    let Some(stream) = stream else {
+        return;
+    };
+    let reader = BufReader::new(stream);
+    let mut last = Instant::now() - Duration::from_secs(1);
+    for line in reader.lines().flatten() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() || last.elapsed() < Duration::from_millis(400) {
+            continue;
+        }
+        last = Instant::now();
+        set_title(app, &format!("uv sync: {}", truncate(trimmed, 72)));
+    }
+}
