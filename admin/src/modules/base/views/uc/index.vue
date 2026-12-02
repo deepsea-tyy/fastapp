@@ -62,7 +62,7 @@ import UcGoogle2faPane from './UcGoogle2faPane.vue'
 defineOptions({ name: 'UcIndex' })
 
 const { t } = useI18n({ useScope: 'local' })
-const { t: gt } = useI18n()
+const { t: gt } = useI18n({ useScope: 'global' })
 
 const msg = useMessage()
 const userStore = useUserStore()

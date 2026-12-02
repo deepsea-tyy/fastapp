@@ -57,6 +57,7 @@ pub fn run() {
 }
 
 fn process_stop() {
+    uv_sync::stop();
     process::stop(&AppPaths::resolve());
 }
 

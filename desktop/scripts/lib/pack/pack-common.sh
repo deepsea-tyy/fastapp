@@ -1,9 +1,41 @@
-# 包共用：组件清单 / pkg 路径 / pack7z / 7z / 拷贝。壳不加载本文件。
+# 包共用：路径 / 组件清单 / pkg / pack7z / 7z / 拷贝。壳不加载本文件。
 
 DESKTOP_PKG_SCHEMA=1
 
 # 打包顺序唯一清单（增删组件只改这里 + prepare/artifact 分派）
 DESKTOP_PACK_COMPONENTS=(cmd fastapp ui storage tools)
+
+# 包专用路径（⊥ 壳；不进 lib/core/paths.sh）
+desktop_init_pack_paths() {
+  local lib_dir
+  lib_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+
+  DESKTOP_CMD_SRC="$DESKTOP_ROOT/cmd"
+  DESKTOP_ADMIN_DIST="$REPO_ROOT/admin/dist"
+  DESKTOP_SERVER_SRC="$REPO_ROOT/server"
+  DESKTOP_PACK_SFX="$lib_dir/../vendor/pack-sfx.php"
+
+  DESKTOP_BUILD_DIR="${DESKTOP_BUILD_DIR:-$DESKTOP_ROOT/build/$DESKTOP_PKG_PLATFORM}"
+  DESKTOP_WORK_DIR="$DESKTOP_BUILD_DIR/.work"
+  DESKTOP_PHAR="$DESKTOP_WORK_DIR/fastapp.phar"
+  DESKTOP_PHAR_SRC="$DESKTOP_WORK_DIR/server-phar-src"
+  DESKTOP_UI_DIR="$DESKTOP_BUILD_DIR/ui"
+  DESKTOP_CMD_PREP="$DESKTOP_BUILD_DIR/cmd"
+  DESKTOP_STORAGE_PREP="$DESKTOP_BUILD_DIR/storage"
+  DESKTOP_TOOLS_PREP="$DESKTOP_BUILD_DIR/tools"
+}
+
+desktop_resolve_cmd_platform() {
+  case "${DESKTOP_PKG_PLATFORM:-}" in
+    macArm) echo "$DESKTOP_CMD_SRC/darwin-arm64" ;;
+    macIntel) echo "$DESKTOP_CMD_SRC/darwin-x64" ;;
+    win) echo "$DESKTOP_CMD_SRC/windows-x64" ;;
+    *)
+      echo "未知 DESKTOP_PKG_PLATFORM，无法解析 cmd 目录" >&2
+      return 1
+      ;;
+  esac
+}
 
 desktop_pack_is_component() {
   local c

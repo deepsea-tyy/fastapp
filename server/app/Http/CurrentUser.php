@@ -10,7 +10,6 @@ use App\Common\Event\UserAccountEvent;
 use App\Common\Event\UserRegisterEvent;
 use App\Common\Jwt\JwtFactory;
 use App\Common\Jwt\JwtInterface;
-use App\Common\PackageSignKeys;
 use App\Common\ResultCode;
 use App\Common\Tools;
 use App\Exception\BusinessException;
@@ -348,7 +347,7 @@ class CurrentUser
             $user = User::create($userData);
 
             if ($withAdminSetting) {
-                $publicKeys = $data['package_public_keys'] ?? PackageSignKeys::publicKeys();
+                $publicKeys = $data['package_public_keys'] ?? [];
                 if ($publicKeys) {
                     $adminSettingData['backend_setting'] = ['package_public_keys' => $publicKeys];
                 }

@@ -10,7 +10,7 @@
 | `DESKTOP_SHELL_PROFILE` | 壳 | `dev` 可跳 icons；`build` 强制重生 |
 | `DESKTOP_FORCE=1` | 壳 | 强制重生 icons |
 | `DESKTOP_KEEP_PHAR` | 包 fastapp | 保留 `.work/fastapp.phar` |
-| `DESKTOP_BUILD_DIR` | 包 | 覆盖 pack 中间目录 |
+| `DESKTOP_BUILD_DIR` | 包（仅 pack-common） | 覆盖 pack 中间目录 |
 | `DESKTOP_OPEN_AFTER_BUILD` | 壳 build | 成功后 `open` 安装包 |
 
 ## 本机

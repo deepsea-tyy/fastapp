@@ -68,15 +68,3 @@ desktop_pkg_is_windows() {
     *) return 1 ;;
   esac
 }
-
-desktop_resolve_cmd_platform() {
-  case "${DESKTOP_PKG_PLATFORM:-}" in
-    macArm) echo "$DESKTOP_CMD_SRC/darwin-arm64" ;;
-    macIntel) echo "$DESKTOP_CMD_SRC/darwin-x64" ;;
-    win) echo "$DESKTOP_CMD_SRC/windows-x64" ;;
-    *)
-      echo "未知 DESKTOP_PKG_PLATFORM，无法解析 cmd 目录" >&2
-      return 1
-      ;;
-  esac
-}

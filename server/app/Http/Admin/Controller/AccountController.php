@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Admin\Controller;
 
 use App\Common\AbstractController;
+use App\Common\PackageSignKeys;
 use App\Common\Result;
 use App\Common\Service\VerifyCodeService;
 use App\Common\Tools;
@@ -126,8 +127,7 @@ final class AccountController extends AbstractController
         );
 
         if (!$desktop) {
-            $backendSetting = $user->adminSetting?->backend_setting ?? [];
-            $keys = $backendSetting['package_public_keys'] ?? [];
+            $keys = PackageSignKeys::publicKeys();
             if ($keys) {
                 $token['package_public_keys'] = $keys;
             }

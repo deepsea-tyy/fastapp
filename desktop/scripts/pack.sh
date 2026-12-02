@@ -1,5 +1,6 @@
 #!/bin/bash
 # 包：五组件 → 7z + manifest。只加载 lib/pack + vendor；禁止 lib/shell。
+# 每个组件 source → prepare → artifact 一次走完（互不穿插）。
 # usage: pnpm run pack [macArm|macIntel|win] [all|cmd|fastapp|ui|storage|tools]
 set -euo pipefail
 
@@ -38,6 +39,8 @@ desktop_init
 source "$_scripts_dir/lib/pack/pack-common.sh"
 # shellcheck source=lib/pack/pack-artifacts.sh
 source "$_scripts_dir/lib/pack/pack-artifacts.sh"
+
+desktop_init_pack_paths
 
 if [ "$_component" != all ] && ! desktop_pack_is_component "$_component"; then
   echo "未知组件: $_component" >&2
@@ -104,14 +107,23 @@ desktop_pack_artifact() {
   esac
 }
 
-desktop_pack_each() {
+# 单组件闭环：source → prepare → artifact（禁止先全 prepare 再全 artifact）
+desktop_pack_one() {
+  local c="$1"
+  echo "==> component $c"
+  desktop_pack_source "$c" || return 1
+  desktop_pack_prepare "$c" || return 1
+  desktop_pack_artifact "$c" || return 1
+}
+
+desktop_pack_run() {
   local c
   if [ "$_component" = all ]; then
     for c in "${DESKTOP_PACK_COMPONENTS[@]}"; do
-      "$1" "$c" || return 1
+      desktop_pack_one "$c" || return 1
     done
   else
-    "$1" "$_component" || return 1
+    desktop_pack_one "$_component" || return 1
   fi
 }
 
@@ -120,9 +132,7 @@ echo "    out: $(desktop_pkg_root)"
 
 mkdir -p "$(desktop_pkg_platform_dir)" "$(desktop_pkg_common_dir)" "$DESKTOP_WORK_DIR"
 
-desktop_pack_each desktop_pack_source || exit 1
-desktop_pack_each desktop_pack_prepare || exit 1
-desktop_pack_each desktop_pack_artifact || exit 1
+desktop_pack_run || exit 1
 
 if [ "$_component" = all ] || desktop_artifacts_ready; then
   desktop_write_manifest || exit 1

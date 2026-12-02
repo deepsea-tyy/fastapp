@@ -41,7 +41,7 @@ pub fn init() {
     let path = conf_path();
     let cfg = DesktopConf::load(&path).unwrap_or_else(|| {
         panic!(
-            "tauri.conf.json missing or invalid: {} (run stage.sh for dev/build first)",
+            "tauri.conf.json missing or invalid: {} (run shell-prep via pnpm dev|build first)",
             path.display()
         )
     });

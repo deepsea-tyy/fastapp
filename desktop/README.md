@@ -17,19 +17,19 @@ flowchart TB
   subgraph shell["A 壳 · 安装包 / 开发"]
     tauriCmd["pnpm dev | build"]
     tauriSh["tauri.sh"]
-    stageSh["stage.sh · lib/shell"]
+    prepSh["shell-prep.sh · lib/shell"]
     tauriBin["tauri dev / build"]
     emptyApp["空壳 .app / .dmg / NSIS"]
-    tauriCmd --> tauriSh --> stageSh --> tauriBin --> emptyApp
+    tauriCmd --> tauriSh --> prepSh --> tauriBin --> emptyApp
   end
 
   subgraph pack["B 包 · 五组件 7z"]
     packCmd["pnpm run pack"]
     packSh["pack.sh · lib/pack + vendor"]
-    prep["prepare 五组件"]
+    one["每组件 source→prepare→artifact"]
     pack7z["pack7z crate · ⊥ src-tauri"]
     art["*.7z + manifest"]
-    packCmd --> packSh --> prep --> pack7z --> art
+    packCmd --> packSh --> one --> pack7z --> art
   end
 
   conf["tauri.conf · 只读共享<br/>productName / logo；端口仅壳"]
@@ -44,7 +44,7 @@ flowchart TB
 
 ```text
 A 壳    产出空壳；不打 7z、不写 storage/pkg、不跑 lib/pack / pack7z
-B 包    产出 pkg/v1；不跑 stage.sh、不生成 icons、不启 Tauri、不编 src-tauri
+B 包    产出 pkg/v1；不跑 shell-prep、不生成 icons、不启 Tauri、不编 src-tauri
 C 运行  读 Manifest → 下 7z → 安装 → 起 fastapp → 打开 UI
         tools 就绪后壳异步 uv sync（不挡登录；标题仅 sync 文案）
         细节 → docs/runtime.md
@@ -60,12 +60,14 @@ C 运行  读 Manifest → 下 7z → 安装 → 起 fastapp → 打开 UI
 cd desktop && pnpm install
 pnpm dev                  # stop 本壳 Hyperf → shell prep → tauri dev
 pnpm build macArm         # clean target → shell prep → tauri build
+pnpm clean                # stop → 清 AppData + /Applications 本壳 + src-tauri/target（含 bundle/macos），避免两份干扰
 ```
 
 ```text
 tauri.sh
+  ├── clean → lifecycle stop + wipe AppData + Applications + target
   ├── lib/shell/targets · lifecycle（仅 dev）
-  └── stage.sh → gates / tauri-conf / icons / splash
+  └── shell-prep.sh → gates / tauri-conf / icons / splash
         └── tauri dev | build
 ```
 
@@ -88,14 +90,15 @@ pnpm run pack macArm tools            # → common/tools.7z
 ```text
 pack.sh
   └── DESKTOP_PACK_COMPONENTS（pack-common 唯一清单）
-        source → prepare → artifact → manifest
+        每组件闭环：source → prepare → artifact（互不穿插）
         cmd | fastapp | ui | storage | tools
         artifact：独立 crate desktop/pack7z（⊥ src-tauri；壳 clean target 不影响）
         fastapp：phar + swoole（vendor）→ SFX；不含 ffmpeg/uv
 ```
 
 落点：`pkg/v1/<platform>/{cmd,fastapp}.7z`；`pkg/v1/common/{ui,storage,tools}.7z`。  
-被调用组件全量重建。前置：`server/.env`、`fastapp.sqlite`、[`cmd`](docs/cmd.md)、[普惠体](../admin/public/font/alibaba-pu-hui-ti-3/README.md)。  
+被调用组件全量重建。manifest `version` = `tauri.conf.json` 的 `version`（五组件同串）；客户端按 **version+sha 字符串相等** 决定是否更新（非 semver；小版本 bump 会更新）→ [运行时](docs/runtime.md)。  
+前置：`server/.env`、`fastapp.sqlite`、[`cmd`](docs/cmd.md)、[普惠体](../admin/public/font/alibaba-pu-hui-ti-3/README.md)。  
 发布：部署 `storage/pkg/v1`（壳）与 `storage/pkg/models`（tools 模型包）；`manifestUrl` / `modelPkgBase` 见 [配置](docs/config.md)。
 
 | conf 字段 | 空 | 有值 |

@@ -35,7 +35,7 @@ desktop_tauri_build() {
   echo "==> clean rust target: $DESKTOP_ROOT/src-tauri/target"
   rm -rf "$DESKTOP_ROOT/src-tauri/target"
 
-  bash "$_scripts_dir/stage.sh" build
+  bash "$_scripts_dir/shell-prep.sh" build
 
   local open_after_build=false
   desktop_open_after_build && open_after_build=true
@@ -76,7 +76,7 @@ desktop_tauri_dev() {
   desktop_init
   desktop_init_shell_targets
 
-  bash "$_scripts_dir/stage.sh" dev
+  bash "$_scripts_dir/shell-prep.sh" dev
 
   _desktop_dev_stopped=0
   _desktop_dev_stop() {
@@ -96,10 +96,22 @@ desktop_tauri_dev() {
   pnpm exec tauri dev
 }
 
+desktop_tauri_clean() {
+  # shellcheck source=lib/common.sh
+  source "$_scripts_dir/lib/common.sh"
+  # shellcheck source=lib/shell/lifecycle.sh
+  source "$_scripts_dir/lib/shell/lifecycle.sh"
+  desktop_init
+  desktop_lifecycle_clean
+}
+
 case "${1:-}" in
   build)
     shift
     desktop_tauri_build "${1:-}"
+    ;;
+  clean)
+    desktop_tauri_clean
     ;;
   dev)
     desktop_tauri_dev

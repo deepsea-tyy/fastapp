@@ -18,7 +18,7 @@ desktop_init_shell_targets
 
 echo "==> shell profile: $DESKTOP_SHELL_PROFILE"
 
-echo "==> [1/1] tauri-conf"
+echo "==> tauri-conf"
 # shellcheck source=lib/shell/tauri-conf.sh
 source "$_scripts_dir/lib/shell/tauri-conf.sh"
 desktop_shell_sync_conf

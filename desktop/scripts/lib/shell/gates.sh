@@ -1,4 +1,4 @@
-# 壳 icons 门控（仅 stage.sh 加载）。
+# 壳 icons 门控（仅 shell-prep.sh 加载）。
 
 _DESKTOP_ICON_FILE_NAMES=(
   32x32.png

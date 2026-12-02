@@ -9,6 +9,8 @@ import { loginInputClass } from '../useLoginEmailForm.ts'
 
 const { t } = useI18n()
 const isProduction: boolean = import.meta.env.MODE === 'production'
+// 验证码开关：手动与后端 Login_ADMIN_CAPTCHA 对齐（Vite 仅暴露 VITE_ 前缀变量）
+const captchaEnabled: boolean = String(import.meta.env.VITE_LOGIN_ADMIN_CAPTCHA ?? '').toLowerCase() == 'true' || String(import.meta.env.VITE_LOGIN_ADMIN_CAPTCHA ?? '').toLowerCase() == '1'
 const userStore = useUserStore()
 const isFormSubmit = ref(false)
 const needGoogle2fa = ref(false)
@@ -23,7 +25,7 @@ const form = reactive<{
 }>({
   username: isProduction ? '' : 'admin',
   password: isProduction ? '' : '123456',
-  vcode: isProduction ? '' : '1234',
+  vcode: '',
   google2fa_code: '',
 })
 
@@ -43,12 +45,12 @@ function validateField(event: Event) {
 
 function validateForm(): boolean {
   const requiredFields = ['username', 'password']
-  
-  // 需要 Google 2FA 时，同时需要验证码和 Google 2FA 码
-  if (needGoogle2fa.value) {
-    requiredFields.push('vcode', 'google2fa_code')
-  } else if (isProduction) {
+
+  if (captchaEnabled) {
     requiredFields.push('vcode')
+  }
+  if (needGoogle2fa.value) {
+    requiredFields.push('google2fa_code')
   }
 
   for (const key of requiredFields) {
@@ -65,13 +67,12 @@ function buildSubmitData() {
     username: form.username,
     password: form.password,
   }
-  
-  // 需要 Google 2FA 时，同时提交验证码和 Google 2FA 码
+
+  if (captchaEnabled) {
+    data.code = form.vcode
+  }
   if (needGoogle2fa.value) {
-    data.vcode = form.vcode
     data.google2fa_code = form.google2fa_code
-  } else if (isProduction) {
-    data.vcode = form.vcode
   }
   return data
 }
@@ -81,7 +82,7 @@ async function handleLoginSuccess(userData: any) {
     if (userData.verify_again == 'google2fa_code' && !needGoogle2fa.value) {
       needGoogle2fa.value = true
       form.google2fa_code = ''
-      if (!form.vcode && isProduction)
+      if (captchaEnabled)
         getCaptcha()
       nextTick(() => google2faInputRef.value?.el?.focus())
     }
@@ -90,7 +91,7 @@ async function handleLoginSuccess(userData: any) {
 
   needGoogle2fa.value = false
   form.google2fa_code = ''
-  if (isProduction) getCaptcha()
+  if (captchaEnabled) getCaptcha()
 }
 
 function handleLoginError() {
@@ -98,7 +99,7 @@ function handleLoginError() {
     form.google2fa_code = ''
   }
   // 登录失败后刷新验证码
-  if (isProduction) {
+  if (captchaEnabled) {
     getCaptcha()
   }
 }
@@ -121,7 +122,7 @@ async function submit() {
 }
 
 onMounted(() => {
-  if (isProduction) {
+  if (captchaEnabled) {
     getCaptcha()
   }
 })
@@ -155,7 +156,7 @@ onMounted(() => {
         @blur="validateField"
       />
     </div>
-    <div v-if="isProduction" class="mine-login-form-item">
+    <div v-if="captchaEnabled" class="mine-login-form-item">
       <div class="mine-login-form-item-title">
         {{ t('loginForm.codeLabel') }}
       </div>

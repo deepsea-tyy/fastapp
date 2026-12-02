@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "bash scripts/tauri.sh dev",
     "build": "bash scripts/tauri.sh build",
+    "clean": "bash scripts/tauri.sh clean",
     "pack": "bash scripts/pack.sh",
     "tauri": "bash scripts/tauri.sh"
   },

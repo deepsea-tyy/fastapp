@@ -8,6 +8,7 @@
 
 | 字段 | 说明 |
 |------|------|
+| `version` | pack 写入 manifest 根与各组件 `version`（同串）；客户端与 `runtime.json` **字符串全等**比较，非 semver → [运行时](runtime.md) |
 | `productName` | 壳→`mainBinaryName`/splash 文案；包 ui→`VITE_APP_TITLE`。**窗口标题默认空**，仅 `uv_sync` 写进度/失败 |
 | `app.windows[].title` | 须 `""`（不显示产品名） |
 | `identifier` | bundle id |

@@ -146,9 +146,7 @@ class {{$controllerName}}Controller extends AbstractController
 @if($isAdminTarget)
         return $this->success(
             $this->service->page(
-                array_merge($this->getRequestData(), [
-                    'created_by' => $this->currentUser->id(),
-                ]),
+                $this->getRequestData(),
                 $this->getPage(),
                 $this->getPageSize()
             )

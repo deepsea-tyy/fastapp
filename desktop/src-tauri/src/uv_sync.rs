@@ -1,11 +1,11 @@
 //! 壳独占：tools 就绪后异步 `uv sync`。不阻塞启动；标题仅写 sync 进度/失败。
-//! ⊥ install / process / bootstrap；Python 不检测、不调用。
+//! ⊥ install / process / bootstrap；Python 不显式 `uv sync`、不读完成标记。
 
 use std::fs;
 use std::io::{BufRead, BufReader, Read};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -16,6 +16,7 @@ use tauri::{AppHandle, Manager};
 use crate::paths::{write_log, AppPaths};
 
 static SYNC_RUNNING: AtomicBool = AtomicBool::new(false);
+static SYNC_CHILD_PID: AtomicU32 = AtomicU32::new(0);
 
 #[derive(Serialize, Deserialize)]
 struct SyncStamp {
@@ -103,6 +104,20 @@ fn truncate(s: &str, max: usize) -> String {
     out
 }
 
+/// 退出时杀正在跑的 `uv sync`，避免孤儿继续写 `AppData/tools`。
+/// 与 `process::stop` 同在退出路径调用；未在跑则无操作。
+pub fn stop() {
+    let pid = SYNC_CHILD_PID.swap(0, Ordering::SeqCst);
+    if pid == 0 {
+        return;
+    }
+    kill_pid(pid as i32, false);
+    thread::sleep(Duration::from_millis(300));
+    if SYNC_RUNNING.load(Ordering::SeqCst) {
+        kill_pid(pid as i32, true);
+    }
+}
+
 /// 非阻塞：需要则后台跑 sync；已完成或已在跑则立刻返回。
 pub fn spawn_if_needed(app: &AppHandle) {
     let paths = AppPaths::resolve();
@@ -169,6 +184,7 @@ fn run_sync(app: &AppHandle, paths: &AppPaths) -> Result<(), String> {
     }
 
     let mut child = cmd.spawn().map_err(|e| format!("spawn uv sync: {e}"))?;
+    SYNC_CHILD_PID.store(child.id(), Ordering::SeqCst);
     let stdout = child.stdout.take();
     let stderr = child.stderr.take();
     let app_out = app.clone();
@@ -177,6 +193,7 @@ fn run_sync(app: &AppHandle, paths: &AppPaths) -> Result<(), String> {
     let t_err = thread::spawn(move || pipe_progress(stderr, &app_err));
 
     let status = child.wait().map_err(|e| format!("wait uv sync: {e}"))?;
+    SYNC_CHILD_PID.store(0, Ordering::SeqCst);
     let _ = t_out.join();
     let _ = t_err.join();
 
@@ -209,5 +226,33 @@ fn pipe_progress<R: Read>(stream: Option<R>, app: &AppHandle) {
         }
         last = Instant::now();
         set_title(app, &format!("uv sync: {}", truncate(trimmed, 72)));
+    }
+}
+
+fn kill_pid(pid: i32, force: bool) {
+    #[cfg(unix)]
+    {
+        use std::process::Stdio;
+        let sig = if force { "-KILL" } else { "-TERM" };
+        let _ = Command::new("kill")
+            .args([sig, &pid.to_string()])
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+    }
+    #[cfg(windows)]
+    {
+        use std::process::Stdio;
+        let mut cmd = Command::new("taskkill");
+        cmd.args(["/PID", &pid.to_string()]);
+        if force {
+            cmd.arg("/F");
+        }
+        let _ = cmd
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
     }
 }
