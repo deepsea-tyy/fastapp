@@ -104,6 +104,50 @@ fn truncate(s: &str, max: usize) -> String {
     out
 }
 
+#[derive(Default)]
+struct SyncProgress {
+    total: usize,
+    installed: usize,
+    current: String,
+}
+
+/// 解析 uv 输出行，返回该行携带的包名；只认 `+ pkg` 行，计数单一来源避免相互干扰。
+fn parse_installed_package(line: &str) -> Option<&str> {
+    let rest = line.trim().strip_prefix('+')?.trim();
+    let name = rest
+        .split(|c: char| c.is_whitespace() || c == '=' || c == '@' || c == '(' || c == ')')
+        .next()
+        .unwrap_or("");
+    if name.is_empty() {
+        None
+    } else {
+        Some(name)
+    }
+}
+
+/// 从 `Resolved N packages` 提取总数。
+fn parse_total(line: &str) -> Option<usize> {
+    line.trim()
+        .strip_prefix("Resolved ")?
+        .split_whitespace()
+        .next()
+        .and_then(|s| s.parse().ok())
+}
+
+/// 标题只写当前包名 + 已安装/总数，不输出 uv 原始整行。
+fn sync_title(p: &SyncProgress) -> String {
+    let count = if p.total > 0 {
+        format!("{}/{}", p.installed, p.total)
+    } else {
+        p.installed.to_string()
+    };
+    if p.current.is_empty() {
+        format!("uv sync: {count}")
+    } else {
+        format!("uv sync: {} ({count})", truncate(&p.current, 24))
+    }
+}
+
 /// 退出时杀正在跑的 `uv sync`，避免孤儿继续写 `AppData/tools`。
 /// 与 `process::stop` 同在退出路径调用；未在跑则无操作。
 pub fn stop() {
@@ -174,7 +218,7 @@ fn run_sync(app: &AppHandle, paths: &AppPaths) -> Result<(), String> {
     cmd.arg("sync")
         .current_dir(&paths.tools)
         .stdin(Stdio::null())
-        .stdout(Stdio::piped())
+        .stdout(Stdio::null())
         .stderr(Stdio::piped());
     #[cfg(windows)]
     {
@@ -185,16 +229,12 @@ fn run_sync(app: &AppHandle, paths: &AppPaths) -> Result<(), String> {
 
     let mut child = cmd.spawn().map_err(|e| format!("spawn uv sync: {e}"))?;
     SYNC_CHILD_PID.store(child.id(), Ordering::SeqCst);
-    let stdout = child.stdout.take();
     let stderr = child.stderr.take();
-    let app_out = app.clone();
     let app_err = app.clone();
-    let t_out = thread::spawn(move || pipe_progress(stdout, &app_out));
     let t_err = thread::spawn(move || pipe_progress(stderr, &app_err));
 
     let status = child.wait().map_err(|e| format!("wait uv sync: {e}"))?;
     SYNC_CHILD_PID.store(0, Ordering::SeqCst);
-    let _ = t_out.join();
     let _ = t_err.join();
 
     if !status.success() {
@@ -217,15 +257,22 @@ fn pipe_progress<R: Read>(stream: Option<R>, app: &AppHandle) {
     let Some(stream) = stream else {
         return;
     };
-    let reader = BufReader::new(stream);
-    let mut last = Instant::now() - Duration::from_secs(1);
-    for line in reader.lines().flatten() {
-        let trimmed = line.trim();
-        if trimmed.is_empty() || last.elapsed() < Duration::from_millis(400) {
+    let mut p = SyncProgress::default();
+    let mut last = Instant::now();
+    for line in BufReader::new(stream).lines().flatten() {
+        if let Some(total) = parse_total(&line) {
+            p.total = total;
+        } else if let Some(name) = parse_installed_package(&line) {
+            p.current = name.to_string();
+            p.installed += 1;
+        } else {
+            continue;
+        }
+        if last.elapsed() < Duration::from_millis(400) {
             continue;
         }
         last = Instant::now();
-        set_title(app, &format!("uv sync: {}", truncate(trimmed, 72)));
+        set_title(app, &sync_title(&p));
     }
 }
 

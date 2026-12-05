@@ -11,3 +11,4 @@ chromedriver
 /desktop/assets
 *.vrm
 /composer.phar
+/.codebuddy/

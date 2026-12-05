@@ -14,8 +14,7 @@ fastapp/
 ├── website/         # 企业官网（Nuxt.js 4.2）
 ├── tools/           # 本地 AI 推理服务（uv + Python）
 ├── script/          # 通用脚本（桌面构建见 desktop/scripts/）
-├── code/            # 代码知识库（见 CODE_WIKI.md）
-└── docs/            # 项目文档
+└── code/            # 代码知识库（见 CODE_WIKI.md）
 ```
 
 说明：
@@ -27,7 +26,7 @@ fastapp/
 
 ## 代码知识库
 
-项目全部开发文档已整理到 `code/` 目录，共 20 个主题。**CODE_WIKI.md 是总入口路由页**：
+全局开发文档在 `code/`（总入口见 CODE_WIKI.md）；Story Studio 插件业务文档在 `server/plugin/ds/storyStudio/docs/`；inferkit / 协议在 `tools/docs/`。**CODE_WIKI.md 是全局导航路由页**：
 
 - 👉 **[CODE_WIKI.md](CODE_WIKI.md)** — 所有技术文档的导航路由页
 
@@ -141,15 +140,12 @@ cd website && pnpm install && pnpm dev
 
 ### tools（可选）
 
-```bash
-cd tools && cp .env.example .env && uv sync
-```
-
+按 [tools/README.md](tools/README.md) 安装：`cp .env.example .env` + `./uv python pin 3.13` + 复制对应硬件清单为 `pyproject.toml` + `./uv sync`；`start` 只 `uv run`，不显式 sync。
 
 
 ## 相关文档
 
-- **[CODE_WIKI.md](CODE_WIKI.md)** — 项目全部技术文档导航路由（code/ 下 20 个主题）
+- **[CODE_WIKI.md](CODE_WIKI.md)** — 全局技术文档导航路由（`code/`）
 - [桌面客户端（desktop）](desktop/README.md)
 - [本地 AI 工具（tools）](tools/README.md)
 - [Tauri 官方文档](https://tauri.app/)（框架文档；本仓库应用代码在 `desktop/`）

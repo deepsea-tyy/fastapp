@@ -262,6 +262,7 @@
     };
 
     const rows = new Map();
+    const displayNames = new Map();
     let planCount = 0;
     let doneCount = 0;
 
@@ -281,11 +282,15 @@
       barEl.style.width = Math.max(0, Math.min(100, pct || 0)).toFixed(1) + '%';
     }
 
+    function displayName(name) {
+      return displayNames.get(name) || name;
+    }
+
     function setStatus(phase, component) {
       statusEl.dataset.phase = phase || '';
       let title = PHASE[phase] || phase || '';
       if (component && (phase == 'downloading' || phase == 'installing')) {
-        title += ' · ' + component;
+        title += ' · ' + displayName(component);
       }
       statusEl.textContent = title;
     }
@@ -315,7 +320,7 @@
       markEl.textContent = '○';
       const nameEl = document.createElement('span');
       nameEl.className = 'name';
-      nameEl.textContent = name;
+      nameEl.textContent = displayName(name);
       const labelEl = document.createElement('span');
       labelEl.className = 'label';
       li.appendChild(markEl);
@@ -330,10 +335,14 @@
     function setPlan(items) {
       listEl.innerHTML = '';
       rows.clear();
+      displayNames.clear();
       doneCount = 0;
       planCount = items.length;
       listEl.classList.toggle('visible', planCount > 0);
-      for (const name of items) ensureRow(name);
+      items.forEach((name, i) => {
+        displayNames.set(name, 'pkg' + (i + 1));
+        ensureRow(name);
+      });
       updateOverallBar();
     }
 
