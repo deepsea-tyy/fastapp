@@ -147,11 +147,10 @@ return new class extends Migration {
             $table->string('mime_type', 255)->comment('资源类型')->nullable();
             $table->string('suffix', 20)->comment('文件后缀')->nullable();
             $table->bigInteger('size_byte')->comment('字节数')->nullable();
-            $table->string('size_info', 50)->comment('文件大小')->nullable();
             $table->string('url', 255)->comment('url地址')->nullable();
             $table->string('asset_type', 32)->nullable()->comment('资源类型:character=人物,prop=道具,scene=场景,costume=服装,creature=生物,vehicle=载具,bgm=背景音乐,chinese_song=中文歌,english_song=英文歌,japanese_song=日文歌,voice=语音');
             $table->bigInteger('parent_id')->unsigned()->nullable()->comment('来源附件ID');
-            $table->json('image_wh')->nullable()->comment('图片宽高[w,h]，null=未标准化');
+            $table->json('image_wh')->nullable()->comment('图片宽高[w,h]');
             $table->json('infer')->nullable()->comment('推理快照：appearance_selection/seed/width/height/steps/cfg；不重复 asset_type/image_wh');
             $table->unsignedInteger('duration_ms')->nullable()->comment('音频/视频时长(ms)；null=非音视频或未探测');
             $table->unsignedTinyInteger('source')->default(0)->comment('来源:0=系统AI生成,1=用户上传');

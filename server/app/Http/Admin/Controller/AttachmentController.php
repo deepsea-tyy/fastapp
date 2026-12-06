@@ -10,7 +10,7 @@ use App\Common\Middleware\OperationMiddleware;
 use App\Common\Result;
 use App\Http\Admin\Middleware\PermissionMiddleware;
 use App\Http\Admin\Permission;
-use App\Http\Admin\Service\AttachmentService;
+use App\Common\Service\AttachmentService;
 use App\Http\Common\Request\UploadRequest;
 use App\Http\Common\Traits\AttachmentControllerTrait;
 use App\Http\CurrentUser;

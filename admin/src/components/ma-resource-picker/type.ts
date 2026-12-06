@@ -11,7 +11,6 @@ export interface Resource {
   storage_path?: string
   suffix?: string
   size_byte?: number
-  size_info?: string
   url?: string
   image_wh?: [number, number] | null
   duration_ms?: number

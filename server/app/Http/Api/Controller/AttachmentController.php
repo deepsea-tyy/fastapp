@@ -7,7 +7,7 @@ namespace App\Http\Api\Controller;
 use App\Common\AbstractController;
 use App\Common\Middleware\ApiTokenMiddleware;
 use App\Common\Result;
-use App\Http\Admin\Service\AttachmentService;
+use App\Common\Service\AttachmentService;
 use App\Http\Common\Request\UploadRequest;
 use App\Http\Common\Traits\AttachmentControllerTrait;
 use App\Http\CurrentUser;

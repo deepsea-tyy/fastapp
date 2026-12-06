@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Common\Upload;
 
 use App\Common\Tools;
+use App\Model\Attachment;
 use Hyperf\Filesystem\Adapter\AliyunOssAdapterFactory;
 use Hyperf\Filesystem\Adapter\CosAdapterFactory;
 use Hyperf\Filesystem\Adapter\LocalAdapterFactory;
@@ -26,7 +27,7 @@ class FileStorage
         $this->filesystem = $this->get();
     }
 
-    public function get(): Filesystem
+    private function get(): Filesystem
     {
         $config = CacheConfigHelper::getConfigByGroupKey('sys_storage')->pluck('value', 'key');
         $options = [
@@ -74,7 +75,12 @@ class FileStorage
         return new Filesystem($adapter, $c);
     }
 
-    public function putUploaded(UploadedFileInterface $fileInfo, ?string $hash = null): StoredFile
+    private function publicUrl(string $url, string $storageMode): string
+    {
+        return $storageMode == 'local' ? (string) parse_url($url, PHP_URL_PATH) : $url;
+    }
+
+    public function putUploaded(UploadedFileInterface $fileInfo, ?string $hash = null): Attachment
     {
         try {
             $path = $this->generatorPath();
@@ -93,16 +99,15 @@ class FileStorage
             $size = $fileInfo->getSize();
             $url = $this->filesystem->publicUrl($filePath);
 
-            return new StoredFile(
-                $this->adapterName,
-                $filename,
-                $mimeType,
-                $path,
-                $hash,
-                Str::lower($fileInfo->getExtension()),
-                $size,
-                $url
-            );
+            return new Attachment([
+                'storage_mode' => $this->adapterName,
+                'object_name' => $filename,
+                'mime_type' => $mimeType,
+                'hash' => $hash,
+                'suffix' => Str::lower($fileInfo->getExtension()),
+                'size_byte' => $size,
+                'url' => $this->publicUrl($url, $this->adapterName),
+            ]);
         } catch (\Exception $e) {
             throw new UploadFailException('Upload failed: ' . $e->getMessage(), 0, $e);
         }
@@ -116,7 +121,7 @@ class FileStorage
         return $dir . '/' . $basenamePrefix . '_' . bin2hex(random_bytes(12)) . '.' . $ext;
     }
 
-    public function putLocal(string $absolutePath, ?string $objectName = null, bool $move = false): StoredFile
+    public function putLocal(string $absolutePath, ?string $objectName = null, bool $move = false): Attachment
     {
         $realFile = $this->requireReadableRealPath($absolutePath);
         $path = $this->generatorPath();
@@ -132,16 +137,15 @@ class FileStorage
         $suffix = strtolower(pathinfo($filePath, PATHINFO_EXTENSION) ?: 'bin');
         $publicUrl = env('APP_URL', 'http://127.0.0.1:9501') . $url;
 
-        return new StoredFile(
-            'local',
-            $objectName,
-            $mimeType,
-            $path,
-            $hash,
-            $suffix,
-            $size,
-            $publicUrl
-        );
+        return new Attachment([
+            'storage_mode' => 'local',
+            'object_name' => $objectName,
+            'mime_type' => $mimeType,
+            'hash' => $hash,
+            'suffix' => $suffix,
+            'size_byte' => $size,
+            'url' => $this->publicUrl($publicUrl, 'local'),
+        ]);
     }
 
     public function putChunk(string $hash, int $chunkIndex, UploadedFileInterface $chunkFile): void
@@ -154,7 +158,7 @@ class FileStorage
         }
     }
 
-    public function mergeChunks(string $hash, string $filename, int $totalChunks): StoredFile
+    public function mergeChunks(string $hash, string $filename, int $totalChunks): Attachment
     {
         try {
             $path = $this->generatorPath();
@@ -181,16 +185,15 @@ class FileStorage
             $size = filesize($realPath);
             $extension = pathinfo($filename, PATHINFO_EXTENSION);
 
-            return new StoredFile(
-                $this->adapterName,
-                $filename,
-                $mimeType,
-                $path,
-                $hash,
-                Str::lower($extension),
-                $size,
-                $url
-            );
+            return new Attachment([
+                'storage_mode' => $this->adapterName,
+                'object_name' => $filename,
+                'mime_type' => $mimeType,
+                'hash' => $hash,
+                'suffix' => Str::lower($extension),
+                'size_byte' => $size,
+                'url' => $this->publicUrl($url, $this->adapterName),
+            ]);
         } catch (\Exception $e) {
             throw new UploadFailException('Merge chunks failed: ' . $e->getMessage(), 0, $e);
         }

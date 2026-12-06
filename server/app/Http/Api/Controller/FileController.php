@@ -10,7 +10,7 @@ namespace App\Http\Api\Controller;
 
 use App\Common\AbstractController;
 use App\Common\Tools;
-use App\Http\Admin\Service\AttachmentService;
+use App\Common\Service\AttachmentService;
 use Hyperf\HttpServer\Annotation\Controller;
 use Hyperf\HttpServer\Annotation\GetMapping;
 use Hyperf\HttpServer\Contract\RequestInterface;

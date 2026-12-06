@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Common\Service;
 
+use App\Common\AttachmentMediaProbe;
 use App\Common\IService;
 use App\Common\Upload\FileStorage;
-use App\Common\Upload\StoredFile;
 use App\Model\Attachment;
 use App\Repository\AttachmentRepository;
 use Psr\Http\Message\UploadedFileInterface;
@@ -25,20 +25,20 @@ final class AttachmentService extends IService
     {
         $fileHash = md5_file($uploadedFile->getRealPath());
         if ($attachment = $this->repository->findByHash($fileHash)) {
-            return $attachment;
+            return AttachmentMediaProbe::fillAttachment($attachment, $this->repository);
         }
 
-        return $this->createFromStoredFile(
+        return $this->createFromAttachment(
             $this->storage->putUploaded($uploadedFile, $fileHash),
             $userId,
             (string) $uploadedFile->getClientFilename(),
         );
     }
 
-    public function uploadChunk(string $hash, int $chunkIndex, UploadedFileInterface $chunkFile, int $userId): Attachment|array
+    public function uploadChunk(string $hash, int $chunkIndex, UploadedFileInterface $chunkFile): Attachment|array
     {
         if ($attachment = $this->repository->findByHash($hash)) {
-            return $attachment;
+            return AttachmentMediaProbe::fillAttachment($attachment, $this->repository);
         }
 
         $this->storage->putChunk($hash, $chunkIndex, $chunkFile);
@@ -49,10 +49,10 @@ final class AttachmentService extends IService
     public function mergeChunks(string $hash, string $filename, int $totalChunks, int $userId): Attachment
     {
         if ($attachment = $this->repository->findByHash($hash)) {
-            return $attachment;
+            return AttachmentMediaProbe::fillAttachment($attachment, $this->repository);
         }
 
-        return $this->createFromStoredFile(
+        return $this->createFromAttachment(
             $this->storage->mergeChunks($hash, $filename, $totalChunks),
             $userId,
             $filename,
@@ -68,8 +68,6 @@ final class AttachmentService extends IService
         string $assetType = null,
         ?int $parentId = null,
         ?int $source = null,
-        ?array $imageWh = null,
-        ?int $durationMs = null,
         ?array $infer = null,
     ): Attachment {
         $path = realpath($absolutePath) ?: $absolutePath;
@@ -80,18 +78,12 @@ final class AttachmentService extends IService
         $existing = $this->findExistingByHash($hash);
         if ($existing) {
             $this->unlinkStagingIfDifferent($path, $existing);
-            $patch = [];
+            $patch = AttachmentMediaProbe::fillMeta([], $existing->absoluteStoragePath());
             if ($assetType && !$existing->asset_type) {
                 $patch['asset_type'] = $assetType;
             }
             if ($parentId && !$existing->parent_id) {
                 $patch['parent_id'] = $parentId;
-            }
-            if ($imageWh) {
-                $patch['image_wh'] = $imageWh;
-            }
-            if ($durationMs && !$existing->duration_ms) {
-                $patch['duration_ms'] = $durationMs;
             }
             if ($inferPayload) {
                 $patch['infer'] = $inferPayload;
@@ -115,12 +107,7 @@ final class AttachmentService extends IService
                 'asset_type' => $assetType,
                 'parent_id' => $parentId,
             ]);
-            if ($imageWh) {
-                $row['image_wh'] = $imageWh;
-            }
-            if ($durationMs) {
-                $row['duration_ms'] = $durationMs;
-            }
+            $row = AttachmentMediaProbe::fillMeta($row, $stored->absoluteStoragePath());
             if ($inferPayload) {
                 $row['infer'] = $inferPayload;
             }
@@ -173,16 +160,19 @@ final class AttachmentService extends IService
         return $this->deleteById($att->id);
     }
 
-    private function createFromStoredFile(StoredFile $file, int $userId, string $originName): Attachment
+    private function createFromAttachment(Attachment $file, int $userId, string $originName): Attachment
     {
-        return $this->repository->create(array_merge($file->toArray(), [
+        $row = array_merge($file->toArray(), [
             'created_by' => $userId,
             'origin_name' => $originName,
             'source' => 1,
-        ]));
+        ]);
+        $row = AttachmentMediaProbe::fillMeta($row, $file->absoluteStoragePath());
+
+        return $this->repository->create($row);
     }
 
-    public function replaceInPlace(Attachment $att, string $absolutePath, int $userId, bool $move = false, string $assetType = null, ?int $source = null, ?array $imageWh = null): Attachment
+    public function replaceInPlace(Attachment $att, string $absolutePath, int $userId, bool $move = false, string $assetType = null, ?int $source = null): Attachment
     {
         $srcPath = realpath($absolutePath) ?: $absolutePath;
         $oldPath = $att->absoluteStoragePath();
@@ -215,22 +205,19 @@ final class AttachmentService extends IService
             @unlink($oldPath);
         }
 
-        $sizeByte = filesize($target) ?: 0;
         $suffix = pathinfo($target, PATHINFO_EXTENSION) ?: $att->suffix;
         $mimeType = mime_content_type($target) ?: $att->mime_type;
         $update = [
             'hash' => md5_file($target) ?: $att->hash,
             'object_name' => $objectName ?: $att->object_name,
             'url' => $url ?: $att->url,
-            'size_byte' => $sizeByte,
-            'size_info' => StoredFile::formatSizeByte($sizeByte),
             'suffix' => $suffix,
             'mime_type' => $mimeType,
+            'image_wh' => null,
+            'duration_ms' => 0,
             'updated_by' => $userId,
         ];
-        if ($imageWh) {
-            $update['image_wh'] = $imageWh;
-        }
+        $update = AttachmentMediaProbe::fillMeta($update, $target);
         if ($assetType) {
             $update['asset_type'] = $assetType;
         }

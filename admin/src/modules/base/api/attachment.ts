@@ -11,7 +11,6 @@ export interface AttachmentVo {
   storage_path?: string
   suffix?: string
   size_byte?: number
-  size_info?: string
   url?: string
   remark?: string
 }

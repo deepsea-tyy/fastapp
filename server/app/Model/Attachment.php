@@ -18,15 +18,14 @@ use Hyperf\DbConnection\Model\Model;
  * @property string $hash 文件hash
  * @property string $mime_type 资源类型
  * @property string $suffix 文件后缀
- * @property int $size_byte 字节数
- * @property string $size_info 文件大小
+ * @property int $size_byte 字节数（前端显示时格式化）
  * @property string $url url地址
  * @property int $created_by 创建者
  * @property int $updated_by 更新者
  * @property Carbon $created_at 创建时间
  * @property Carbon $updated_at 更新时间
  * @property string $remark 备注
- * @property array|null $image_wh 素材真实宽高[w,h]；有值=已标准化（gif/mp4 上传/二次加工写真实像素；静图 normalize 写画布预设）
+ * @property array|null $image_wh 素材真实宽高[w,h]
  * @property array|null $infer 推理快照：appearance_selection/seed/width/height/steps/cfg
  * @property int|null $duration_ms 音频/视频时长(ms)；0=非音视频或未探测
  * @property int $source 来源:0=系统AI生成,1=用户上传
@@ -53,7 +52,7 @@ final class Attachment extends Model
     /**
      * The attributes that are mass assignable.
      */
-    protected array $fillable = ['id', 'storage_mode', 'origin_name', 'object_name', 'hash', 'mime_type', 'suffix', 'size_byte', 'size_info', 'url', 'created_by', 'updated_by', 'created_at', 'updated_at', 'remark', 'image_wh', 'infer', 'duration_ms', 'source', 'asset_type', 'parent_id'];
+    protected array $fillable = ['id', 'storage_mode', 'origin_name', 'object_name', 'hash', 'mime_type', 'suffix', 'size_byte', 'url', 'created_by', 'updated_by', 'created_at', 'updated_at', 'remark', 'image_wh', 'infer', 'duration_ms', 'source', 'asset_type', 'parent_id'];
 
     /**
      * The attributes that should be cast to native types.

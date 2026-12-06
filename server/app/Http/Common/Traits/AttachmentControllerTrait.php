@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Common\Traits;
 
 use App\Common\Result;
-use App\Http\Admin\Service\AttachmentService;
+use App\Common\Service\AttachmentService;
 use App\Http\CurrentUser;
+use App\Model\Attachment;
 use Hyperf\Validation\Request\FormRequest;
 
 trait AttachmentControllerTrait
@@ -91,18 +92,15 @@ trait AttachmentControllerTrait
         $hash = $request->post('file_md5');
         $chunkIndex = $request->post('chunk_index');
 
-        // 检查文件是否已存在
-        if ($existingAttachment = $this->service->checkFileExists($hash)) {
-            $existingAttachment->file_exists = true;
-            $existingAttachment->chunk_index = $chunkIndex;
-            return $this->success($existingAttachment);
-        }
-
         $uploadFile = $request->file('file');
 
         try {
-            $this->service->uploadChunk($hash, (int)$chunkIndex, $uploadFile);
-            return $this->success(['chunk_index' => $chunkIndex]);
+            $result = $this->service->uploadChunk($hash, (int)$chunkIndex, $uploadFile);
+            if ($result instanceof Attachment) {
+                $result->file_exists = true;
+                $result->chunk_index = $chunkIndex;
+            }
+            return $this->success($result);
         } catch (\Exception $e) {
             return $this->error('分片上传失败: ' . $e->getMessage());
         }
@@ -116,10 +114,6 @@ trait AttachmentControllerTrait
         $hash = $request->post('file_md5');
         $filename = $request->post('filename');
         $totalChunks = $request->post('total_chunks');
-
-        if ($existingAttachment = $this->service->checkFileExists($hash)) {
-            return $this->success($existingAttachment);
-        }
 
         try {
             return $this->success($this->service->mergeChunks($hash, $filename, $totalChunks, $this->currentUser->id()));
