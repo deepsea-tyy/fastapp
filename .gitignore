@@ -12,3 +12,4 @@ chromedriver
 *.vrm
 /composer.phar
 /.codebuddy/
+/.vscode/

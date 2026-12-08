@@ -40,7 +40,7 @@ class PassportRequest extends FormRequest
     public function loginRules(): array
     {
         return [
-            'username' => 'required|string|exists:user,username',
+            'username' => 'required|string',
             'password' => 'required|string',
         ];
     }

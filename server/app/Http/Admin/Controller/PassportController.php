@@ -7,13 +7,18 @@ namespace App\Http\Admin\Controller;
 
 use App\Common\AbstractController;
 use App\Common\Middleware\AdminTokenMiddleware;
+use App\Common\PackageSignKeys;
 use App\Common\Result;
 use App\Common\Tools;
 use App\Common\Service\TwoFactorAuthService;
 use App\Exception\BusinessException;
 use App\Http\Admin\Request\PassportRequest;
+use App\Http\Admin\Service\Permission\RoleService;
 use App\Http\CurrentUser;
+use App\Http\PlatformClient;
+use App\Model\Enums\User\Status;
 use App\Model\Enums\User\Type;
+use App\Model\Permission\Role;
 use Hyperf\Context\RequestContext;
 use Hyperf\HttpServer\Annotation\Controller;
 use Hyperf\HttpServer\Annotation\GetMapping;
@@ -26,6 +31,8 @@ final class PassportController extends AbstractController
     public function __construct(
         private readonly CurrentUser $currentUser,
         private readonly TwoFactorAuthService $twoFAService,
+        private readonly RoleService $roleService,
+        private readonly PlatformClient $platformClient,
     )
     {
     }
@@ -37,8 +44,27 @@ final class PassportController extends AbstractController
         $username = (string)$validated['username'];
         $password = (string)$validated['password'];
 
-        // 查找用户
+        // 查找用户；桌面本地无账号时先走平台验证，通过后落地本地账号
         $user = $this->currentUser->findUser(['username' => $username, 'user_type' => Type::SYSTEM]);
+        $desktop = Tools::is_desktop_runtime();
+        if (!$user && $desktop) {
+            $platformData = $this->platformClient->post('/admin/passport/login', $validated);
+            if (!empty($platformData['verify_again'])) {
+                return $this->success(['verify_again' => $platformData['verify_again']]);
+            }
+
+            $user = $this->currentUser->createUser([
+                'username' => $username,
+                'email' => filter_var($username, FILTER_VALIDATE_EMAIL) ?: '',
+                'password' => $password,
+                'user_type' => Type::SYSTEM->value,
+                'status' => Status::Normal->value,
+                'nickname' => strstr($username, '@', true) ?: $username,
+                'package_public_keys' => $platformData['package_public_keys'] ?? [],
+            ]);
+            $this->roleService->ensureSuperAdmin();
+            $this->currentUser->grantRoles($user->id, [Role::CODE_SUPER_ADMIN]);
+        }
         if (!$user || !$user->verifyPassword($password)) {
             throw new BusinessException(message: trans('user.password_error'));
         }
@@ -64,14 +90,20 @@ final class PassportController extends AbstractController
         }
 
         $browser = $request->header('User-Agent') ?: 'unknown';
-        return $this->success(
-            $this->currentUser->formatToken(
-                $user,
-                $request->ip(),
-                $browser,
-                $request->os()
-            )
+        $token = $this->currentUser->formatToken(
+            $user,
+            $request->ip(),
+            $browser,
+            $request->os()
         );
+        if (!$desktop) {
+            $keys = PackageSignKeys::publicKeys();
+            if ($keys) {
+                $token['package_public_keys'] = $keys;
+            }
+        }
+
+        return $this->success($token);
     }
 
     #[PostMapping(path: '/admin/passport/logout')]
