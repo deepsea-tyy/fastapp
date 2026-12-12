@@ -380,10 +380,18 @@ class CurrentUser
         $adminSettingData = $this->extractAdminSettingData($data);
         $userProfileData = $this->extractUserProfileData($data);
 
-        return Db::transaction(function () use ($id, $userData, $adminSettingData, $userProfileData, $withAdminSetting, $withProfile) {
+        return Db::transaction(function () use ($id, $data, $userData, $adminSettingData, $userProfileData, $withAdminSetting, $withProfile) {
             $user = User::query()->find($id);
             if (!$user) {
                 return null;
+            }
+
+            if (Arr::has($data, 'theme')) {
+                $setting = $user->profile?->setting;
+                $userProfileData['setting'] = array_merge(
+                    is_array($setting) ? $setting : [],
+                    ['theme' => (string) $data['theme']],
+                );
             }
 
             if (!empty($userData)) {

@@ -4,6 +4,7 @@ import type { Ref } from 'vue'
 import type { SystemSettings } from '#/global'
 import useWatermark from '@/hooks/useWatermark'
 import useThemeColor from '@/hooks/useThemeColor.ts'
+import { updateInfo } from '~/base/api/user.ts'
 import { cloneDeep } from 'lodash-es'
 
 const useSettingStore = defineStore(
@@ -106,19 +107,18 @@ const useSettingStore = defineStore(
     }
 
     function initColorMode() {
-      colorMode.value = defaultSetting.value?.app?.colorMode ?? 'light'
+      const theme = useUserStore().getTheme() || defaultSetting.value?.app?.colorMode || 'light'
+      colorMode.value = theme
+      defaultSetting.value.app.colorMode = theme as 'light' | 'dark'
       useThemeColor().setThemeColor(defaultSetting.value.app.primaryColor)
     }
 
     async function toggleColorMode(modeText: 'light' | 'dark' | null = null) {
-      if (modeText === null) {
-        colorMode.value = colorMode.value === 'light' ? 'dark' : 'light'
-      }
-      else {
-        colorMode.value = modeText
-      }
-
-      defaultSetting.value.app.colorMode = colorMode.value as 'light' | 'dark'
+      const mode = modeText ?? (colorMode.value == 'dark' ? 'light' : 'dark')
+      await updateInfo({ theme: mode })
+      useUserStore().setTheme(mode)
+      colorMode.value = mode
+      defaultSetting.value.app.colorMode = mode
       await nextTick(() => {
         useThemeColor().initThemeColor()
         defaultSetting.value.app.enableWatermark && openGlobalWatermark()

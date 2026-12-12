@@ -54,6 +54,7 @@ const useUserStore = defineStore(
     const token = ref<string | null>(cache.get('token', null))
     const locales = ref<any[]>([])
     const language = ref(cache.get('language', 'zh_CN'))
+    const theme = ref(cache.get('theme', 'light'))
     const isLogin = computed(() => !!token.value)
     const userInfo = ref<any | null>(null)
     const menu = ref<MenuVo[]>([])
@@ -116,6 +117,8 @@ const useUserStore = defineStore(
         setUserInfo(data)
         if (data?.lang)
           setLanguage(data.lang)
+        if (data?.theme)
+          setTheme(data.theme)
         await refreshMenu()
         await refreshRole()
         await routeStore.initRoutes(router, getMenu())
@@ -213,6 +216,17 @@ const useUserStore = defineStore(
       return language.value
     }
 
+    function setTheme(value: string) {
+      if (!value || (value != 'light' && value != 'dark')) return false
+      theme.value = value
+      cache.set('theme', value)
+      return true
+    }
+
+    function getTheme() {
+      return theme.value
+    }
+
     function getLocales(): any[] {
       return locales.value
     }
@@ -262,9 +276,11 @@ const useUserStore = defineStore(
       cache.remove('token')
       cache.remove('refresh_token')
       cache.remove('language')
+      cache.remove('theme')
       cache.remove('expire')
       token.value = null
       language.value = ''
+      theme.value = 'light'
       userInfo.value = null
       permissions.value = []
       roles.value = []
@@ -283,6 +299,8 @@ const useUserStore = defineStore(
       clearCache,
       setLanguage,
       getLanguage,
+      setTheme,
+      getTheme,
       getUserInfo,
       setPermissions,
       getPermissions,

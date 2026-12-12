@@ -1,5 +1,6 @@
 import { KeepAlive, Transition } from 'vue'
 import { RouterView } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import MineSearchPanel from './components/search-panel'
 import MineSubAside from './components/sub-aside'
 import MineBackTop from './components/back-top'
@@ -24,6 +25,12 @@ export default defineComponent({
     const appSetting = getSettings('app') as SystemSettings.app
     const menuStore = useMenuStore()
     const route = useRoute()
+    const { locale } = useI18n()
+
+    // 语言切换后广播，由页面自行处理
+    watch(locale, () => {
+      window.dispatchEvent(new CustomEvent('locale-change'))
+    })
 
     watch(() => appSetting.enableWatermark, (v: boolean | undefined) => {
       v && openGlobalWatermark()

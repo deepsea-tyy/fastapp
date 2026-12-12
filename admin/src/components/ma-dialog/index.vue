@@ -7,6 +7,12 @@ import { useI18n } from 'vue-i18n'
 
 defineOptions({ name: 'MaDialog' })
 
+const props = withDefaults(defineProps<{
+  showFullscreen?: boolean
+}>(), {
+  showFullscreen: true,
+})
+
 const emit = defineEmits<{
   (e: 'ok', value: any): void
   (e: 'cancel', value: any): void
@@ -98,7 +104,12 @@ onMounted(() => {
             {{ $attrs.title ?? '' }}
           </slot>
         </div>
-        <el-link class="el-dialog__headerbtn relative !right-[2px] !-top-[6px]" underline="never" @click="() => fullscreen = !fullscreen">
+        <el-link
+          v-if="showFullscreen"
+          class="el-dialog__headerbtn relative !right-[2px] !-top-[6px]"
+          underline="never"
+          @click="() => fullscreen = !fullscreen"
+        >
           <ma-svg-icon
             :name="fullscreen ? fsIcon.exit : fsIcon.todo"
             :size="15"

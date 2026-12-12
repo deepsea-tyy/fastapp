@@ -12,6 +12,7 @@ export interface UserVo {
   avatar?: string
   signed?: string
   lang?: string
+  theme?: 'light' | 'dark'
   dashboard?: string
   status?: 1 | 2
   login_ip?: string

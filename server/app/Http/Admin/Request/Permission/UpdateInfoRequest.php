@@ -19,6 +19,7 @@ class UpdateInfoRequest extends FormRequest
             'avatar' => 'sometimes|string|max:255',
             'signed' => 'sometimes|string|max:255',
             'lang' => 'sometimes|string|max:8',
+            'theme' => 'sometimes|string|in:light,dark',
         ];
     }
 
@@ -29,6 +30,7 @@ class UpdateInfoRequest extends FormRequest
             'avatar' => trans('user.avatar'),
             'signed' => trans('user.signed'),
             'lang' => 'lang',
+            'theme' => 'theme',
         ];
     }
 }

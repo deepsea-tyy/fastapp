@@ -124,6 +124,7 @@ final class PassportController extends AbstractController
         $user->avatar = $user->profile?->avatar;
         $user->signed = $user->profile?->signed;
         $user->lang = $user->profile?->lang;
+        $user->theme = $user->profile?->setting['theme'] ?? 'light';
         return $this->success($user);
     }
 
