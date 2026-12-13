@@ -1,49 +1,22 @@
 #!/usr/bin/env bash
 # 仓库根语法检查：PHP / plugin locale YAML / Python / Vue SFC。全部跑完再汇总，不中途退出。
-# 用法：bash script/check.sh [all|php|yaml|py|vue|changed] [目标路径...]
-#   all      全部检查（默认；无目标时扫约定目录）
-#   php      仅 PHP 语法
-#   yaml     仅 plugin locale YAML
-#   py       仅 Python 语法
-#   vue      仅 Vue SFC（template + script）
-#   changed  仅 git 相对 HEAD 的变更（含未跟踪），兼容旧默认
+# 仅检查 git 相对 HEAD 的变更文件（含未跟踪），文件级别，不做目录扫描。
+# 用法：bash script/check.sh
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 usage() {
   printf '%s\n' \
-    'Usage: bash script/check.sh [all|php|yaml|py|vue|changed] [目标路径...]' \
-    '  all      全部检查（默认；无目标时扫约定目录）' \
-    '  php      仅 PHP 语法' \
-    '  yaml     仅 plugin locale YAML' \
-    '  py       仅 Python 语法' \
-    '  vue      仅 Vue SFC（template + script）' \
-    '  changed  仅 git 相对 HEAD 的变更（含未跟踪）' \
-    '  --all    等同 all，兼容旧用法'
+    'Usage: bash script/check.sh' \
+    '  仅检查 git 相对 HEAD 的变更文件（含未跟踪），文件级别。'
 }
 
-MODE=all
 if [ "$#" -gt 0 ]; then
   case "$1" in
     -h|--help) usage; exit 0 ;;
-    all|--all) MODE=all; shift ;;
-    php) MODE=php; shift ;;
-    yaml) MODE=yaml; shift ;;
-    py|python) MODE=py; shift ;;
-    vue) MODE=vue; shift ;;
-    changed) MODE=changed; shift ;;
   esac
 fi
-
-PATHS=()
-for arg in "$@"; do
-  case "$arg" in
-    -h|--help) usage; exit 0 ;;
-    --all) MODE=all ;;
-    *) PATHS+=("$arg") ;;
-  esac
-done
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
@@ -95,15 +68,6 @@ is_locale_yaml() {
   return 1
 }
 
-check_enabled() {
-  case "$1" in
-    php) [ "$MODE" = all ] || [ "$MODE" = php ] || [ "$MODE" = changed ] ;;
-    yaml) [ "$MODE" = all ] || [ "$MODE" = yaml ] || [ "$MODE" = changed ] ;;
-    py) [ "$MODE" = all ] || [ "$MODE" = py ] || [ "$MODE" = changed ] ;;
-    vue) [ "$MODE" = all ] || [ "$MODE" = vue ] || [ "$MODE" = changed ] ;;
-  esac
-}
-
 add_php() {
   local f r
   f="$(abs "$1")"
@@ -143,43 +107,14 @@ add_vue() {
 add_path() {
   local f r
   f="$(abs "$1")"
-  [ -e "$f" ] || return 0
+  [ -f "$f" ] || return 0
   r="$(rel "$f")"
-  if [ -d "$f" ]; then
-    find "$f" -type f \( -name '*.php' -o -name '*.py' -o -name '*.yaml' -o -name '*.yml' -o -name '*.vue' \) -print |
-      while IFS= read -r p; do add_path "$p"; done
-    return 0
-  fi
   case "$r" in
-    *.php) check_enabled php && add_php "$r" ;;
-    *.py) check_enabled py && add_py "$r" ;;
-    *.yaml|*.yml) check_enabled yaml && add_yaml "$r" ;;
-    *.vue) check_enabled vue && add_vue "$r" ;;
+    *.php) add_php "$r" ;;
+    *.py) add_py "$r" ;;
+    *.yaml|*.yml) add_yaml "$r" ;;
+    *.vue) add_vue "$r" ;;
   esac
-}
-
-scan_php() {
-  find "$ROOT/server" -type f -name '*.php' ! -path '*/vendor/*' ! -path '*/runtime/*' -print |
-    while IFS= read -r p; do add_php "$p"; done
-}
-
-scan_yaml() {
-  find "$ROOT/server/plugin" -type f \( -name '*.yaml' -o -name '*.yml' \) -path '*/web/locales/*' -print |
-    while IFS= read -r p; do add_yaml "$p"; done
-}
-
-scan_py() {
-  find "$ROOT/tools" "$ROOT/script" -type f -name '*.py' \
-    ! -path '*/.venv/*' ! -path '*/__pycache__/*' ! -path '*/models/*' ! -path '*/runtime/*' -print 2>/dev/null |
-    while IFS= read -r p; do add_py "$p"; done
-}
-
-scan_vue() {
-  {
-    find "$ROOT/server/plugin" -type f -name '*.vue' -path '*/web/*' -print
-    find "$ROOT/admin/src" -type f -name '*.vue' ! -path '*/plugins/*' -print
-    find "$ROOT/website" -type f -name '*.vue' ! -path '*/node_modules/*' -print 2>/dev/null
-  } | while IFS= read -r p; do add_vue "$p"; done
 }
 
 scan_changed() {
@@ -193,25 +128,7 @@ scan_changed() {
   done
 }
 
-if [ -z "${PATHS[@]+x}" ]; then
-  case "$MODE" in
-    all)
-      scan_php
-      scan_yaml
-      scan_py
-      scan_vue
-      ;;
-    php) scan_php ;;
-    yaml) scan_yaml ;;
-    py) scan_py ;;
-    vue) scan_vue ;;
-    changed) scan_changed ;;
-  esac
-fi
-for p in "${PATHS[@]+"${PATHS[@]}"}"; do
-  [ -e "$p" ] || printf 'WARN target not found: %s\n' "$p" >&2
-  add_path "$p"
-done
+scan_changed
 
 sort -u "$tmp/php" -o "$tmp/php"
 sort -u "$tmp/yaml" -o "$tmp/yaml"
@@ -396,21 +313,13 @@ process.exit(failed ? 1 : 0);
   fi
 }
 
-if check_enabled php; then
-  check_php
-fi
-if check_enabled yaml; then
-  echo
-  check_yaml
-fi
-if check_enabled py; then
-  echo
-  check_py
-fi
-if check_enabled vue; then
-  echo
-  check_vue
-fi
+check_php
+echo
+check_yaml
+echo
+check_py
+echo
+check_vue
 
 echo
 summary_fail=0

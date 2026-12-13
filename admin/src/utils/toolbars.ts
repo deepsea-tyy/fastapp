@@ -30,13 +30,6 @@ export default function toolbars() {
       component: () => import(('@/layouts/components/bars/toolbar/components/translate.tsx')),
     },
     {
-      name: 'fullscreen',
-      icon: 'mingcute:fullscreen-line',
-      title: 'base.toolbars.fullscreen',
-      show: true,
-      component: () => import(('@/layouts/components/bars/toolbar/components/fullscreen.tsx')),
-    },
-    {
       name: 'switchMode',
       icon: 'lets-icons:color-mode-light',
       title: 'base.toolbars.switchMode',

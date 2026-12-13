@@ -6,7 +6,6 @@ import { useMessage } from '@/hooks/useMessage.ts'
 import type { ConfigItem } from '$/ds/sysConfig/utils/type.ts'
 import { buildRenderProps, renderInputTypeComponent, shouldShowDataButton } from '$/ds/sysConfig/utils/tools.tsx'
 import { deleteByKey } from '$/ds/sysConfig/api/config.ts'
-import { ResultCode } from '@/utils/ResultCode.ts'
 import {formatLang} from "@/utils/common.ts";
 import {useI18n} from 'vue-i18n'
 
@@ -101,11 +100,9 @@ function renderDeleteButton(item: ConfigItem) {
       type="danger"
       onClick={() => {
         msg.confirm(t('systemMenu.confirmationMessages.deleteDataSource')).then(async () => {
-          const response = await deleteByKey(item.key)
-          if (response.code === ResultCode.SUCCESS) {
-            msg.success(t('crud.delSuccess'))
-            emit('onDelete')
-          }
+          await deleteByKey(item.key)
+          msg.success(t('crud.delSuccess'))
+          emit('onDelete')
         })
       }}
     >

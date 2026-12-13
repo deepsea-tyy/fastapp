@@ -5,7 +5,6 @@ import SettingForm from '$/ds/sysConfig/components/configDetailsForm.vue'
 import Create from '$/ds/sysConfig/components/create.vue'
 import type { ConfigGroupListVo, ConfigVo } from '$/ds/sysConfig/api/configGroup.ts'
 import { batchUpdate, details } from '$/ds/sysConfig/api/config.ts'
-import { ResultCode } from '@/utils/ResultCode.ts'
 import {formatLang} from "../../../../utils/common.ts";
 import {useI18n} from 'vue-i18n'
 
@@ -20,9 +19,7 @@ const settingFormRef = ref()
 // 获取配信详情
 async function getDetail() {
   const res = await details(data!.code!)
-  if (res.code === ResultCode.SUCCESS) {
-    model.value = Array.isArray(res.data) ? res.data : [res.data]
-  }
+  model.value = Array.isArray(res.data) ? res.data : [res.data]
 }
 
 onMounted(() => {
@@ -41,7 +38,7 @@ async function onDelete() {
 function edit(): Promise<any> {
   return new Promise((resolve, reject) => {
     batchUpdate(model.value).then((res: any) => {
-      res.code === ResultCode.SUCCESS ? resolve(res) : reject(res)
+      resolve(res)
     }).catch((err) => {
 
     })

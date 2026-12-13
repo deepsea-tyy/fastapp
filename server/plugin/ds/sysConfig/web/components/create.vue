@@ -3,7 +3,6 @@ import type { UseDialogExpose } from '@/hooks/useDialog.ts'
 import ConfigForm from '$/ds/sysConfig/views/configForm.vue'
 
 import useDialog from '@/hooks/useDialog.ts'
-import { ResultCode } from '@/utils/ResultCode.ts'
 import { useMessage } from '@/hooks/useMessage.ts'
 import type { ConfigVo } from '$/ds/sysConfig/api/config.ts'
 import {useI18n} from 'vue-i18n'
@@ -32,7 +31,7 @@ const maDialog: UseDialogExpose = useDialog({
           // 新增
           case 'add':
             formRef.value.add().then((res: any) => {
-              res.code === ResultCode.SUCCESS ? msg.success(t('crud.createSuccess')) : msg.error(res.message)
+              msg.success(t('crud.createSuccess'))
               emit('createSuccess', res.data) // 通知父组件创建成功
               maDialog.close()
             }).catch((err: any) => {

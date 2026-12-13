@@ -53,8 +53,6 @@ const globalConfigSettings: SystemSettings.all = {
     { name: 'notification', show: false },
     // translate 语言切换
     { name: 'translate', show: true },
-    // fullscreen 全屏
-    { name: 'fullscreen', show: true },
     // switchMode 颜色模式快捷切换
     { name: 'switchMode', show: true },
   ],

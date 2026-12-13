@@ -29,7 +29,6 @@ const defaultGlobalConfigSettings: RecursiveRequired<SystemSettings.all> = {
     { name: 'search', show: false },
     { name: 'notification', show: false },
     { name: 'translate', show: true },
-    { name: 'fullscreen', show: true },
     { name: 'switchMode', show: true },
   ],
   copyright: {

@@ -24,6 +24,26 @@ final class PlatformClient
      */
     public function post(string $path, array $body = []): array
     {
+        return $this->request('post', $path, $body);
+    }
+
+    /**
+     * @param array<string, mixed> $query
+     * @param array<string, string> $headers 需要透传到平台的请求头（如 Accept-Language）
+     * @return array<string, mixed>
+     */
+    public function get(string $path, array $query = [], array $headers = []): array
+    {
+        return $this->request('get', $path, $query, $headers);
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     * @param array<string, string> $headers
+     * @return array<string, mixed>
+     */
+    private function request(string $method, string $path, array $data, array $headers = []): array
+    {
         $base = rtrim((string) env('PLATFORM_URL', ''), '/');
         if (!$base) {
             throw new BusinessException(message: 'PLATFORM_URL 未配置');
@@ -33,19 +53,26 @@ final class PlatformClient
             'timeout' => 30.0,
             'connect_timeout' => 10.0,
             'http_errors' => false,
-            'headers' => [
+            'headers' => array_merge([
                 'Accept' => 'application/json',
                 'Content-Type' => 'application/json',
-            ],
-            'json' => $body,
+            ], $headers),
         ];
+        if ($method == 'get') {
+            $options['query'] = $data;
+        } else {
+            $options['json'] = $data;
+        }
         $proxy = trim((string) env('APP_HTTP_PROXY', ''));
         if ($proxy) {
             $options['proxy'] = $proxy;
         }
 
         try {
-            $response = $this->clientFactory->create()->post($base . $path, $options);
+            $client = $this->clientFactory->create();
+            $response = $method == 'get'
+                ? $client->get($base . $path, $options)
+                : $client->post($base . $path, $options);
         } catch (\Throwable $e) {
             throw new BusinessException(message: $e->getMessage());
         }

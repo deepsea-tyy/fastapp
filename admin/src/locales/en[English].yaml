@@ -78,7 +78,7 @@ base:
     systemInfo: System information
     logout: Logout
     clearCache: Clear cache
-    uc: User center
+    uc: Account center
   common:
     saveSuccess: The save was successful
     clearCache: The cache has been emptied
@@ -97,7 +97,6 @@ base:
   toolbars:
     notification: Notification
     search: Search
-    fullscreen: Full screen
     switchMode: Toggle the color mode
     translate: International
 menu:

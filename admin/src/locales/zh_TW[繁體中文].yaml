@@ -78,7 +78,7 @@ base:
     systemInfo: 系統信息
     logout: 退出系統
     clearCache: 清除緩存
-    uc: 用戶中心
+    uc: 帳戶中心
   common:
     saveSuccess: 儲存成功
     clearCache: 緩存已清空
@@ -97,7 +97,6 @@ base:
   toolbars:
     notification: 通知
     search: 搜索
-    fullscreen: 全屏
     switchMode: 切換顏色模式
     translate: 國際化
 menu:

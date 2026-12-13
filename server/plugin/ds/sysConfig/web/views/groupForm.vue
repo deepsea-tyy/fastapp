@@ -6,7 +6,6 @@ import getSysGroupFormItems from './data/getSysGroupFormItems.tsx'
 import type { MaFormExpose } from '@/components/ma-form'
 import useForm from '@/hooks/useForm.ts'
 import useFormResponsive from '@/hooks/useFormResponsive.ts'
-import { ResultCode } from '@/utils/ResultCode.ts'
 
 defineOptions({ name: 'system:group:form' })
 
@@ -40,7 +39,7 @@ useFormResponsive(defaultForm, {
 function add(): Promise<any> {
   return new Promise((resolve, reject) => {
     create(defaultModel.value).then((res: any) => {
-      res.code === ResultCode.SUCCESS ? resolve(res) : reject(res)
+      resolve(res)
     }).catch((err) => {
 
     })
@@ -51,7 +50,7 @@ function add(): Promise<any> {
 function edit(): Promise<any> {
   return new Promise((resolve, reject) => {
     save(defaultModel.value.id as number, defaultModel.value).then((res: any) => {
-      res.code === ResultCode.SUCCESS ? resolve(res) : reject(res)
+      resolve(res)
     }).catch((err) => {
 
     })

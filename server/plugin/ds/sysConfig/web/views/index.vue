@@ -11,7 +11,6 @@ import type { UseDrawerExpose } from '@/hooks/useDrawer.ts'
 import useDialog from '@/hooks/useDialog.ts'
 import useDrawer from '@/hooks/useDrawer.ts'
 import { useMessage } from '@/hooks/useMessage.ts'
-import { ResultCode } from '@/utils/ResultCode.ts'
 import ConfigForm from '$/ds/sysConfig/views/groupForm.vue'
 import Create from '$/ds/sysConfig/components/create.vue'
 import {formatLang} from "../../../../utils/common.ts";
@@ -38,8 +37,8 @@ const maDialog: UseDialogExpose = useDialog({
         switch (formType) {
           // 新增
           case 'add':
-            formRef.value.add().then(async (res: any) => {
-              res.code === ResultCode.SUCCESS ? msg.success(t('crud.createSuccess')) : msg.error(res.message)
+            formRef.value.add().then(async () => {
+              msg.success(t('crud.createSuccess'))
               await getList()
               maDialog.close()
             }).catch((err: any) => {
@@ -106,9 +105,7 @@ const maDrawer: UseDrawerExpose = useDrawer({
 // 获取list数据
 async function getList() {
   const res = await page({})
-  if (res.code === ResultCode.SUCCESS) {
-    defaultList.value = res.data
-  }
+  defaultList.value = res.data
 }
 
 // 生命周期函数
@@ -123,8 +120,8 @@ function handleCreateSuccess() {
 // 删除事件
 function handleDelete(item: ConfigGroupListVo) {
   msg.confirm(t('systemMenu.confirmationMessages.delete')).then(() => {
-    deleteByIds([item.id as number]).then((res: any) => {
-      res.code === ResultCode.SUCCESS ? msg.success(t('crud.delete')) : msg.error(res.message)
+    deleteByIds([item.id as number]).then(() => {
+      msg.success(t('crud.delete'))
       getList()
     })
   })
