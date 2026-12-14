@@ -8,11 +8,16 @@ use App\Exception\BusinessException;
 
 /**
  * 全局签钥（说明只认 code/02-后端架构.md）。
- * Ed25519 签验 ⊥ Box 封包解包，互不穿插。
+ * Ed25519 签验 ⊥ Box 封包解包，互不穿插；Box 内正常 / 调试通道分流，算法不混写。
  */
 final class PackageSignKeys
 {
     public const ENV_KEY = 'PACKAGE_SIGN_KEYS';
+
+    private static function isDebug(): bool
+    {
+        return (bool) env('APP_DEBUG', false);
+    }
 
     // ─── 钥库 ───────────────────────────────────────────────
 
@@ -158,19 +163,24 @@ final class PackageSignKeys
     }
 
     // ─── Box（X25519 sealed box）：封包 / 解包 ──────────────
-
-    // 封包结构：JSON 对象，email / ts + 业务字段（接口由路由区分）
-    // 请求结构：['signature' => string, 'major' => int]
+    //
+    // 载荷：JSON 对象（email / ts + 业务字段，接口由路由区分）
+    // 请求：{signature: string, major: int}；debug 下直传载荷
+    // 正常 / 调试两条算法各自连续，只在入口分流，不互相穿插
 
     /**
-     * 封包并组成请求结构。
+     * 组请求：debug 直传载荷，正常走 sealed box。
      *
      * @param array<string, mixed> $payload 封包结构
      * @param array<string, string>|null $publicKeys major → public
-     * @return array{signature: string, major: int} 请求结构
+     * @return array<string, mixed> 请求结构；debug 下为载荷本身
      */
     public static function sealRequest(array $payload, ?array $publicKeys = null): array
     {
+        if (self::isDebug()) {
+            return $payload;
+        }
+
         $major = self::latestMajor($publicKeys);
 
         return [
@@ -180,18 +190,24 @@ final class PackageSignKeys
     }
 
     /**
-     * 从请求结构解包，只返回封包数组。
+     * 拆请求：debug 直传或解 base64(JSON)，正常解 sealed box。
      *
      * @param array<string, mixed> $body 请求结构
      * @return array<string, mixed> 封包结构
      */
     public static function openRequest(array $body): array
     {
+        if (self::isDebug()) {
+            return empty($body['signature'])
+                ? $body
+                : self::open((string) $body['signature'], 0);
+        }
+
         return self::open((string) ($body['signature'] ?? ''), (int) ($body['major'] ?? 0));
     }
 
     /**
-     * 公钥封包。$publicB64 缺省取 env major 的 public（Ed25519 → X25519）。
+     * 封包：debug 只做 base64(JSON)，正常走 X25519 sealed box。
      *
      * @param array<string, mixed> $payload 封包结构
      */
@@ -201,9 +217,11 @@ final class PackageSignKeys
         if (!$plain) {
             throw new BusinessException(message: '封包载荷无效');
         }
+        if (self::isDebug()) {
+            return base64_encode($plain);
+        }
 
-        $publicB64 = trim((string) ($publicB64 ?: self::publicForMajor($major)));
-        $edPk = base64_decode($publicB64, true);
+        $edPk = base64_decode(trim((string) ($publicB64 ?: self::publicForMajor($major))), true);
         if (!$edPk || strlen($edPk) != SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES) {
             throw new BusinessException(message: '封包 public 无效');
         }
@@ -213,28 +231,39 @@ final class PackageSignKeys
     }
 
     /**
-     * 私钥解包。只接受 JSON 对象，返回封包数组。
+     * 解包：debug 只解 base64(JSON)，正常走 X25519 sealed box。
      *
      * @return array<string, mixed> 封包结构
      */
     public static function open(string $sealedB64, int $major): array
     {
         $sealedB64 = trim($sealedB64);
-        if (!$sealedB64 || $major <= 0) {
-            throw new BusinessException(message: '解包签名无效');
-        }
-        $raw = base64_decode($sealedB64, true);
-        if (!$raw) {
+        if (!$sealedB64) {
             throw new BusinessException(message: '解包签名无效');
         }
 
-        $edKp = self::keypairForMajor($major);
-        $xSk = sodium_crypto_sign_ed25519_sk_to_curve25519(sodium_crypto_sign_secretkey($edKp));
-        $xPk = sodium_crypto_sign_ed25519_pk_to_curve25519(sodium_crypto_sign_publickey($edKp));
-        $boxKp = sodium_crypto_box_keypair_from_secretkey_and_publickey($xSk, $xPk);
-        $plain = sodium_crypto_box_seal_open($raw, $boxKp);
-        if ($plain === false) {
-            throw new BusinessException(message: '解包校验失败');
+        if (self::isDebug()) {
+            $plain = base64_decode($sealedB64, true);
+            if (!$plain) {
+                throw new BusinessException(message: '解包载荷无效');
+            }
+        } else {
+            if ($major <= 0) {
+                throw new BusinessException(message: '解包签名无效');
+            }
+            $raw = base64_decode($sealedB64, true);
+            if (!$raw) {
+                throw new BusinessException(message: '解包签名无效');
+            }
+
+            $edKp = self::keypairForMajor($major);
+            $xSk = sodium_crypto_sign_ed25519_sk_to_curve25519(sodium_crypto_sign_secretkey($edKp));
+            $xPk = sodium_crypto_sign_ed25519_pk_to_curve25519(sodium_crypto_sign_publickey($edKp));
+            $boxKp = sodium_crypto_box_keypair_from_secretkey_and_publickey($xSk, $xPk);
+            $plain = sodium_crypto_box_seal_open($raw, $boxKp);
+            if ($plain === false) {
+                throw new BusinessException(message: '解包校验失败');
+            }
         }
 
         $decoded = json_decode($plain, true);

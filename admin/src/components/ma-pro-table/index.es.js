@@ -865,10 +865,7 @@ const sn = at({ name: "MaProTable", props: { options: { type: Object, default: (
       });
     });
     const d = document.querySelector(`.ma-pro-table .mine-ptt${l} .ma-pagination`);
-    if (d?.classList?.add("no-print"), s.value?.tableOptions?.adaption ?? 1) {
-      const { headerShowFun: v, toolbarShowFun: h } = J.value, T = document.querySelector(`.ma-pro-table .ma-pro-table-search${l}`)?.offsetHeight ?? 0, _ = document.querySelector(`.ma-pro-table .ma-pro-table-header${l}`)?.offsetHeight ?? 0, y = document.querySelector(`.ma-pro-table .ma-pro-table-tool${l}`)?.offsetHeight ?? 0, A = d?.offsetHeight ?? -35;
-      N().setOptions({ adaptionOffsetBottom: (f.value?.searchItems?.length > 0 && ie().getShowState() ? T : -12) + (v() ? _ + 30 : 0) + (h() ? y + 10 : 0) + A + (s?.value?.adaptionOffsetBottom ?? 0) + 16 });
-    }
+    d?.classList?.add("no-print");
     document.body.clientWidth < 1e3 ? N()?.setPagination({ size: "small", layout: "prev, pager, next, sizes" }) : N()?.setPagination({ size: "default", layout: void 0 });
   }, le = () => g("div", null, [t.actions?.()]), ve = () => {
     const { header: d } = s.value, { headerShowFun: v } = J.value;
@@ -916,7 +913,7 @@ const sn = at({ name: "MaProTable", props: { options: { type: Object, default: (
       } })]) : ye === "tile" ? g("div", { className: "mine-operation-scroll" }, [U.value.map((P) => P?.show?.(y) ?? 1 ? Le(P, y) : null)]) : void 0;
     })(_, v))), h && (h.label = h?.label ?? "多选"), T && (T.label = T?.label ?? "#");
   }, W = () => {
-    (s.value?.tableOptions?.adaption ?? 1) && (s.value.tableOptions = Object.assign(s.value?.tableOptions ?? {}, { maxHeight: void 0 })), (() => {
+    (() => {
       const { rowContextMenu: d } = s.value;
       (d?.enabled ?? !1) === !0 && a.value.provider?.contextMenu && (s.value.tableOptions || (s.value.tableOptions = {}), s.value.tableOptions.on = s.value.tableOptions?.on ?? {}, s.value.tableOptions.on.onRowContextmenu = (v, h, T) => {
         T.preventDefault(), T.stopPropagation();
@@ -927,7 +924,7 @@ const sn = at({ name: "MaProTable", props: { options: { type: Object, default: (
           }, _.push(y);
         }), a.value.provider?.contextMenu({ x: T.x, y: T.y, zIndex: 1050, iconFontClass: "", customClass: "mine-contextmenu", items: _ });
       });
-    })(), N()?.setOptions({ adaption: s.value?.tableOptions?.adaption ?? !0 }), N()?.setOptions(Object.assign(s.value?.tableOptions ?? {}));
+    })(), N()?.setOptions(Object.assign(s.value?.tableOptions ?? {}));
   }, R = () => {
     const { getPluginByName: d } = Gn();
     He(() => {
