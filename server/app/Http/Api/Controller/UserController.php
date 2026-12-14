@@ -557,14 +557,13 @@ class UserController extends AbstractController
             return $this->info();
         }
         $profile = $this->currentUser->profile();
-        if (!empty($validated['setting'])) {
-            $validated['setting'] = array_merge($profile->setting ?: [], $validated['setting']);
-        }
+        $settingPatch = $validated['setting'] ?? [];
+        unset($validated['setting']);
         $profile->fill($validated)->save();
-        Tools::setUserCache($profile->user_id, array_merge(
-            Arr::only($profile->toArray(), ['user_id', 'nickname', 'avatar', 'signed', 'lang']),
-            $profile->setting ?: []
-        ));
+        if ($settingPatch) {
+            CurrentUser::saveProfileSetting($profile->user_id, $settingPatch);
+        }
+        Tools::setUserCache($profile->user_id, Arr::only($profile->toArray(), ['user_id', 'nickname', 'avatar', 'signed', 'lang']));
         return $this->success($profile);
     }
 
@@ -625,8 +624,8 @@ class UserController extends AbstractController
         Tools::eventDispatcher(new UserAccountEvent(
             $user,
             $request->ip(),
-            $request->header('User-Agent') ?: 'unknown',
             $request->os(),
+            $request->header('User-Agent') ?: 'unknown',
             type: $type
         ));
     }

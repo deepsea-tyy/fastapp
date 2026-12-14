@@ -14,17 +14,11 @@ final class UserAdminLoginEvent
         private readonly string $ip,
         private readonly string $os,
         private readonly string $browser,
-        private readonly bool   $isLogin = true,
     ) {}
 
     public function getUser(): object
     {
         return $this->user;
-    }
-
-    public function isLogin(): bool
-    {
-        return $this->isLogin;
     }
 
     public function getIp(): string

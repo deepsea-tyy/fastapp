@@ -13,10 +13,6 @@ use Hyperf\DbConnection\Model\Model;
  * @property string $ip
  * @property string $os 操作系统
  * @property string $device_id 设备唯一标识（iOS/Android/Web通用）
- * @property string $country_code 国家代码
- * @property string $country 国家
- * @property string $region 省
- * @property string $city 市
  * @property string $created_at
  */
 class UserAccountLog extends Model
@@ -30,7 +26,7 @@ class UserAccountLog extends Model
     /**
      * The attributes that are mass assignable.
      */
-    protected array $fillable = ['id', 'user_id', 'type', 'ip', 'os', 'device_id', 'country_code', 'country', 'region', 'city', 'created_at'];
+    protected array $fillable = ['id', 'user_id', 'type', 'ip', 'os', 'device_id', 'created_at'];
 
     /**
      * The attributes that should be cast to native types.

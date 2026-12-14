@@ -46,7 +46,7 @@ final class AccountController extends AbstractController
 
         $systemUser = $this->currentUser->findUser([
             'email' => $email,
-            'user_type' => Type::SYSTEM,
+            'user_type' => Type::UNIVERSAL,
         ]);
 
         if ($scene == VerifyCodeService::SCENE_REGISTER) {
@@ -81,7 +81,7 @@ final class AccountController extends AbstractController
             $platformData = $this->platformClient->post('/admin/account/register', $validated);
             $publicKeys = $platformData['package_public_keys'] ?? [];
         } else {
-            if ($this->currentUser->findUser(['email' => $email, 'user_type' => Type::SYSTEM])
+            if ($this->currentUser->findUser(['email' => $email, 'user_type' => Type::UNIVERSAL])
                 || $this->currentUser->findUser(['username' => $email])) {
                 throw new BusinessException(message: trans('user.username_exist'));
             }
@@ -101,7 +101,7 @@ final class AccountController extends AbstractController
             'username' => $email,
             'email' => $email,
             'password' => $password,
-            'user_type' => Type::SYSTEM->value,
+            'user_type' => Type::UNIVERSAL->value,
             'status' => Status::Normal->value,
             'nickname' => $nickname,
         ];
@@ -149,7 +149,7 @@ final class AccountController extends AbstractController
 
         $user = $this->currentUser->findUser([
             'email' => $email,
-            'user_type' => Type::SYSTEM,
+            'user_type' => Type::UNIVERSAL,
         ]);
         if (!$user) {
             throw new BusinessException(message: trans('auth.user_not_register'));

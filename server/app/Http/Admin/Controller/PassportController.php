@@ -124,7 +124,7 @@ final class PassportController extends AbstractController
         $user->avatar = $user->profile?->avatar;
         $user->signed = $user->profile?->signed;
         $user->lang = $user->profile?->lang;
-        $user->theme = $user->profile?->setting['theme'] ?? 'light';
+        $user->theme = CurrentUser::backendSetting($user->id)['theme'] ?? 'light';
         return $this->success($user);
     }
 
@@ -135,8 +135,8 @@ final class PassportController extends AbstractController
         if (empty($token)) {
             throw new BusinessException(message: trans('jwt.token_required'));
         }
-        $pasToken = $this->currentUser->setScene('default')->getJwt()->parserRefreshToken($token);
-        $tokenData = $this->currentUser->setScene('default')->refreshToken($pasToken);
+        $pasToken = $this->currentUser->getJwt()->parserRefreshToken($token);
+        $tokenData = $this->currentUser->refreshToken($pasToken);
         return $this->success($tokenData);
     }
 

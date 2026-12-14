@@ -42,19 +42,6 @@ return new class extends Migration {
             $table->json('backend_setting')->nullable()->comment('后台设置数据');
             $table->unique('user_id');
         });
-        Schema::create('user_admin_login_log', static function (Blueprint $table) {
-            $table->comment('登录日志表');
-            $table->bigIncrements('id')->comment('主键');
-            $table->addColumn('string', 'username', ['length' => 20, 'comment' => '用户名']);
-            $table->addColumn('ipAddress', 'ip', ['comment' => '登录IP地址'])->nullable();
-            $table->addColumn('string', 'os', ['length' => 255, 'comment' => '操作系统'])->nullable();
-            $table->addColumn('string', 'browser', ['length' => 255, 'comment' => '浏览器'])->nullable();
-            $table->addColumn('smallInteger', 'status', ['default' => 1, 'comment' => '登录状态 (1成功 2失败)']);
-            $table->addColumn('string', 'message', ['length' => 50, 'comment' => '提示消息'])->nullable();
-            $table->dateTime('login_time')->comment('登录时间');
-            $table->addColumn('string', 'remark', ['length' => 255, 'comment' => '备注'])->nullable();
-            $table->index('username');
-        });
         Schema::create('user_admin_operation_log', static function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->comment('操作日志表');
@@ -89,12 +76,9 @@ return new class extends Migration {
             $table->ipAddress('ip');
             $table->string('os')->comment('操作系统');
             $table->string('device_id', 128)->nullable()->comment('设备唯一标识（iOS/Android/Web通用）');
-            $table->string('country_code', 64)->nullable()->comment('国家代码');
-            $table->string('country', 64)->nullable()->comment('国家');
-            $table->string('region', 64)->nullable()->comment('省');
-            $table->string('city', 64)->nullable()->comment('市');
             $table->timestamp('created_at')->nullable();
             $table->index('user_id');
+            $table->index('type');
         });
         Schema::create('rules', static function (Blueprint $table) {
             $table->comment('Casbin权限规则表');
@@ -213,7 +197,6 @@ return new class extends Migration {
     {
         Schema::dropIfExists('user');
         Schema::dropIfExists('user_admin_setting');
-        Schema::dropIfExists('user_admin_login_log');
         Schema::dropIfExists('user_admin_operation_log');
         Schema::dropIfExists('user_profile');
         Schema::dropIfExists('user_account_log');

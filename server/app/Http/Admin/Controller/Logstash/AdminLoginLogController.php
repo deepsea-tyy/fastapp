@@ -11,7 +11,6 @@ use App\Http\Admin\Controller\AbstractController;
 use App\Http\Admin\Middleware\PermissionMiddleware;
 use App\Http\Admin\Permission;
 use App\Http\Admin\Service\Logstash\UserAdminLoginLogService;
-use App\Http\CurrentUser;
 use Hyperf\HttpServer\Annotation\Controller;
 use Hyperf\HttpServer\Annotation\DeleteMapping;
 use Hyperf\HttpServer\Annotation\GetMapping;
@@ -23,8 +22,7 @@ use Hyperf\HttpServer\Contract\RequestInterface;
 final class AdminLoginLogController extends AbstractController
 {
     public function __construct(
-        protected readonly UserAdminLoginLogService $service,
-        protected readonly CurrentUser              $currentUser
+        protected readonly UserAdminLoginLogService $service
     ) {}
 
     #[GetMapping(path: '/admin/user-login-log/list')]

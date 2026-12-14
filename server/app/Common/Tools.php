@@ -178,34 +178,24 @@ class Tools
     /**
      * 对数字进行编号化，生成唯一编号
      *
+     * @param string $prefix 编号前缀，默认为空（如：ORD, PAY等）
      * @param string $type 业务类型，用于区分不同业务的编号（如：order, payment, refund等）
      * @param int $length 编号长度，默认8位（不足前面补0）
-     * @param string $prefix 编号前缀，默认为空（如：ORD, PAY等）
-     * @param string|null $dateFormat 日期格式，用于在编号中包含日期（如：Ymd, YmdHis），null表示不包含日期
      * @return string 生成的唯一编号，格式：{prefix}{date}{序号}，如：ORD20251108000001
      */
-    public static function generateNumber(string $type = 'default', int $length = 8, string $prefix = '', ?string $dateFormat = 'Ymd'): string
+    public static function generateNumber(string $prefix = '', string $type = 'default', int $length = 8): string
     {
         $cache = self::getCache();
-
-        $dateStr = $dateFormat ? date($dateFormat) : '';
-        $key = "number:{$type}:" . ($dateStr ?: 'global');
-
+        $date = date('Ymd');
+        $key = "n:{$type}:{$date}" ;
         $sequence = (int)($cache->get($key) ?: 0);
         $sequence++;
-        $cache->set($key, $sequence);
-
-        if ($sequence === 1 && $dateStr) {
-            $tomorrow = strtotime('tomorrow');
-            $expireTime = $tomorrow - time();
-            if ($expireTime > 0) {
-                $cache->set($key, $sequence, $expireTime);
-            }
-        }
+        $tomorrow = strtotime('tomorrow');
+        $expireTime = $tomorrow - time();
+        if ($expireTime > 0) $cache->set($key, $sequence, $expireTime);
 
         $formattedSequence = str_pad((string)$sequence, $length, '0', STR_PAD_LEFT);
-
-        return $prefix . $dateStr . $formattedSequence;
+        return $prefix . $date . $formattedSequence;
     }
 
     /** 当前 fastapp.phar 路径；非 phar 运行时为 null */

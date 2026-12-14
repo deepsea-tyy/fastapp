@@ -27,6 +27,7 @@ use Hyperf\Context\ApplicationContext;
 use Hyperf\Context\RequestContext;
 use Hyperf\Database\Model\Builder;
 use Hyperf\DbConnection\Db;
+use Hyperf\Stringable\Str;
 use Lcobucci\JWT\Token\RegisteredClaims;
 use Lcobucci\JWT\UnencryptedToken;
 use Psr\SimpleCache\CacheInterface;
@@ -46,7 +47,7 @@ class CurrentUser
     private string $scene = 'default';
 
     public function __construct(
-        protected readonly JwtFactory   $jwtFactory,
+        protected readonly JwtFactory     $jwtFactory,
         protected readonly CacheInterface $cache,
         protected readonly UserRepository $userRepository,
     ) {
@@ -77,8 +78,8 @@ class CurrentUser
                     'code' => $user->code,
                     'mobile' => $user->mobile,
                     'google2fa' => $user->google2fa ?: '',
-                ], $profile, $user->profile?->setting ?? []));
-                Tools::eventDispatcher(new UserAccountEvent($user, $ip, $os, $browser, $deviceId, $user->wasRecentlyCreated ? 2 : 1));
+                ], $profile, self::profileSetting($user->id)));
+                Tools::eventDispatcher(new UserAccountEvent($user, $ip, $os, $deviceId, $user->wasRecentlyCreated ? 2 : 1));
             } else {
                 Tools::eventDispatcher(new UserAdminLoginEvent($user, $ip, $os, $browser));
             }
@@ -220,6 +221,50 @@ class CurrentUser
         Tools::eventDispatcher(new UserCacheClearEvent($userId));
     }
 
+    /** UserProfile.setting 统一读取：非数组统一按空数组处理。 */
+    public static function profileSetting(int $userId): array
+    {
+        $profile = UserProfile::query()->where('user_id', $userId)->first(['setting']);
+
+        return self::arrayValue($profile?->setting);
+    }
+
+    /** 写入 UserProfile.setting，默认合并；传 false 覆盖。 */
+    public static function saveProfileSetting(int $userId, array $data, bool $merge = true): array
+    {
+        $setting = $merge ? array_merge(self::profileSetting($userId), $data) : $data;
+        UserProfile::query()->updateOrCreate(['user_id' => $userId], ['setting' => $setting]);
+        Tools::setUserCache($userId, $setting);
+
+        return $setting;
+    }
+
+    /** AdminSetting.backend_setting 统一读取；传 key 时只取对应子数组。 */
+    public static function backendSetting(int $userId, string $key = ''): array
+    {
+        $row = AdminSetting::query()->where('user_id', $userId)->first(['backend_setting']);
+        $setting = self::arrayValue($row?->backend_setting);
+        if (!$key) {
+            return $setting;
+        }
+
+        return self::arrayValue($setting[$key] ?? null);
+    }
+
+    /** 写入 AdminSetting.backend_setting，默认合并；传 false 覆盖。 */
+    public static function saveBackendSetting(int $userId, array $data, bool $merge = true): array
+    {
+        $setting = $merge ? array_merge(self::backendSetting($userId), $data) : $data;
+        AdminSetting::query()->updateOrCreate(['user_id' => $userId], ['backend_setting' => $setting]);
+
+        return $setting;
+    }
+
+    private static function arrayValue(mixed $value): array
+    {
+        return is_array($value) ? $value : [];
+    }
+
     public function user(int $id = 0): ?User
     {
         return User::query()->find($id ?: $this->id());
@@ -230,9 +275,24 @@ class CurrentUser
         return UserProfile::query()->where(['user_id' => $id ?: $this->id()])->first();
     }
 
+    /**
+     * 获取当前请求 token：默认使用中间件写入 RequestContext 的 token（AdminTokenMiddleware|ApiTokenMiddleware 的 token 属性）；
+     * 没有中间件 token 时自行处理——优先解析 Authorization Bearer（admin），否则解析 token 头（api），并校验黑名单。
+     */
     public function getToken(): ?UnencryptedToken
     {
-        return RequestContext::get()->getAttribute('token');
+        $token = RequestContext::get()->getAttribute('token');
+        if ($token) return $token;
+        $adminToken = Str::replace('Bearer ', '', Tools::getHeader('Authorization'));
+        if ($adminToken) {
+            $token = $this->jwtFactory->get()->parserAccessToken($adminToken);
+        } else {
+            $this->scene = 'api';
+            $apiToken = Tools::getHeader('token');
+            $token = $this->jwtFactory->get($this->scene)->parserAccessToken($apiToken);
+        }
+        $this->checkJwt($token);
+        return $token;
     }
 
     public function id(): int
@@ -347,11 +407,10 @@ class CurrentUser
             $user = User::create($userData);
 
             if ($withAdminSetting) {
-                $publicKeys = $data['package_public_keys'] ?? [];
-                if ($publicKeys) {
-                    $adminSettingData['backend_setting'] = ['package_public_keys' => $publicKeys];
-                }
                 $user->adminSetting()->create($adminSettingData);
+                if (!empty($data['package_public_keys'])) {
+                    self::saveBackendSetting($user->id, ['package_public_keys' => $data['package_public_keys']]);
+                }
             }
 
             if ($withProfile && !empty($userProfileData)) {
@@ -376,48 +435,55 @@ class CurrentUser
      */
     public function updateUser(int $id, array $data, bool $withAdminSetting = true, bool $withProfile = true): ?User
     {
-        $userData = $this->extractUserData($data);
-        $adminSettingData = $this->extractAdminSettingData($data);
-        $userProfileData = $this->extractUserProfileData($data);
-
-        return Db::transaction(function () use ($id, $data, $userData, $adminSettingData, $userProfileData, $withAdminSetting, $withProfile) {
+        return Db::transaction(function () use ($id, $data, $withAdminSetting, $withProfile) {
             $user = User::query()->find($id);
             if (!$user) {
                 return null;
             }
 
-            if (Arr::has($data, 'theme')) {
-                $setting = $user->profile?->setting;
-                $userProfileData['setting'] = array_merge(
-                    is_array($setting) ? $setting : [],
-                    ['theme' => (string) $data['theme']],
-                );
-            }
-
-            if (!empty($userData)) {
+            // 共用：user 主表字段
+            $userData = $this->extractUserData($data);
+            if ($userData) {
                 $user->update($userData);
             }
 
-            if ($withAdminSetting && !empty($adminSettingData)) {
-                $user->adminSetting()->updateOrCreate(
-                    ['user_id' => $id],
-                    $adminSettingData
-                );
+            // 独立：UserProfile 字段与前台用户缓存
+            if ($withProfile) {
+                $this->updateUserProfile($id, $data);
             }
 
-            if ($withProfile && !empty($userProfileData)) {
-                $user->profile()->updateOrCreate(
-                    ['user_id' => $id],
-                    $userProfileData
-                );
-                if (Arr::has($userProfileData, 'lang')) {
-                    Tools::setUserCache($id, Arr::only($userProfileData, ['lang']));
-                }
+            // 独立：AdminSetting 字段与后台设置（含主题）
+            if ($withAdminSetting) {
+                $this->updateAdminSetting($id, $data);
             }
 
             $this->clearCache($id);
             return $user->fresh(['adminSetting', 'profile']);
         });
+    }
+
+    /** 只处理 UserProfile 自有字段，不碰 user 主表与 AdminSetting。 */
+    private function updateUserProfile(int $userId, array $data): void
+    {
+        $profileData = $this->extractUserProfileData($data);
+        if ($profileData) {
+            UserProfile::query()->updateOrCreate(['user_id' => $userId], $profileData);
+        }
+        if (Arr::has($profileData, 'lang')) {
+            Tools::setUserCache($userId, Arr::only($profileData, ['lang']));
+        }
+    }
+
+    /** 只处理 AdminSetting 自有字段，不碰 user 主表与 UserProfile。 */
+    private function updateAdminSetting(int $userId, array $data): void
+    {
+        $adminData = $this->extractAdminSettingData($data);
+        if ($adminData) {
+            AdminSetting::query()->updateOrCreate(['user_id' => $userId], $adminData);
+        }
+        if (Arr::has($data, 'theme')) {
+            self::saveBackendSetting($userId, ['theme' => (string) $data['theme']]);
+        }
     }
 
     /**

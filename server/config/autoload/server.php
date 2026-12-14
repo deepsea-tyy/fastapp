@@ -37,6 +37,16 @@ if ($uiIndex = Tools::ui_index_path()) {
     $settings[Constant::OPTION_DOCUMENT_ROOT] = dirname($uiIndex);
 }
 
+// Swoole 直连客户端，证书路径配置后以 SSL 方式监听；未配置时保持明文，便于本地开发
+$sslCertFile = env('SSL_CERT_FILE', '');
+$sslKeyFile = env('SSL_KEY_FILE', '');
+$sockType = \SWOOLE_SOCK_TCP;
+if ($sslCertFile && $sslKeyFile) {
+    $sockType |= \SWOOLE_SSL;
+    $settings[Constant::OPTION_SSL_CERT_FILE] = $sslCertFile;
+    $settings[Constant::OPTION_SSL_KEY_FILE] = $sslKeyFile;
+}
+
 return [
     'mode' => \SWOOLE_PROCESS,
     'servers' => [
@@ -45,7 +55,7 @@ return [
             'type' => Server::SERVER_HTTP,
             'host' => '0.0.0.0',
             'port' => (int) env('APP_PORT'),
-            'sock_type' => \SWOOLE_SOCK_TCP,
+            'sock_type' => $sockType,
             'callbacks' => [
                 Event::ON_REQUEST => [Hyperf\HttpServer\Server::class, 'onRequest'],
             ],
@@ -55,7 +65,7 @@ return [
             'type' => Server::SERVER_WEBSOCKET,
             'host' => '0.0.0.0',
             'port' => (int) env('APP_WS_PORT', 9502),
-            'sock_type' => \SWOOLE_SOCK_TCP,
+            'sock_type' => $sockType,
             'callbacks' => [
                 Event::ON_HAND_SHAKE => [Hyperf\WebSocketServer\Server::class, 'onHandShake'],
                 Event::ON_MESSAGE => [Hyperf\WebSocketServer\Server::class, 'onMessage'],

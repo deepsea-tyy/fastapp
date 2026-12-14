@@ -159,23 +159,47 @@ final class PackageSignKeys
 
     // ─── Box（X25519 sealed box）：封包 / 解包 ──────────────
 
+    // 封包结构：JSON 对象，email / ts + 业务字段（接口由路由区分）
+    // 请求结构：['signature' => string, 'major' => int]
+
+    /**
+     * 封包并组成请求结构。
+     *
+     * @param array<string, mixed> $payload 封包结构
+     * @param array<string, string>|null $publicKeys major → public
+     * @return array{signature: string, major: int} 请求结构
+     */
+    public static function sealRequest(array $payload, ?array $publicKeys = null): array
+    {
+        $major = self::latestMajor($publicKeys);
+
+        return [
+            'signature' => self::seal($payload, $major, self::publicForMajor($major, $publicKeys)),
+            'major' => $major,
+        ];
+    }
+
+    /**
+     * 从请求结构解包，只返回封包数组。
+     *
+     * @param array<string, mixed> $body 请求结构
+     * @return array<string, mixed> 封包结构
+     */
+    public static function openRequest(array $body): array
+    {
+        return self::open((string) ($body['signature'] ?? ''), (int) ($body['major'] ?? 0));
+    }
+
     /**
      * 公钥封包。$publicB64 缺省取 env major 的 public（Ed25519 → X25519）。
      *
-     * @param array<string, mixed>|string $payload
+     * @param array<string, mixed> $payload 封包结构
      */
-    public static function seal(array|string $payload, int $major, ?string $publicB64 = null): string
+    public static function seal(array $payload, int $major, ?string $publicB64 = null): string
     {
-        if (is_array($payload)) {
-            $plain = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-            if (!$plain) {
-                throw new BusinessException(message: '封包载荷无效');
-            }
-        } else {
-            $plain = $payload;
-            if ($plain === '') {
-                throw new BusinessException(message: '封包载荷无效');
-            }
+        $plain = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        if (!$plain) {
+            throw new BusinessException(message: '封包载荷无效');
         }
 
         $publicB64 = trim((string) ($publicB64 ?: self::publicForMajor($major)));
@@ -189,11 +213,11 @@ final class PackageSignKeys
     }
 
     /**
-     * 私钥解包。JSON 对象则回数组，否则回原文。
+     * 私钥解包。只接受 JSON 对象，返回封包数组。
      *
-     * @return array<string, mixed>|string
+     * @return array<string, mixed> 封包结构
      */
-    public static function open(string $sealedB64, int $major): array|string
+    public static function open(string $sealedB64, int $major): array
     {
         $sealedB64 = trim($sealedB64);
         if (!$sealedB64 || $major <= 0) {
@@ -214,10 +238,10 @@ final class PackageSignKeys
         }
 
         $decoded = json_decode($plain, true);
-        if (is_array($decoded)) {
-            return $decoded;
+        if (!is_array($decoded)) {
+            throw new BusinessException(message: '解包载荷无效');
         }
 
-        return $plain;
+        return $decoded;
     }
 }

@@ -9,9 +9,7 @@ use App\Common\Event\RequestOperationEvent;
 use App\Common\Event\UserAdminLoginEvent;
 use App\Common\Event\UserAccountEvent;
 use App\Common\Event\UserRegisterEvent;
-use App\Common\Service\IpLocationService;
 use App\Common\Tools;
-use App\Http\Admin\Service\Logstash\UserAdminLoginLogService;
 use App\Http\Admin\Service\Logstash\UserAdminOperationLogService;
 use App\Http\CurrentUser;
 use App\Model\UserAccountLog;
@@ -23,10 +21,8 @@ use Hyperf\Event\Contract\ListenerInterface;
 class UserSubscriber implements ListenerInterface
 {
     public function __construct(
-        private readonly UserAdminLoginLogService     $adminLoginLogService,
         private readonly UserAdminOperationLogService $logService,
-        private readonly CurrentUser                  $currentUser,
-        private readonly IpLocationService            $ipLocationService
+        private readonly CurrentUser                  $currentUser
     )
     {
     }
@@ -47,7 +43,7 @@ class UserSubscriber implements ListenerInterface
             try {
                 if ($event instanceof UserAccountEvent) {
                     $user = $event->getUser();
-                    if (\Hyperf\Config\config('env') == 'prod') $res = $this->ipLocationService->query($event->getIp(), Tools::lang($user->id, true));
+                    $res = [];
                     $res['user_id'] = $user->id;
                     $res['ip'] = $event->getIp();
                     $res['os'] = $event->getOs(); // 操作系统
@@ -70,12 +66,12 @@ class UserSubscriber implements ListenerInterface
                     ]);
                 } else if ($event instanceof UserAdminLoginEvent) {
                     $user = $event->getUser();
-                    $this->adminLoginLogService->save([
-                        'username' => $user->username,
+                    UserAccountLog::create([
+                        'user_id' => $user->id,
                         'ip' => $event->getIp(),
                         'os' => $event->getOs(),
-                        'browser' => $event->getBrowser(),
-                        'status' => $event->isLogin() ? 1 : 2,
+                        'device_id' => $event->getBrowser(),
+                        'type' => 1,
                     ]);
                 }
             } catch (\Exception $exception) {

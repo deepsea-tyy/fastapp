@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http;
 
+use App\Common\PackageSignKeys;
 use App\Common\ResultCode;
 use App\Exception\BusinessException;
+use App\Model\User;
 use Hyperf\Guzzle\ClientFactory;
 
 /**
@@ -35,6 +37,26 @@ final class PlatformClient
     public function get(string $path, array $query = [], array $headers = []): array
     {
         return $this->request('get', $path, $query, $headers);
+    }
+
+    /**
+     * 平台验签：解包载荷并定位平台用户。
+     *
+     * @param array<string, mixed> $body
+     * @return array{array<string, mixed>, int} 载荷与平台用户 id
+     */
+    public function open(array $body): array
+    {
+        $payload = PackageSignKeys::openRequest($body);
+        if (empty($payload['email'])) {
+            throw new BusinessException(message: 'invalid signature payload');
+        }
+        $userId = User::query()->where(['email' => $payload['email'], 'status' => 1])->value('id');
+        if (!$userId) {
+            throw new BusinessException(message: 'account not found');
+        }
+
+        return [$payload, $userId];
     }
 
     /**

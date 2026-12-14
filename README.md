@@ -164,4 +164,4 @@ cd website && pnpm install && pnpm dev
 
 如果这个项目对你有帮助，欢迎请我喝一杯咖啡！
 
-![微信收款码](./wechat_qr.png)
+![微信收款码](./server/wechat_qr_pay.png)
