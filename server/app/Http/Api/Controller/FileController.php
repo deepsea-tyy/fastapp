@@ -9,10 +9,13 @@
 namespace App\Http\Api\Controller;
 
 use App\Common\AbstractController;
+use App\Common\Result;
 use App\Common\Tools;
 use App\Common\Service\AttachmentService;
+use App\Http\PlatformClient;
 use Hyperf\HttpServer\Annotation\Controller;
 use Hyperf\HttpServer\Annotation\GetMapping;
+use Hyperf\HttpServer\Annotation\PostMapping;
 use Hyperf\HttpServer\Contract\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Hyperf\HttpMessage\Stream\SwooleFileStream;
@@ -41,6 +44,7 @@ class FileController extends AbstractController
     public function __construct(
         protected readonly HttpResponse $response,
         protected readonly AttachmentService $attachmentService,
+        private readonly PlatformClient $platformClient,
     ) {}
 
     #[GetMapping(path: '/api/file')]
@@ -166,6 +170,33 @@ class FileController extends AbstractController
             basename($filePath),
             $request,
         );
+    }
+
+    /**
+     * 公共签名图片上传：桌面读本地附件封包转发；平台解包落附件，只返回平台附件，不处理业务数据。
+     */
+    #[PostMapping(path: '/api/file/image/upload')]
+    public function uploadImage(): Result
+    {
+        $request = Tools::getContainer()->get(RequestInterface::class);
+        if (Tools::is_desktop_runtime()) {
+            $att = $this->attachmentService->findById((int) $request->input('attachment_id', 0));
+            if (!$att) {
+                return $this->error('图片不存在');
+            }
+
+            return $this->success($this->platformClient->uploadImage($att));
+        }
+
+        $envelope = json_decode((string) $request->post('envelope', ''), true) ?: [];
+        [$payload, $userId] = $this->platformClient->open($envelope);
+        $file = $request->file('file');
+        if (!$file) {
+            return $this->error('图片内容无效');
+        }
+        $att = $this->attachmentService->upload($file, $userId);
+
+        return $this->success(['id' => $att->id, 'url' => $att->url]);
     }
 
     private function isValidPkgSchema(int $v): bool

@@ -99,6 +99,7 @@ export function rootLayout(redirect: string): RouteRecordRaw {
                     icon: 'heroicons:user-circle',
                     type: 'M',
                     hidden: true,
+                    fullPage: true,
                 },
             },
             {

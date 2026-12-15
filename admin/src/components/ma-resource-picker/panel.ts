@@ -569,7 +569,7 @@ export function useResourcePanel(
   }
 
   onMounted(() => {
-    getResourceList()
+    onfileTypesChange(fileTypeSelected.value)
   })
 
   onUnmounted(() => {

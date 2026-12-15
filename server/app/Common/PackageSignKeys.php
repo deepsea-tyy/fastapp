@@ -14,9 +14,9 @@ final class PackageSignKeys
 {
     public const ENV_KEY = 'PACKAGE_SIGN_KEYS';
 
-    private static function isDebug(): bool
+    public static function isDev(): bool
     {
-        return (bool) env('APP_DEBUG', false);
+        return env('APP_ENV', 'prod') == 'dev';
     }
 
     // ─── 钥库 ───────────────────────────────────────────────
@@ -172,12 +172,12 @@ final class PackageSignKeys
      * 组请求：debug 直传载荷，正常走 sealed box。
      *
      * @param array<string, mixed> $payload 封包结构
-     * @param array<string, string>|null $publicKeys major → public
+     * @param array<string, string> $publicKeys major → public（个人账户公钥，必传；不回退平台公钥）
      * @return array<string, mixed> 请求结构；debug 下为载荷本身
      */
-    public static function sealRequest(array $payload, ?array $publicKeys = null): array
+    public static function sealRequest(array $payload, array $publicKeys): array
     {
-        if (self::isDebug()) {
+        if (self::isDev()) {
             return $payload;
         }
 
@@ -197,7 +197,7 @@ final class PackageSignKeys
      */
     public static function openRequest(array $body): array
     {
-        if (self::isDebug()) {
+        if (self::isDev()) {
             return empty($body['signature'])
                 ? $body
                 : self::open((string) $body['signature'], 0);
@@ -210,18 +210,19 @@ final class PackageSignKeys
      * 封包：debug 只做 base64(JSON)，正常走 X25519 sealed box。
      *
      * @param array<string, mixed> $payload 封包结构
+     * @param string $publicB64 封包 public（个人账户，必传；不回退平台公钥）
      */
-    public static function seal(array $payload, int $major, ?string $publicB64 = null): string
+    public static function seal(array $payload, int $major, string $publicB64): string
     {
         $plain = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         if (!$plain) {
             throw new BusinessException(message: '封包载荷无效');
         }
-        if (self::isDebug()) {
+        if (self::isDev()) {
             return base64_encode($plain);
         }
 
-        $edPk = base64_decode(trim((string) ($publicB64 ?: self::publicForMajor($major))), true);
+        $edPk = base64_decode(trim($publicB64), true);
         if (!$edPk || strlen($edPk) != SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES) {
             throw new BusinessException(message: '封包 public 无效');
         }
@@ -242,7 +243,7 @@ final class PackageSignKeys
             throw new BusinessException(message: '解包签名无效');
         }
 
-        if (self::isDebug()) {
+        if (self::isDev()) {
             $plain = base64_decode($sealedB64, true);
             if (!$plain) {
                 throw new BusinessException(message: '解包载荷无效');

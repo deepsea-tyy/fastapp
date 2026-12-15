@@ -7,6 +7,7 @@ namespace App\Http\Admin\Controller;
 use App\Common\AbstractController;
 use App\Common\PackageSignKeys;
 use App\Common\Result;
+use App\Common\Service\AttachmentService;
 use App\Common\Service\VerifyCodeService;
 use App\Common\Tools;
 use App\Exception\BusinessException;
@@ -27,6 +28,7 @@ final class AccountController extends AbstractController
         private readonly CurrentUser $currentUser,
         private readonly RoleService $roleService,
         private readonly PlatformClient $platformClient,
+        private readonly AttachmentService $attachmentService,
     ) {
     }
 
@@ -167,6 +169,57 @@ final class AccountController extends AbstractController
 
         $user->password = $password;
         $user->save();
+
+        return $this->success();
+    }
+
+    /**
+     * 账户信息（昵称 / 签名 / 头像）：桌面封包转发平台；平台解包按邮箱定位用户。
+     * 桌面邮箱只取注入的 CurrentUser，禁止前端传邮箱；与密码更新（permission/update）分离。
+     */
+    #[PostMapping(path: '/admin/account/updateInfo')]
+    public function updateInfo(AccountRequest $request): Result
+    {
+        $profile = [
+            'nickname' => (string) $request->input('nickname', ''),
+            'signed' => (string) $request->input('signed', ''),
+            'avatar' => (string) $request->input('avatar', ''),
+        ];
+
+        if (Tools::is_desktop_runtime()) {
+            // 桌面：邮箱取自注入的 CurrentUser，公钥只取该账户 backendSetting，忽略请求里的 email
+            $user = $this->currentUser->user();
+            if (!$user) {
+                throw new BusinessException(message: trans('auth.user_not_register'));
+            }
+            $userId = $user->id;
+
+            // 本地同步更新：必做，与平台转发结果无关
+            $this->currentUser->updateUser($userId, $profile);
+
+            // 平台转发失败可接收：异常不外抛，仍按成功返回
+            try {
+                // 先上传本地头像拿到平台附件，再走资料接口更新平台头像
+                $platformProfile = $profile;
+                $avatar = $this->attachmentService->findById($profile['avatar']);
+                if ($avatar) {
+                    $uploaded = $this->platformClient->uploadImage($avatar);
+                    $platformProfile['avatar'] = (string) $uploaded['id'];
+                }
+
+                $this->platformClient->post(
+                    '/admin/account/updateInfo',
+                    $this->platformClient->seal($platformProfile),
+                );
+            } catch (\Throwable $e) {
+            }
+
+            return $this->success();
+        }
+
+        // 平台：解包后按邮箱定位用户，不读取本地登录态
+        [$payload, $userId] = $this->platformClient->open($request->all());
+        $this->currentUser->updateUser($userId, array_intersect_key($payload, $profile));
 
         return $this->success();
     }

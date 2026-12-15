@@ -1,7 +1,7 @@
 <i18n lang="yaml">
 en:
   change:
-    info: Modify info
+    info: Account info
     password: Modify password
     google2fa: Google 2FA
   changeInfo:
@@ -10,6 +10,7 @@ en:
     nicknamePlaceholder: please input nickname
     signedPlaceholder: please input signed
     avatarLabel: Avatar
+    avatarSelect: Select image
     old_passwordLabel: Old password
     new_passwordLabel: New password
     new_password_confirmationLabel: Confirm password
@@ -18,7 +19,7 @@ en:
     new_password_confirmationPlaceholder: please input confirm password
 zh_CN:
   change:
-    info: 修改信息
+    info: 账户信息
     password: 修改密码
     google2fa: Google 2FA
   changeInfo:
@@ -27,6 +28,7 @@ zh_CN:
     nicknamePlaceholder: 请输入昵称
     signedPlaceholder: 请输入个人签名
     avatarLabel: 头像
+    avatarSelect: 选择图片
     old_passwordLabel: 旧密码
     new_passwordLabel: 新密码
     new_password_confirmationLabel: 确认密码
@@ -35,7 +37,7 @@ zh_CN:
     new_password_confirmationPlaceholder: 请输入确认密码
 zh_TW:
   change:
-    info: 修改資料
+    info: 帳戶資訊
     password: 修改密碼
     google2fa: Google 2FA
   changeInfo:
@@ -44,6 +46,7 @@ zh_TW:
     nicknamePlaceholder: 請輸入昵稱
     signedPlaceholder: 請輸入個人簽名
     avatarLabel: 頭像
+    avatarSelect: 選擇圖片
     old_passwordLabel: 舊密碼
     new_passwordLabel: 新密碼
     new_password_confirmationLabel: 確認密碼
@@ -57,6 +60,8 @@ import { useI18n } from 'vue-i18n'
 import { useMessage } from '@/hooks/useMessage.ts'
 import { formatFileUrl, parseFilePath } from '@/utils/common.ts'
 import { ucTabRegistry } from '@/config/uc.config.ts'
+import MaResourcePicker from '@/components/ma-resource-picker/index.vue'
+import type { Resource } from '@/components/ma-resource-picker/type.ts'
 import UcGoogle2faPane from './UcGoogle2faPane.vue'
 
 defineOptions({ name: 'UcIndex' })
@@ -76,6 +81,18 @@ const profileForm = reactive({
 })
 
 const avatar = ref<string>(formatFileUrl(userStore.getUserInfo().avatar))
+const avatarPickerVisible = ref(false)
+
+function openAvatarPicker() {
+  avatarPickerVisible.value = true
+}
+
+function onAvatarConfirm(selected: Resource[]) {
+  const resource = selected[0]
+  if (!resource?.url)
+    return
+  avatar.value = formatFileUrl(resource.url) as string
+}
 
 const passwordForm = reactive({
   old_password: '',
@@ -89,16 +106,16 @@ function update(data: Record<string, any>) {
 
 async function submitProfile() {
   isSubmitting.value = true
-  const response: any = await update({
+  const response: any = await useHttp().post('/admin/account/updateInfo', {
     nickname: profileForm.nickname,
     signed: profileForm.signed,
-    avatar: parseFilePath(avatar.value) ?? '',
+    avatar: parseFilePath(avatar.value),
   })
   if (response.code === 200) {
     msg.success(gt('crud.updateSuccess'))
     userStore.getUserInfo().nickname = profileForm.nickname
     userStore.getUserInfo().signed = profileForm.signed
-    userStore.getUserInfo().avatar = avatar.value ?? ''
+    userStore.getUserInfo().avatar = avatar.value
   }
   isSubmitting.value = false
 }
@@ -117,7 +134,7 @@ async function submitPassword() {
 </script>
 
 <template>
-  <div class="h-full bg-gray-1 dark-bg-dark-6">
+  <div class="h-full min-h-0 overflow-hidden bg-gray-1 dark-bg-dark-6">
     <div class="mine-card uc-page-card">
       <el-tabs v-model="selected" tab-position="left" class="uc-tabs">
         <el-tab-pane
@@ -140,7 +157,16 @@ async function submitPassword() {
               <div class="mine-form-item-title">
                 {{ t('changeInfo.avatarLabel') }}
               </div>
-              <ma-upload-image v-model="avatar" />
+              <div class="avatar-picker" @click="openAvatarPicker">
+                <el-image :src="avatar" fit="cover" class="avatar-picker__image">
+                  <template #error>
+                    <div class="avatar-picker__placeholder">
+                      <ma-svg-icon name="material-symbols:folder-open-outline-rounded" :size="24" />
+                      <span>{{ t('changeInfo.avatarSelect') }}</span>
+                    </div>
+                  </template>
+                </el-image>
+              </div>
             </div>
             <div class="mine-form-item">
               <div class="mine-form-item-title">
@@ -166,9 +192,14 @@ async function submitPassword() {
               class="mt-5 !bg-[rgb(var(--ui-primary))] !text-gray-1"
               :class="{ loading: isSubmitting }"
             >
-              {{ t('change.info') }}
+              {{ gt('crud.save') }}
             </m-button>
           </form>
+          <MaResourcePicker
+            v-model:visible="avatarPickerVisible"
+            default-file-type="image"
+            @confirm="onAvatarConfirm"
+          />
         </el-tab-pane>
 
         <el-tab-pane :label="t('change.password')" name="password" lazy>
@@ -211,7 +242,7 @@ async function submitPassword() {
               class="mt-5 !bg-[rgb(var(--ui-primary))] !text-gray-1"
               :class="{ loading: isSubmitting }"
             >
-              {{ t('change.password') }}
+              {{ gt('crud.save') }}
             </m-button>
           </form>
         </el-tab-pane>
@@ -231,6 +262,11 @@ async function submitPassword() {
 
 .uc-tabs :deep(.el-tabs__content) {
   @apply h-full min-h-0 overflow-y-auto;
+  scrollbar-width: none;
+}
+
+.uc-tabs :deep(.el-tabs__content::-webkit-scrollbar) {
+  display: none;
 }
 
 .uc-tabs :deep(.el-tab-pane) {
@@ -243,5 +279,22 @@ async function submitPassword() {
 
 .mine-form-item-title {
   @apply text-left text-sm mt-3 mb-1.5;
+}
+
+.avatar-picker {
+  @apply relative w-[120px] h-[120px] rounded-md overflow-hidden cursor-pointer
+    b-1 b-dashed b-gray-3 dark-b-dark-50 transition-all duration-300;
+
+  &:hover {
+    @apply b-[rgb(var(--ui-primary))] text-[rgb(var(--ui-primary))];
+  }
+}
+
+.avatar-picker__image {
+  @apply w-full h-full;
+}
+
+.avatar-picker__placeholder {
+  @apply flex flex-col items-center justify-center h-full gap-2 text-sm text-gray-5 dark-text-gray-4;
 }
 </style>

@@ -8,8 +8,6 @@
 
 namespace App\Common\Event;
 
-use App\Model\User;
-
 class UserCacheClearEvent
 {
     public function __construct(public int $userId)
