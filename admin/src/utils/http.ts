@@ -14,34 +14,33 @@ let kicking = false
 
 function createHttp(baseUrl: string | null = null, config: AxiosRequestConfig = {}): AxiosInstance {
   const env = import.meta.env
-  return axios.create({
+  const instance = axios.create({
     baseURL: baseUrl ?? env.VITE_APP_API_BASEURL,
     timeout: 1000 * 15,
     responseType: 'json',
     ...config,
   })
+  // 所有实例共用同一套请求头：语言始终取当前会话语言，显式传入的头优先
+  instance.interceptors.request.use(
+    async (requestConfig) => {
+      const userStore = useUserStore()
+      const headers: Record<string, string> = {
+        'Accept-Language': userStore.getLanguage(),
+      }
+      const token = userStore.token
+      if (token) {
+        headers.Authorization = `Bearer ${token}`
+      }
+      requestConfig.headers = Object.assign(headers, requestConfig.headers)
+
+      await usePluginStore().callHooks('networkRequest', requestConfig)
+      return requestConfig
+    },
+  )
+  return instance
 }
 
 const http: AxiosInstance = createHttp()
-
-http.interceptors.request.use(
-
-  async (config) => {
-    const userStore = useUserStore()
-    /**
-     * 全局拦截请求发送前提交的参数
-     */
-    if (userStore.isLogin && config.headers) {
-      config.headers = Object.assign({
-        'Authorization': `Bearer ${userStore.token}`,
-        'Accept-Language': userStore.getLanguage(),
-      }, config.headers)
-    }
-
-    await usePluginStore().callHooks('networkRequest', config)
-    return config
-  },
-)
 
 /** 提示并踢回登录；由 store.logout 清会话。防并发 401 反复踢 */
 async function kickSession(message: string) {

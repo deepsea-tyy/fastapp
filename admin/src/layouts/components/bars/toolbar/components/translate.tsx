@@ -10,9 +10,9 @@ export default defineComponent({
     const locales = userStore.getLocales()
     const { locale, t } = useI18n()
     async function changeLanguage(item: { label: string, value: string }) {
-      await updateInfo({ lang: item.value })
       userStore.setLanguage(item.value)
       locale.value = item.value
+      await updateInfo({ lang: item.value })
       settingStore.setTitle(route.meta?.i18n ? t(route.meta?.i18n as string) : route.meta?.title as string)
     }
     return () => (

@@ -177,7 +177,7 @@ const useUserStore = defineStore(
 
     let loggingOut = false
 
-    /** 清本地会话并进登录页；服务端注销走裸 axios，不进 401 拦截器 */
+    /** 清本地会话并进登录页；服务端注销走独立实例，不进 401 响应拦截器，但共用统一请求头 */
     async function logout(redirect = router.currentRoute.value.fullPath) {
       if (loggingOut)
         return
@@ -275,11 +275,9 @@ const useUserStore = defineStore(
     function clearInfo() {
       cache.remove('token')
       cache.remove('refresh_token')
-      cache.remove('language')
       cache.remove('theme')
       cache.remove('expire')
       token.value = null
-      language.value = ''
       theme.value = 'light'
       userInfo.value = null
       permissions.value = []

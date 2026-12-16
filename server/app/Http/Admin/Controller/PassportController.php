@@ -44,8 +44,11 @@ final class PassportController extends AbstractController
         $username = (string)$validated['username'];
         $password = (string)$validated['password'];
 
-        // 查找用户；桌面本地无账号时先走平台验证，通过后落地本地账号
-        $user = $this->currentUser->findUser(['username' => $username, 'user_type' => Type::SYSTEM]);
+        // 先查本地：系统账号与通用账号都算本地账号；桌面仅本地不存在时才走平台验证
+        $user = $this->currentUser->findUser([
+            'username' => $username,
+            'user_type' => [Type::UNIVERSAL->value, Type::SYSTEM->value],
+        ]);
         $desktop = Tools::is_desktop_runtime();
         if (!$user && $desktop) {
             $platformData = $this->platformClient->post('/admin/passport/login', $validated);
@@ -63,7 +66,7 @@ final class PassportController extends AbstractController
                 'package_public_keys' => $platformData['package_public_keys'] ?? [],
             ]);
             $this->roleService->ensureSuperAdmin();
-            $this->currentUser->grantRoles($user->id, [Role::CODE_SUPER_ADMIN]);
+            $this->currentUser->assignRoles($user->id, [Role::CODE_SUPER_ADMIN]);
         }
         if (!$user || !$user->verifyPassword($password)) {
             throw new BusinessException(message: trans('user.password_error'));

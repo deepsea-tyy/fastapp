@@ -245,6 +245,7 @@ dictionary:
   base:
     systemUser: System user
     normalUser: Normal user
+    universalUser: Universal user
 
 language:
   zh_CN: Simplified Chinese

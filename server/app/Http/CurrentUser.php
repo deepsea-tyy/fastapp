@@ -126,26 +126,15 @@ class CurrentUser
 
     public function findUser(array $map): ?User
     {
-        return User::query()->where($map)->first();
-    }
-
-    public function create(array $data): mixed
-    {
-        $md = Db::transaction(function () use ($data) {
-            $md = User::create($data);
-            if ($md->wasRecentlyCreated) {
-                if (empty($md->username)) {
-                    $md->username = '@u' . $md->no;
-                    $md->save();
-                }
-                UserProfile::query()->create(['user_id' => $md->id, 'nickname' => 'u' . $md->no]);
+        $query = User::query();
+        foreach ($map as $field => $value) {
+            if (is_array($value)) {
+                $query->whereIn($field, $value);
+            } else {
+                $query->where($field, $value);
             }
-
-            return $md;
-        });
-        Tools::eventDispatcher(new UserRegisterEvent($md, $data['invite_code'] ?? ''));
-
-        return $md;
+        }
+        return $query->first();
     }
 
     /**
@@ -196,7 +185,6 @@ class CurrentUser
 
         if ($withAdminSetting) {
             $adminSetting = AdminSetting::query()->where('user_id', $userId)->first();
-            $user->phone = $adminSetting?->phone;
             $user->dept_id = $adminSetting?->dept_id;
         }
 
@@ -205,6 +193,7 @@ class CurrentUser
             $user->nickname = $userProfile?->nickname;
             $user->avatar = $userProfile?->avatar;
             $user->signed = $userProfile?->signed;
+            $user->phone = $userProfile?->phone;
             $user->lang = $userProfile?->lang;
         }
 
@@ -369,7 +358,21 @@ class CurrentUser
     }
 
     /**
-     * 批量为用户授权角色
+     * 纯数据授权：按用户 id 同步角色，不读取当前登录账户。
+     * 注册等无账户流程只做数据处理，不穿插需要登录态的业务自检。
+     *
+     * @param int $userId
+     * @param string[] $roleCodes
+     */
+    public function assignRoles(int $userId, array $roleCodes): void
+    {
+        $roleIds = Role::query()->whereIn('code', $roleCodes)->pluck('id');
+        User::query()->findOrFail($userId)->roles()->sync($roleIds);
+        $this->clearCache($userId);
+    }
+
+    /**
+     * 管理端改角色：先做超管自检，再授权。需要登录态。
      *
      * @param int $userId
      * @param string[] $roleCodes
@@ -384,28 +387,34 @@ class CurrentUser
                 message: Role::CODE_SUPER_ADMIN . ' 不允许修改自己的角色'
             );
         }
-        $roleIds = Role::query()->whereIn('code', $roleCodes)->pluck('id');
-        $user->roles()->sync($roleIds);
-        $this->clearCache($userId);
+        $this->assignRoles($userId, $roleCodes);
     }
 
     /**
-     * 创建用户（同时支持用户端和管理端字段）
+     * 创建用户（用户端 / 管理端共用）
      *
-     * @param array $data 可包含: username/password/user_type/mobile/email/status/remark + phone/dept_id + nickname/avatar/signed/lang
-     * @param bool $withAdminSetting 是否同时创建 AdminSetting
-     * @param bool $withProfile 是否同时创建 UserProfile
+     * @param array $data 可包含: username/password/user_type/mobile/email/status/remark/code/google2fa + dept_id + nickname/avatar/signed/phone/lang
+     * @param bool $withAdminSetting 是否创建 AdminSetting
+     * @param bool $withProfile 是否创建 UserProfile
      * @return User
      */
     public function createUser(array $data, bool $withAdminSetting = true, bool $withProfile = true): User
     {
-        $userData = $this->extractUserData($data);
+        if (empty($data['lang'])) {
+            $data['lang'] = Tools::lang();
+        }
         $adminSettingData = $this->extractAdminSettingData($data);
-        $userProfileData = $this->extractUserProfileData($data);
+        $profileData = $this->extractUserProfileData($data);
 
-        $user = Db::transaction(function () use ($data, $userData, $adminSettingData, $userProfileData, $withAdminSetting, $withProfile) {
-            $user = User::create($userData);
+        $user = Db::transaction(function () use ($data, $adminSettingData, $profileData, $withAdminSetting, $withProfile) {
+            // 账户主表：fillable 过滤，用户名缺省按编号回填
+            $user = User::create($data);
+            if (empty($user->username)) {
+                $user->username = '@u' . $user->no;
+                $user->save();
+            }
 
+            // 管理员设置：公钥单独落到 backend_setting
             if ($withAdminSetting) {
                 $user->adminSetting()->create($adminSettingData);
                 if (!empty($data['package_public_keys'])) {
@@ -413,8 +422,12 @@ class CurrentUser
                 }
             }
 
-            if ($withProfile && !empty($userProfileData)) {
-                $user->profile()->create($userProfileData);
+            // 用户档案：昵称缺省按编号回填
+            if ($withProfile) {
+                if (empty($profileData['nickname'])) {
+                    $profileData['nickname'] = 'u' . $user->no;
+                }
+                $user->profile()->create($profileData);
             }
 
             return $user;
@@ -559,13 +572,13 @@ class CurrentUser
 
     private function extractAdminSettingData(array $data): array
     {
-        $adminFields = ['phone', 'dept_id'];
+        $adminFields = ['dept_id'];
         return array_intersect_key($data, array_flip($adminFields));
     }
 
     private function extractUserProfileData(array $data): array
     {
-        $profileFields = ['nickname', 'avatar', 'signed', 'lang'];
+        $profileFields = ['nickname', 'avatar', 'signed', 'phone', 'lang'];
         return array_intersect_key($data, array_flip($profileFields));
     }
 

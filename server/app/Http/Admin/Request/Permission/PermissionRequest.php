@@ -16,8 +16,8 @@ class PermissionRequest extends FormRequest
     {
         return [
             'nickname' => 'sometimes|string|max:255',
-            'new_password' => 'sometimes|confirmed|string|min:8',
-            'new_password_confirmation' => 'sometimes|string|min:8',
+            'new_password' => 'sometimes|confirmed|string|min:6',
+            'new_password_confirmation' => 'sometimes|string|min:6',
             'old_password' => ['sometimes', 'string'],
             'avatar' => 'sometimes|string|max:255',
             'signed' => 'sometimes|string|max:255',

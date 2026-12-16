@@ -122,14 +122,19 @@ async function submitProfile() {
 
 async function submitPassword() {
   isSubmitting.value = true
-  const response: any = await update(passwordForm)
-  if (response.code === 200) {
+  try {
+    await update(passwordForm)
     msg.success(gt('crud.updateSuccess'))
     passwordForm.old_password = ''
     passwordForm.new_password = ''
     passwordForm.new_password_confirmation = ''
   }
-  isSubmitting.value = false
+  catch {
+    // 错误提示由 http 拦截器统一处理
+  }
+  finally {
+    isSubmitting.value = false
+  }
 }
 </script>
 

@@ -245,6 +245,7 @@ dictionary:
   base:
     systemUser: 系統用戶
     normalUser: 普通用戶
+    universalUser: 通用帳戶
 
 language:
   zh_CN: 中文簡體

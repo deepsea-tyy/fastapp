@@ -105,7 +105,7 @@ class WsController implements OnMessageInterface, OnOpenInterface, OnCloseInterf
 
     private static function registerHandlerFile(string $file): void
     {
-        $className = self::resolveClassNameFromFile($file);
+        $className = Plugin::getClassNameFromFile($file);
         if ($className === null) {
             return;
         }
@@ -170,24 +170,6 @@ class WsController implements OnMessageInterface, OnOpenInterface, OnCloseInterf
                 'class' => $className,
             ];
         }
-    }
-
-    private static function resolveClassNameFromFile(string $file): ?string
-    {
-        $content = file_get_contents($file);
-        if (!$content) {
-            return null;
-        }
-
-        if (!preg_match('/namespace\s+([^;]+);/', $content, $namespaceMatch)) {
-            return null;
-        }
-
-        if (!preg_match('/class\s+(\w+)/', $content, $classMatch)) {
-            return null;
-        }
-
-        return trim($namespaceMatch[1]) . '\\' . $classMatch[1];
     }
 
     private function acquireLock(int $fd): bool

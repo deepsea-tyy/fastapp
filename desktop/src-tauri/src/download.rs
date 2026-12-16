@@ -105,7 +105,27 @@ fn parse_manifest(raw: &[u8]) -> Result<RuntimeManifest, String> {
             return Err(format!("manifest missing components.{key}"));
         }
     }
+    verify_component_signatures(&manifest)?;
     Ok(manifest)
+}
+
+/// 清单检查：组件签名（7z 的 sha256）须非空且两两不同，
+/// 否则按签名判断“是否变化”会把多个组件误判成同一个。
+fn verify_component_signatures(manifest: &RuntimeManifest) -> Result<(), String> {
+    let mut seen: BTreeMap<&str, &str> = BTreeMap::new();
+    for key in COMPONENTS {
+        let spec = &manifest.components[*key];
+        if spec.sha256.is_empty() {
+            return Err(format!("components.{key}.sha256 is empty"));
+        }
+        if let Some(other) = seen.insert(spec.sha256.as_str(), *key) {
+            return Err(format!(
+                "duplicate component signature between {other} and {key}: {}",
+                spec.sha256
+            ));
+        }
+    }
+    Ok(())
 }
 
 fn read_manifest_file(path: &Path) -> Result<RuntimeManifest, String> {
@@ -139,8 +159,10 @@ pub fn needs_update(spec: &ComponentSpec, installed: &RuntimeState, name: &str, 
     if force {
         return true;
     }
+    // 只看组件签名（7z 的 sha256）：签名未变即跳过。版本 bump 只动了部分组件时，
+    // 其余组件签名不变，不跟着重下；非 semver。
     match installed.components.get(name) {
-        Some(local) if local.sha256 == spec.sha256 && local.version == spec.version => false,
+        Some(local) if local.sha256 == spec.sha256 => false,
         _ => true,
     }
 }

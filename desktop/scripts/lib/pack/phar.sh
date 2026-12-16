@@ -1,4 +1,4 @@
-# 包 fastapp 镜像：app/bin/config/plugin/vendor + 根文件（含 .env）→ DESKTOP_PHAR_SRC。
+# 包 fastapp 镜像：app/bin/config/plugin/vendor + 根文件（隐藏项仅保留 .env）→ DESKTOP_PHAR_SRC。
 
 desktop_phar_mirror() {
   local src="$DESKTOP_SERVER_SRC"
@@ -17,7 +17,7 @@ desktop_phar_mirror() {
     desktop_rsync_tree "$src/$dir" "$dest/$dir" || return 1
   done
 
-  desktop_copy_root_files "$src" "$dest" || return 1
+  desktop_copy_root_files "$src" "$dest" --hidden-keep '.env' 'composer.phar' 'qqwry.ipdb' || return 1
   desktop_phar_prune_plugin_database || return 1
 }
 

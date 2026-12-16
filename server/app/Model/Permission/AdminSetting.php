@@ -9,7 +9,6 @@ use Hyperf\DbConnection\Model\Model;
 /**
  * @property int $id
  * @property int $user_id
- * @property string $phone 联系电话
  * @property array $dept_id 部门ID（数组）
  * @property array $backend_setting 后台设置数据
  */
@@ -24,7 +23,7 @@ class AdminSetting extends Model
     /**
      * The attributes that are mass assignable.
      */
-    protected array $fillable = ['id', 'user_id', 'dept_id', 'phone', 'backend_setting'];
+    protected array $fillable = ['id', 'user_id', 'dept_id', 'backend_setting'];
 
     /**
      * The attributes that should be cast to native types.

@@ -37,7 +37,6 @@ return new class extends Migration {
             $table->comment('管理员信息表');
             $table->bigIncrements('id');
             $table->bigInteger('user_id')->comment('用户ID');
-            $table->string('phone')->nullable()->comment('联系电话');
             $table->json('dept_id')->nullable()->comment('部门ID');
             $table->json('backend_setting')->nullable()->comment('后台设置数据');
             $table->unique('user_id');
@@ -62,6 +61,7 @@ return new class extends Migration {
             $table->string('nickname', 30)->default('')->comment('用户昵称');
             $table->string('avatar', 255)->nullable()->comment('用户头像');
             $table->string('signed', 255)->nullable()->comment('个人签名');
+            $table->string('phone')->nullable()->comment('联系电话');
             $table->string('lang', 8)->nullable()->comment('言语');
             $table->string('trans_password', 50)->nullable()->comment('交易密码');
             $table->json('setting')->nullable()->comment('用户设置');

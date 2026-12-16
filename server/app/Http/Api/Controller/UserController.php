@@ -49,7 +49,7 @@ class UserController extends AbstractController
         if ($validated['type'] == LoginType::USERNAME_PASSWORD->value) {
             $user = $this->currentUser->findUser(['username' => $validated['username']]);
             if ($user) return $this->error(trans('user.username_exist'));
-            $user = $this->currentUser->create($validated);
+            $user = $this->currentUser->createUser($validated, false);
         }
         if ($validated['type'] == LoginType::MOBILE_CODE->value) {
             $scene = $validated['scene'] ?? VerifyCodeService::SCENE_REGISTER;
@@ -62,15 +62,15 @@ class UserController extends AbstractController
             )) {
                 throw new BusinessException(message: '验证码错误或已过期');
             }
-            $user = $this->currentUser->create($validated);
+            $user = $this->currentUser->createUser($validated, false);
         }
         if ($validated['type'] == LoginType::WECHAT_MINI->value) {
             $validated['wxmini_openid'] = $request->post('openid');
-            $user = $this->currentUser->create($validated);
+            $user = $this->currentUser->createUser($validated, false);
         }
         if ($validated['type'] == LoginType::WECHAT_OPEN->value) {
             $validated['wx_openid'] = $request->post('openid');
-            $user = $this->currentUser->create($validated);
+            $user = $this->currentUser->createUser($validated, false);
         }
         if (!$user) throw new BusinessException(message: trans('user.register_fail'));
 

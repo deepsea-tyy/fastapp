@@ -96,33 +96,50 @@ desktop_pack_archive_path() {
   esac
 }
 
-desktop_artifacts_ready() {
-  local c path
-  for c in "${DESKTOP_PACK_COMPONENTS[@]}"; do
-    path=$(desktop_pack_archive_path "$c") || return 1
-    [ -f "$path" ] || return 1
-  done
-  return 0
+# 缺包时从已有 manifest 沿用该组件签名（保持五组件齐全）。
+desktop_manifest_entry() {
+  local manifest="$1" component="$2"
+  [ -f "$manifest" ] || return 0
+  node -e '
+const fs = require("fs");
+const [file, name] = process.argv.slice(1);
+let out = "";
+try {
+  const c = JSON.parse(fs.readFileSync(file, "utf8")).components[name];
+  if (c && c.sha256 && c.size != null) out = c.sha256 + " " + c.size;
+} catch (e) {}
+process.stdout.write(out);
+' "$manifest" "$component"
 }
 
 desktop_write_manifest() {
-  local version platform plat manifest c path sha size
+  local version platform plat manifest c path sha size entry
   local -a body=()
 
   version=$(node -e "const fs=require('fs');const p=process.argv[1];console.log(JSON.parse(fs.readFileSync(p,'utf8')).version)" \
     "$DESKTOP_ROOT/src-tauri/tauri.conf.json")
   platform="$DESKTOP_PKG_PLATFORM"
   plat=$(desktop_pkg_platform_dir)
+  manifest="$plat/manifest.json"
 
   for c in "${DESKTOP_PACK_COMPONENTS[@]}"; do
     path=$(desktop_pack_archive_path "$c") || return 1
-    sha=$(desktop_sha256_file "$path") || return 1
-    size=$(desktop_file_size "$path") || return 1
+    if [ -f "$path" ]; then
+      sha=$(desktop_sha256_file "$path") || return 1
+      size=$(desktop_file_size "$path") || return 1
+    else
+      entry=$(desktop_manifest_entry "$manifest" "$c")
+      if [ -z "$entry" ]; then
+        echo "    skip manifest（$c 缺包且无历史签名）" >&2
+        return 0
+      fi
+      sha="${entry%% *}"
+      size="${entry##* }"
+    fi
     body+=("    \"$c\": { \"version\": \"${version}\", \"sha256\": \"${sha}\", \"size\": ${size} }")
   done
 
   mkdir -p "$plat"
-  manifest="$plat/manifest.json"
   {
     echo "{"
     echo "  \"schema\": ${DESKTOP_PKG_SCHEMA},"

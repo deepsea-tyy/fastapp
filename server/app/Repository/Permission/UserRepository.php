@@ -31,7 +31,7 @@ final class UserRepository extends IRepository
         }
 
         if (Arr::has($params, 'phone')) {
-            $query->whereHas('adminSetting', static function (Builder $q) use ($params) {
+            $query->whereHas('profile', static function (Builder $q) use ($params) {
                 $q->where('phone', 'like', Arr::get($params, 'phone') . '%');
             });
             unset($params['phone']);

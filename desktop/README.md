@@ -4,7 +4,7 @@ Tauri **空壳** + 运行时按 Manifest **下载**五组件 7z。
 命令与边界只认本文；细节见文末索引。
 
 配置：[`src-tauri/tauri.conf.json`](src-tauri/tauri.conf.json) → [配置](docs/config.md)。  
-平台：`macArm` / `macIntel` / `win`。包命令须 `pnpm run pack`（勿用 `pnpm pack`）。
+平台：`macArm` / `macIntel` / `win`。包命令须 `pnpm run pack <component>`（必带组件，无参报错；勿用 `pnpm pack`）。
 
 ---
 
@@ -24,9 +24,9 @@ flowchart TB
   end
 
   subgraph pack["B 包 · 五组件 7z"]
-    packCmd["pnpm run pack"]
+    packCmd["pnpm run pack 单组件"]
     packSh["pack.sh · lib/pack + vendor"]
-    one["每组件 source→prepare→artifact"]
+    one["组件内 source→prepare→artifact"]
     pack7z["pack7z crate · ⊥ src-tauri"]
     art["*.7z + manifest"]
     packCmd --> packSh --> one --> pack7z --> art
@@ -78,26 +78,25 @@ tauri.sh
 ## B. 包（7z）
 
 ```bash
-pnpm run pack                         # 当前主机平台，五包 + manifest
-pnpm run pack macArm                  # 指定平台五包
+pnpm run pack <component>             # 必带组件；当前主机平台，如 pnpm run pack cmd
 pnpm run pack macArm cmd              # → <platform>/cmd.7z
 pnpm run pack macArm fastapp          # → <platform>/fastapp.7z
-pnpm run pack macArm ui               # → common/ui.7z
-pnpm run pack macArm storage          # → common/storage.7z
-pnpm run pack macArm tools            # → common/tools.7z
+pnpm run pack ui                      # → common/ui.7z（三组件共用，不带平台）
+pnpm run pack storage                 # → common/storage.7z
+pnpm run pack tools                   # → common/tools.7z
 ```
 
 ```text
 pack.sh
   └── DESKTOP_PACK_COMPONENTS（pack-common 唯一清单）
-        每组件闭环：source → prepare → artifact（互不穿插）
+        组件内闭环：source → prepare → artifact
         cmd | fastapp | ui | storage | tools
         artifact：独立 crate desktop/pack7z（⊥ src-tauri；壳 clean target 不影响）
         fastapp：phar + swoole（vendor）→ SFX；不含 ffmpeg/uv
 ```
 
 落点：`pkg/v1/<platform>/{cmd,fastapp}.7z`；`pkg/v1/common/{ui,storage,tools}.7z`。  
-被调用组件全量重建。manifest `version` = `tauri.conf.json` 的 `version`（五组件同串）；客户端按 **version+sha 字符串相等** 决定是否更新（非 semver；小版本 bump 会更新）→ [运行时](docs/runtime.md)。  
+每次只重建指定组件（需五包时依次执行五条单组件命令）；打包同步刷新 manifest：已有 7z 按文件重算签名，缺包沿用清单历史签名（保持五组件齐全），两者都无则不写。manifest `version` = `tauri.conf.json` 的 `version`（五组件同串），仅作版本标识；每组件签名 = 该组件 7z 的 `sha256`（清单检查要求非空且五组件两两不同）。客户端**只按签名是否变化**决定该组件是否更新——版本 bump 但内容未动的组件签名不变，跳过不重下 → [运行时](docs/runtime.md)。  
 前置：`server/.env`、`fastapp.sqlite`、[`cmd`](docs/cmd.md)、[普惠体](../admin/public/font/alibaba-pu-hui-ti-3/README.md)。  
 发布：部署 `storage/pkg/v1`（壳）与 `storage/pkg/models`（tools 模型包）；`manifestUrl` / `modelPkgBase` 见 [配置](docs/config.md)。
 
@@ -129,3 +128,4 @@ curl -s http://127.0.0.1:8501/health
 | [配置](docs/config.md) | `tauri.conf.json` |
 | [运行时](docs/runtime.md) | AppData、下载安装流程 |
 | [cmd](docs/cmd.md) | `desktop/cmd` 本地二进制 |
+| [打包内容](docs/contents.md) | 五组件 7z 内装什么 |

@@ -2,7 +2,7 @@
 
 DESKTOP_PKG_SCHEMA=1
 
-# 打包顺序唯一清单（增删组件只改这里 + prepare/artifact 分派）
+# 组件唯一清单（增删组件只改这里 + prepare/artifact 分派）
 DESKTOP_PACK_COMPONENTS=(cmd fastapp ui storage tools)
 
 # 包专用路径（⊥ 壳；不进 lib/core/paths.sh）
@@ -148,11 +148,19 @@ desktop_rsync_tree() {
 }
 
 # 拷贝根目录文件（含点文件）。跳过 .DS_Store；其余 basename 用 case 模式跳过（可选）
-# usage: desktop_copy_root_files <src> <dest> [skip_glob ...]
+# --hidden-keep <name>：隐藏文件仅保留该 basename（不传则保留全部隐藏文件）
+# usage: desktop_copy_root_files <src> <dest> [--hidden-keep <name>] [skip_glob ...]
 desktop_copy_root_files() {
   local src="$1"
   local dest="$2"
   shift 2
+  local hidden_keep=""
+  case "${1:-}" in
+    --hidden-keep)
+      hidden_keep="${2:-}"
+      shift 2
+      ;;
+  esac
   local f base skip
   mkdir -p "$dest"
   for f in "$src"/* "$src"/.[!.]* "$src"/..?*; do
@@ -161,6 +169,16 @@ desktop_copy_root_files() {
     base=$(basename "$f")
     if [ "$base" = .DS_Store ]; then
       continue
+    fi
+    if [ -n "$hidden_keep" ]; then
+      case "$base" in
+        .*)
+          case "$base" in
+            "$hidden_keep") ;;
+            *) continue ;;
+          esac
+          ;;
+      esac
     fi
     skip=false
     for pat in "$@"; do

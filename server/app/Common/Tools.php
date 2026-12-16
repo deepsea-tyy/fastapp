@@ -45,18 +45,15 @@ class Tools
     /**
      * 获取当前语言代码
      *
-     * @param bool $format 是否格式化（将下划线替换为横线），默认false
      * @return string 语言代码，如：zh_CN 或 zh-CN（根据format参数）
      */
-    public static function lang(int $userId = 0, bool $format = false): string
+    public static function lang(int $userId = 0): string
     {
         if ($userId) {
             $cache = self::getUserCache($userId, ['lang']);
             return $cache['lang'] ?: 'zh_CN';
         }
-        $lang = self::getHeader('accept-language');
-        if ($format) $lang = str_replace('_', '-', $lang);
-        return $lang ?: 'zh_CN';
+        return self::getHeader('accept-language') ?: 'zh_CN';
     }
 
     /**

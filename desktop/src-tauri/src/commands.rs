@@ -62,10 +62,22 @@ pub async fn ensure_runtime(app: AppHandle) -> Result<(), String> {
                     &mut st,
                     &version,
                 );
-                if let Err(ref err) = r {
-                    bootstrap::emit_component_failed(&app_one, &p, &name, index, count, err);
+                match r {
+                    Ok(()) => Ok(st),
+                    Err(err) => {
+                        bootstrap::emit_component_failed(&app_one, &p, &name, index, count, &err);
+                        // 已有本地入口：更新失败跳过，沿用本地版本；首次安装失败仍中止。
+                        if install::component_missing(&p, &name) {
+                            Err(err)
+                        } else {
+                            write_log(
+                                &p,
+                                &format!("skip failed update {name}: {err}; keep installed"),
+                            );
+                            Ok(st)
+                        }
+                    }
                 }
-                r.map(|_| st)
             })
             .await
             .map_err(|e| format!("ensure component join: {e}"))?;

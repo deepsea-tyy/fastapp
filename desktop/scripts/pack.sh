@@ -1,7 +1,8 @@
 #!/bin/bash
-# 包：五组件 → 7z + manifest。只加载 lib/pack + vendor；禁止 lib/shell。
-# 每个组件 source → prepare → artifact 一次走完（互不穿插）。
-# usage: pnpm run pack [macArm|macIntel|win] [all|cmd|fastapp|ui|storage|tools]
+# 包：单组件 → 7z + manifest。只加载 lib/pack + vendor；禁止 lib/shell。
+# 组件内 source → prepare → artifact 一次走完。
+# usage: pnpm run pack <cmd|fastapp|ui|storage|tools>
+#        pnpm run pack <macArm|macIntel|win> <cmd|fastapp|ui|storage|tools>
 set -euo pipefail
 
 _scripts_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -11,20 +12,19 @@ source "$_scripts_dir/lib/common.sh"
 _arg1="${1:-}"
 _arg2="${2:-}"
 _platform=""
-_component="all"
+_component=""
 
 case "$_arg1" in
-  '')
-    ;;
-  all | cmd | fastapp | ui | storage | tools)
+  cmd | fastapp | ui | storage | tools)
     _component="$_arg1"
     ;;
   macArm | macIntel | win)
     _platform="$_arg1"
-    _component="${_arg2:-all}"
+    _component="$_arg2"
     ;;
   *)
-    echo "usage: pnpm run pack [macArm|macIntel|win] [all|cmd|fastapp|ui|storage|tools]" >&2
+    echo "usage: pnpm run pack <cmd|fastapp|ui|storage|tools>" >&2
+    echo "       pnpm run pack <macArm|macIntel|win> <cmd|fastapp|ui|storage|tools>" >&2
     exit 1
     ;;
 esac
@@ -42,8 +42,8 @@ source "$_scripts_dir/lib/pack/pack-artifacts.sh"
 
 desktop_init_pack_paths
 
-if [ "$_component" != all ] && ! desktop_pack_is_component "$_component"; then
-  echo "未知组件: $_component" >&2
+if ! desktop_pack_is_component "$_component"; then
+  echo "未知组件: ${_component}（可选: cmd | fastapp | ui | storage | tools）" >&2
   exit 1
 fi
 
@@ -116,28 +116,13 @@ desktop_pack_one() {
   desktop_pack_artifact "$c" || return 1
 }
 
-desktop_pack_run() {
-  local c
-  if [ "$_component" = all ]; then
-    for c in "${DESKTOP_PACK_COMPONENTS[@]}"; do
-      desktop_pack_one "$c" || return 1
-    done
-  else
-    desktop_pack_one "$_component" || return 1
-  fi
-}
-
 echo "==> pack platform=$DESKTOP_PKG_PLATFORM component=$_component"
 echo "    out: $(desktop_pkg_root)"
 
 mkdir -p "$(desktop_pkg_platform_dir)" "$(desktop_pkg_common_dir)" "$DESKTOP_WORK_DIR"
 
-desktop_pack_run || exit 1
+desktop_pack_one "$_component" || exit 1
 
-if [ "$_component" = all ] || desktop_artifacts_ready; then
-  desktop_write_manifest || exit 1
-else
-  echo "    skip manifest（五包未齐；补齐后执行 pnpm run pack $DESKTOP_PKG_PLATFORM 或再 pack 缺包）" >&2
-fi
+desktop_write_manifest || exit 1
 
 echo "==> pack done -> $(desktop_pkg_root)"

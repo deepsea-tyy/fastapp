@@ -575,29 +575,21 @@ class Plugin
     /**
      * Extract class name from a PHP file using PSR-4 autoloading.
      */
-    private static function getClassNameFromFile(string $filePath): ?string
+    public static function getClassNameFromFile(string $filePath): ?string
     {
-        $contents = file_get_contents($filePath);
-        if ($contents === false) {
-            return null;
+        foreach (Composer::getLoader()->getPrefixesPsr4() as $prefix => $paths) {
+            foreach ($paths as $path) {
+                $base = rtrim($path, '/') . '/';
+                if (!str_starts_with($filePath, $base)) {
+                    continue;
+                }
+                $relative = substr($filePath, strlen($base), -4);
+
+                return $prefix . str_replace(['/', '\\'], '\\', $relative);
+            }
         }
 
-        $namespace = '';
-        $class = '';
-
-        if (preg_match('/namespace\s+([^;]+);/', $contents, $matches)) {
-            $namespace = trim($matches[1]);
-        }
-
-        if (preg_match('/class\s+(\w+)/', $contents, $matches)) {
-            $class = $matches[1];
-        }
-
-        if (!$class) {
-            return null;
-        }
-
-        return $namespace ? $namespace . '\\' . $class : $class;
+        return null;
     }
 
     /**

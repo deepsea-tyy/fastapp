@@ -15,15 +15,18 @@ export default function getTableColumns(drawer: UseDrawerExpose, formRef: any, t
   const dictStore = useDictStore()
   const msg = useMessage()
 
+  // 仅内置超管（id < 2）禁止修改
+  const isProtectedAdmin = (row: UserVo) => isSuperAdminUser(row) && row.id! < 2
+
   const showBtn = (auth: string | string[], row: UserVo) => {
-    return hasAuth(auth) && !isSuperAdminUser(row)
+    return hasAuth(auth) && !isProtectedAdmin(row)
   }
 
   return [
     // 多选列
     { type: 'selection', showOverflowTooltip: false, label: () => t('crud.selection'),
-      cellRender: ({ row }): any => isSuperAdminUser(row) ? '-' : undefined,
-      selectable: (row: UserVo) => !isSuperAdminUser(row),
+      cellRender: ({ row }): any => isProtectedAdmin(row) ? '-' : undefined,
+      selectable: (row: UserVo) => !isProtectedAdmin(row),
     },
     // 索引序号列
     { type: 'index' },
@@ -116,7 +119,7 @@ export default function getTableColumns(drawer: UseDrawerExpose, formRef: any, t
           },
           {
             name: 'noAllowSuperAdmin',
-            show: ({ row }) => isSuperAdminUser(row),
+            show: ({ row }) => isProtectedAdmin(row),
             disabled: () => true,
             text: () => t('crud.superAdminNoEdit'),
           },

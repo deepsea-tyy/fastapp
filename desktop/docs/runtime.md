@@ -7,7 +7,7 @@
 
 | 本文件 | 不在本文件 |
 |--------|------------|
-| `ensure_runtime` / `check_runtime` / `start_services` | 如何 `pnpm run pack` |
+| `ensure_runtime` / `check_runtime` / `start_services` | 包命令与参数（见 README） |
 | 本壳 Hyperf `start` / `stop`；异步 `uv_sync`（退出杀子进程） | tools/inferkit 起停；Python 启停走 `uv run` |
 | Manifest / pkg API 或本地 `file://` | 空壳安装包内容 |
 | AppData、`runtime.json`、解压策略 | `storage/pkg` 如何生成 |
@@ -28,7 +28,7 @@ flowchart TD
 
   splash --> ensure --> plan --> loop
   loop -->|"下一组件"| loop
-  loop -->|"齐 / 跳过"| uvSpawn
+  loop -->|"齐 / 失败沿用本地"| uvSpawn
   uvSpawn --> check --> start --> nav
   uvSpawn -.-> uvBg
 ```
@@ -87,33 +87,41 @@ Python（inferkit / blender / service_ctl）**不显式** `uv sync`、不读完�
 | 场景 | 行为 |
 |------|------|
 | 组件入口缺失 | 必进 plan（补装） |
-| 远程 manifest 且 version **或** sha256 与本地不等 | 进 plan（重装） |
-| 二者皆等且入口在 | 跳过 |
-| 仅缓存 manifest（缺网） | **只补缺失**；不比 version/sha |
+| manifest 签名校验失败（某组件 sha256 空 / 签名重复） | 整份 manifest 拒绝 |
+| 远程 manifest 且组件签名（sha256）与本地不等 | 进 plan（重装） |
+| 签名相等且入口在 | 跳过（不比 version） |
+| 仅缓存 manifest（缺网） | **只补缺失**；不比签名 |
 | `tauri dev` | 非 storage 强制刷新；storage 仍走上面规则 |
 | storage 解压 | only-missing，不覆盖已有用户数据 |
+| 更新失败但本地入口在 | 跳过该组件、沿用本地版本，继续后续组件与启动 |
+| 首次安装失败（本地入口缺） | 中止 `ensure_runtime`，splash 显示失败、不启服务 |
+
+失败跳过只判入口空/非空：dir 组件 staging + 备份、失败留旧目录；storage only-missing；下载阶段失败不碰已装文件。跳过时不写 `runtime.json`（不把新签名记成已装），下次启动仍按签名重试。
 
 顺序：`cmd` → `fastapp` → `ui` → `tools` → `storage`。  
-模块边界：`download` ⊥ `install` ⊥ `process` ⊥ `uv_sync`；`bootstrap` 只编排；`commands` 只串联 IPC。  
+模块边界：`download` ⊥ `install` ⊥ `process` ⊥ `uv_sync`；`bootstrap` 只编排；`commands` 只串联 IPC 并按入口空/非空判定失败能否跳过。  
 `runtime.json` 不能代替入口文件检查。
 
-### 版本比较（`needs_update`）
+### 签名比较（`needs_update`）
 
-**不是 semver**，不做大小比较；按组件做 **字符串全等**：
+**不是 semver**，不做大小比较；按组件签名（7z 的 sha256）做 **字符串全等**，不看 `version`：
 
 ```text
-跳过  ⟺  local.version == spec.version  ∧  local.sha256 == spec.sha256
-否则  →  更新（含小版本、大版本、降级、同 version 换包）
+跳过  ⟺  local.sha256 == spec.sha256
+否则  →  更新
 ```
+
+version 只作 manifest 标识，不参与更新判断——版本 bump 常只改动部分组件，未改动的组件签名不变即跳过，不跟着重下。
 
 | 变更 | 是否更新 |
 |------|----------|
-| `1.0.0` → `1.0.1`（小版本） | 是（version 字符串变） |
-| `1.0.1` → `1.0.0`（降级） | 是（同样只认不等） |
-| version 不变、7z 内容变（sha 变） | 是 |
-| version 与 sha 都不变 | 否 |
+| 组件 7z 内容变（sha 变） | 是 |
+| 仅 version bump、5 个组件 sha 都不变 | 否（全部跳过） |
+| 部分组件 sha 变、其余不变 | 仅变了的组件更新 |
+| 降级 / 同 version 换包（sha 变） | 是（只认 sha 不等） |
 
-版本来源：pack 写 manifest 时读 `src-tauri/tauri.conf.json` 的 `version`，根字段与五组件共用同一字符串。要推客户端更新：改内容（sha 变）和/或 bump 该 `version` 后重新 `pnpm run pack` 并部署 `pkg/v1`。
+签名校验：`parse_manifest` 要求五组件 `sha256` 非空且两两不同，否则拒绝整份 manifest（避免按签名判重时互相误判）。  
+版本来源：pack 写 manifest 时读 `src-tauri/tauri.conf.json` 的 `version`，根字段与五组件共用同一字符串。要推客户端更新：改对应组件内容使其 sha 变化后重新 `pnpm run pack <component>`（cmd/fastapp 可显式带平台）并部署 `pkg/v1`；单 bump `version` 不会触发任何组件重下。
 
 ## Manifest
 
@@ -129,5 +137,6 @@ Python（inferkit / blender / service_ctl）**不显式** `uv sync`、不读完�
 | 层 | 职责 |
 |----|------|
 | `download::fetch_manifest` | 远程 → 写/读 `.download/manifest.json`；无则 Err |
-| `download::needs_update` | 每组件 version+sha **字符串相等**；非 semver |
+| `download::needs_update` | 每组件按签名（sha256）**字符串相等**决定是否跳过；不看 version，非 semver |
+| `download::verify_component_signatures` | 清单签名校验：五组件 sha256 非空且两两不同，否则拒绝 manifest |
 | `bootstrap::prepare_runtime` | 有清单则算 plan；缓存只补缺失；无清单且组件已齐则空 plan；首次 Err |

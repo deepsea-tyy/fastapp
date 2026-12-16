@@ -6,6 +6,7 @@ namespace App\Http;
 
 use App\Common\PackageSignKeys;
 use App\Common\ResultCode;
+use App\Common\Tools;
 use App\Exception\BusinessException;
 use App\Model\Attachment;
 use App\Model\User;
@@ -33,7 +34,7 @@ final class PlatformClient
 
     /**
      * @param array<string, mixed> $query
-     * @param array<string, string> $headers 需要透传到平台的请求头（如 Accept-Language）
+     * @param array<string, string> $headers 额外透传到平台的请求头（可覆盖系统头）
      * @return array<string, mixed>
      */
     public function get(string $path, array $query = [], array $headers = []): array
@@ -132,6 +133,7 @@ final class PlatformClient
             'timeout' => 30.0,
             'connect_timeout' => 10.0,
             'http_errors' => false,
+            'headers' => ['Accept-Language' => Tools::lang()],
             'multipart' => $multipart,
         ];
         $proxy = trim((string) env('APP_HTTP_PROXY', ''));
@@ -167,6 +169,7 @@ final class PlatformClient
             'headers' => array_merge([
                 'Accept' => 'application/json',
                 'Content-Type' => 'application/json',
+                'Accept-Language' => Tools::lang()
             ], $headers),
         ];
         if ($method == 'get') {

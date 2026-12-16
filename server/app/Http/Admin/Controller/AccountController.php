@@ -113,12 +113,13 @@ final class AccountController extends AbstractController
 
         $user = $this->currentUser->createUser($userPayload);
 
+        // 注册是无账户操作：角色授权只做数据写入，不穿插需要登录态的超管自检
         if ($desktop) {
             $this->roleService->ensureSuperAdmin();
-            $this->currentUser->grantRoles($user->id, [Role::CODE_SUPER_ADMIN]);
+            $this->currentUser->assignRoles($user->id, [Role::CODE_SUPER_ADMIN]);
         } else {
             $this->roleService->ensureRegisterDefault();
-            $this->currentUser->grantRoles($user->id, [Role::CODE_REGISTER_DEFAULT]);
+            $this->currentUser->assignRoles($user->id, [Role::CODE_REGISTER_DEFAULT]);
         }
 
         $token = $this->currentUser->formatToken(

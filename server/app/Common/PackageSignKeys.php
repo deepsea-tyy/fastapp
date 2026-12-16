@@ -184,7 +184,7 @@ final class PackageSignKeys
         $major = self::latestMajor($publicKeys);
 
         return [
-            'signature' => self::seal($payload, $major, self::publicForMajor($major, $publicKeys)),
+            'signature' => self::seal($payload, self::publicForMajor($major, $publicKeys)),
             'major' => $major,
         ];
     }
@@ -212,7 +212,7 @@ final class PackageSignKeys
      * @param array<string, mixed> $payload 封包结构
      * @param string $publicB64 封包 public（个人账户，必传；不回退平台公钥）
      */
-    public static function seal(array $payload, int $major, string $publicB64): string
+    public static function seal(array $payload, string $publicB64): string
     {
         $plain = json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         if (!$plain) {
