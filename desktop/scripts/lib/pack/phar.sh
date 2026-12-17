@@ -1,4 +1,4 @@
-# 包 fastapp 镜像：app/bin/config/plugin/vendor + 根文件（隐藏项仅保留 .env）→ DESKTOP_PHAR_SRC。
+# 包 fastapp 镜像：app/bin/config/plugin/vendor + 根文件（仅 composer.json / composer.lock / .env.desktop→.env）→ DESKTOP_PHAR_SRC。
 
 desktop_phar_mirror() {
   local src="$DESKTOP_SERVER_SRC"
@@ -17,7 +17,19 @@ desktop_phar_mirror() {
     desktop_rsync_tree "$src/$dir" "$dest/$dir" || return 1
   done
 
-  desktop_copy_root_files "$src" "$dest" --hidden-keep '.env' 'composer.phar' 'qqwry.ipdb' || return 1
+  local f
+  for f in composer.json composer.lock; do
+    if [ ! -f "$src/$f" ]; then
+      echo "server/$f 不存在" >&2
+      return 1
+    fi
+    cp "$src/$f" "$dest/$f"
+  done
+  if [ ! -f "$src/.env.desktop" ]; then
+    echo "server/.env.desktop 不存在" >&2
+    return 1
+  fi
+  cp "$src/.env.desktop" "$dest/.env"
   desktop_phar_prune_plugin_database || return 1
 }
 

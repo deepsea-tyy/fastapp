@@ -218,8 +218,13 @@ final class AccountController extends AbstractController
             return $this->success();
         }
 
-        // 平台：解包后按邮箱定位用户，不读取本地登录态
-        [$payload, $userId] = $this->platformClient->open($request->all());
+        // 平台：解包后按邮箱定位用户；web 端非转发请求回退为请求数据 + 当前登录用户
+        try {
+            [$payload, $userId] = $this->platformClient->open($request->all());
+        } catch (\Throwable) {
+            $payload = $request->all();
+            $userId = $this->currentUser->id();
+        }
         $this->currentUser->updateUser($userId, array_intersect_key($payload, $profile));
 
         return $this->success();

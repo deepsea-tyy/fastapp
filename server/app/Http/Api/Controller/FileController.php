@@ -12,6 +12,7 @@ use App\Common\AbstractController;
 use App\Common\Result;
 use App\Common\Tools;
 use App\Common\Service\AttachmentService;
+use App\Http\CurrentUser;
 use App\Http\PlatformClient;
 use Hyperf\HttpServer\Annotation\Controller;
 use Hyperf\HttpServer\Annotation\GetMapping;
@@ -45,6 +46,7 @@ class FileController extends AbstractController
         protected readonly HttpResponse $response,
         protected readonly AttachmentService $attachmentService,
         private readonly PlatformClient $platformClient,
+        private readonly CurrentUser $currentUser,
     ) {}
 
     #[GetMapping(path: '/api/file')]
@@ -189,7 +191,11 @@ class FileController extends AbstractController
         }
 
         $envelope = json_decode((string) $request->post('envelope', ''), true) ?: [];
-        [$payload, $userId] = $this->platformClient->open($envelope);
+        try {
+            [$payload, $userId] = $this->platformClient->open($envelope);
+        } catch (\Throwable) {
+            $userId = $this->currentUser->id();
+        }
         $file = $request->file('file');
         if (!$file) {
             return $this->error('图片内容无效');

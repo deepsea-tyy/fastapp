@@ -46,8 +46,8 @@
       "logo": "assets/logo.png",
       "manifestUrl": "http://127.0.0.1:8511/api/file/manifest",
       "modelPkgBase": "http://127.0.0.1:8511/api/file/model",
-      "appPort": 8501,
-      "appWsPort": 8502
+      "appPort": 8521,
+      "appWsPort": 8522
     }
   }
 }

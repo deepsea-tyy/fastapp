@@ -8,7 +8,7 @@ import type { Component } from 'vue'
 export interface UcTabConfig {
   /** 全局唯一，如 storyStudio-publish */
   name: string
-  /** 已有插件文案，如 admin.StoryStudioPublish */
+  /** 已有插件文案，如 storyStudio.StoryPublish */
   i18n: string
   order: number
   component: Component
