@@ -117,7 +117,7 @@ declare namespace Plugin {
 }
 
 declare namespace SystemSettings {
-  type settingType = 'app' | 'mainAside' | 'subAside' | 'tabbar' | 'toolBars' | 'copyright'
+  type settingType = 'app' | 'subAside' | 'tabbar' | 'toolBars' | 'copyright'
   // 应用属性
   interface app {
     /**
@@ -160,38 +160,10 @@ declare namespace SystemSettings {
      */
     watermarkText?: string | string[]
   }
-  // 主菜单
-  interface mainAside {
-    /**
-     * 是否显示图标
-     * @默认值 `true`
-     */
-    showIcon?: boolean
-    /**
-     * 是否显示标题
-     * @默认值 `true`
-     */
-    showTitle?: boolean
-    /**
-     * 是否开启默认打开第一个路由
-     * @默认值 `true`
-     */
-    enableOpenFirstRoute?: boolean
-  }
-  // 子菜单设置
+  // 左侧菜单栏设置
   interface subAside {
     /**
-     * 是否显示图标
-     * @默认值 `true`
-     */
-    showIcon?: boolean
-    /**
-     * 是否显示标题
-     * @默认值 `true`
-     */
-    showTitle?: boolean
-    /**
-     * 固定子菜单状态
+     * 固定侧栏状态（始终展开，不可折叠）
      * @默认值 `false`
      */
     fixedAsideState?: boolean
@@ -200,6 +172,11 @@ declare namespace SystemSettings {
      * @默认值 `true`
      */
     showCollapseButton?: boolean
+    /**
+     * 菜单是否默认收起（收起时仅显示图标）
+     * @默认值 `true`
+     */
+    menuCollapse: boolean
   }
   // 标签页
   interface tabbar {
@@ -258,9 +235,7 @@ declare namespace SystemSettings {
   interface all {
     /** 应用设置 */
     app: app
-    /** 主菜单设置 */
-    mainAside: mainAside
-    /** 子菜单设置 */
+    /** 左侧菜单栏设置 */
     subAside: subAside
     /** 标签页设置 */
     tabbar: tabbar

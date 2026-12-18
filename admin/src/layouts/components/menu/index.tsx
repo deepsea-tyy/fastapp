@@ -14,9 +14,7 @@ export default defineComponent({
     value: String,
     accordion: { type: Boolean, default: true },
     defaultOpens: Array as PropType<string[]>,
-    mode: { type: String as PropType<'horizontal' | 'vertical'>, default: 'vertical' },
     collapse: { type: Boolean, default: false },
-    showCollapseName: { type: Boolean, default: false },
   },
   setup(props) {
     const activeIndex = ref<MenuInjection['activeIndex']>(props.value as string)
@@ -25,7 +23,7 @@ export default defineComponent({
     const openedMenus = ref<MenuInjection['openedMenus']>(props.defaultOpens?.slice(0) as string[])
     const mouseInMenu = ref<MenuInjection['mouseInMenu']>([])
     const isMenuPopup = computed<MenuInjection['isMenuPopup']>(() => {
-      return props.mode === 'horizontal' || (props.mode === 'vertical' && props.collapse)
+      return props.collapse
     })
 
     // 解析传入的 menu 数据，并保存到 items 和 subMenus 对象中
@@ -95,7 +93,7 @@ export default defineComponent({
     }
 
     const handleMenuItemClick: MenuInjection['handleMenuItemClick'] = (index) => {
-      if (props.mode === 'horizontal' || props.collapse) {
+      if (props.collapse) {
         openedMenus.value = []
       }
       setSubMenusActive(index)
@@ -154,12 +152,7 @@ export default defineComponent({
     })
     const renderMenu = () => {
       return (
-        <div
-          class={{
-            'transition-all': true,
-            'flex-row! w-auto!': isMenuPopup && props.mode === 'horizontal',
-          }}
-        >
+        <div class="transition-all">
           <TransitionGroup name="mine-menu">
             {props.menu && props.menu.map((item: MineRoute.routeRecord) => {
               if (item.children) {

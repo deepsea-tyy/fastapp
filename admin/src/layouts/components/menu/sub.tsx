@@ -144,21 +144,10 @@ export default defineComponent({
           rootMenu.openMenu(index, uniqueKey)
           await nextTick(() => {
             const el = itemRef.value.ref
-            let top = 0
-            let left = 0
-            if (rootMenu.props.mode === 'vertical' || level !== 0) {
-              top = el.getBoundingClientRect().top + el.scrollTop
-              left = el.getBoundingClientRect().left + el.getBoundingClientRect().width
-              if (top + subMenuRef.value!.getElement()!.offsetHeight > window.innerHeight) {
-                top = window.innerHeight - subMenuRef.value!.getElement()!.offsetHeight
-              }
-            }
-            else {
-              top = el.getBoundingClientRect().top + el.getBoundingClientRect().height
-              left = el.getBoundingClientRect().left
-              if (top + subMenuRef.value!.getElement()!.offsetHeight > window.innerHeight) {
-                subMenuRef.value!.getElement()!.style.height = `${window.innerHeight - top}px`
-              }
+            let top = el.getBoundingClientRect().top + el.scrollTop
+            let left = el.getBoundingClientRect().left + el.getBoundingClientRect().width
+            if (top + subMenuRef.value!.getElement()!.offsetHeight > window.innerHeight) {
+              top = window.innerHeight - subMenuRef.value!.getElement()!.offsetHeight
             }
             if (left + subMenuRef.value!.getElement()!.offsetWidth > document.documentElement.clientWidth) {
               left = el.getBoundingClientRect().left - el.getBoundingClientRect().width
@@ -221,7 +210,7 @@ export default defineComponent({
                     class={{
                       'mine-sub-menu': true,
                       'fixed z-3000 min-w-[150px] max-w-[240px] ing-1 shadow-lg rounded-md pb-[7px] pt-[2px] b-1 b-solid b-gray-2 dark-b-dark-4': rootMenu.isMenuPopup,
-                      'mx-2': rootMenu.isMenuPopup && (rootMenu.props.mode === 'vertical' || level !== 0),
+                      'mx-2': rootMenu.isMenuPopup && level > 0,
                     }}
                   >
                     {

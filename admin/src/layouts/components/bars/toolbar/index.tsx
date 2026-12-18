@@ -1,5 +1,4 @@
 
-import type { MineTabbar } from '#/global'
 import Logo from '@/layouts/components/logo'
 import MineRightBar from './components/right-bar.tsx'
 import '@/layouts/style/toolbar.scss'

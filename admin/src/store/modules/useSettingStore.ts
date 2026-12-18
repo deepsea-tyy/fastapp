@@ -15,15 +15,11 @@ const useSettingStore = defineStore(
     const defaultSetting = ref<SystemSettings.all>(cloneDeep(useDefaultSetting()))
     const colorMode: Ref<string> = useColorMode()
     const searchPanelEnable = ref<boolean>(false)
-    const menuCollapseState = ref<boolean>(true)
+    const menuCollapseState = ref<boolean>(defaultSetting.value.subAside.menuCollapse)
     const { setWatermark, clear } = useWatermark()
     const isMobile = ref<boolean>(false)
     const mobileMenuState = ref<boolean>(false)
     const userBarState = ref<boolean>(false)
-
-    function showMineSubAside() {
-      return true
-    }
 
     function setUserBarState(state: boolean) {
       userBarState.value = state
@@ -53,10 +49,6 @@ const useSettingStore = defineStore(
       return defaultSetting.value.subAside?.fixedAsideState
     }
 
-    function setFixedAsideState(state: boolean) {
-      return defaultSetting.value.subAside.fixedAsideState = state
-    }
-
     function setToolBar(name: string, show: boolean) {
       defaultSetting.value.toolBars = defaultSetting.value.toolBars || [] // 初始化为空数组
 
@@ -75,7 +67,7 @@ const useSettingStore = defineStore(
     }
 
     function getMenuCollapseState() {
-      return menuCollapseState.value
+      return getFixedAsideState() ? false : menuCollapseState.value
     }
     function setMenuCollapseState(state: boolean) {
       return menuCollapseState.value = state
@@ -159,9 +151,7 @@ const useSettingStore = defineStore(
       getMobileSubmenuState,
       setSearchPanelEnable,
       getSearchPanelEnable,
-      showMineSubAside,
       getFixedAsideState,
-      setFixedAsideState,
       setToolBar,
       syncToolBars,
       getMenuCollapseState,

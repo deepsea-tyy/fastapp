@@ -16,10 +16,9 @@ const defaultGlobalConfigSettings: RecursiveRequired<SystemSettings.all> = {
     watermarkText: import.meta.env.VITE_APP_TITLE,
   },
   subAside: {
-    showIcon: true,
-    showTitle: true,
     fixedAsideState: false,
     showCollapseButton: true,
+    menuCollapse: true,
   },
   tabbar: {
     enable: true,

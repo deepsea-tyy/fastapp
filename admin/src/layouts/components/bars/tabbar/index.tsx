@@ -171,7 +171,7 @@ export default defineComponent({
     onMounted(() => tabbarEl.value = document.querySelector('.mine-tabbar') as HTMLElement)
 
     return () => (
-      <div ref="tabsRef" class="mine-tab-container !hidden !lg:flex">
+      <div class="mine-tab-container !hidden !lg:flex">
         <div class="mine-tab-arrow">
           <div onClick={() => handleTabScroll('left')}>
             <ma-svg-icon name="ic:round-keyboard-arrow-left" size={20} />
@@ -233,11 +233,6 @@ export default defineComponent({
             )
           })}
         </TransitionGroup>
-
-        {/* { tabStore.tabList.length > 1 */}
-        {/* && ( */}
-        {/*  <div class="mine-tab-more-operation"><ma-svg-icon name="i-ic:twotone-more-horiz" size={24} /></div> */}
-        {/* )} */}
       </div>
     )
   },

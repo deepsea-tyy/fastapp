@@ -25,16 +25,14 @@ const globalConfigSettings: SystemSettings.all = {
     watermarkText: '',
   },
 
-  // 子侧栏（经典/混合布局菜单栏）
+  // 左侧菜单栏
   subAside: {
-    // 是否显示菜单图标
-    showIcon: true,
-    // 是否显示菜单标题
-    showTitle: true,
-    // 是否固定子侧栏（不随 hover 收起）
+    // 是否固定侧栏（固定展开，不可折叠）
     fixedAsideState: false,
     // 是否显示折叠按钮
     showCollapseButton: true,
+    // 菜单是否默认收起（收起时仅显示图标）
+    menuCollapse: true,
   },
 
   // 顶部标签栏
@@ -68,7 +66,7 @@ const globalConfigSettings: SystemSettings.all = {
     // 官网链接
     website: '',
     // 备案号
-    putOnRecord: 'ICP备xxx',
+    putOnRecord: '',
   },
 }
 

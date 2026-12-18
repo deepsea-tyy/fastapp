@@ -82,5 +82,5 @@
 
 .mine-aside-animate-enter-from,
 .mine-aside-animate-leave-to {
-  transform: translateX(calc((var(--mine-g-main-aside-width) + var(--mine-g-sub-aside-width)) * -1));
+  transform: translateX(calc(var(--mine-g-sub-aside-width) * -1));
 }

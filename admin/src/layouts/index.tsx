@@ -3,6 +3,7 @@ import { RouterView } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import MineSearchPanel from './components/search-panel'
 import MineSubAside from './components/sub-aside'
+import MineTabbar from './components/bars/tabbar'
 import MineBackTop from './components/back-top'
 import MineIframe from './components/iframe'
 import '@/layouts/style/index.scss'
@@ -56,6 +57,7 @@ export default defineComponent({
             </div>
           </Transition>
           <div class="mine-main">
+            {getSettings('tabbar').enable && <MineTabbar />}
             <div class={{
               'mine-worker-area': true,
               'mine-worker-area--full': route.meta?.fullPage,

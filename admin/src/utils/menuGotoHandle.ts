@@ -3,7 +3,6 @@ import type { Router } from 'vue-router'
 import type { MineRoute } from '#/global'
 
 export default async function menuGotoHandle(router: Router, route: MineRoute.routeRecord) {
-  const setting = useSettingStore().getSettings('mainAside')
   switch (route?.meta?.type) {
     case 'L':
       window.open(route.meta?.link, '_blank')
@@ -18,11 +17,8 @@ export default async function menuGotoHandle(router: Router, route: MineRoute.ro
       else if (route.path && (route.component || route.components)) {
         await router.push({ path: route.path })
       }
-      else if (setting.enableOpenFirstRoute && route?.children?.length) {
-        if (route?.children[0]) {
-          await menuGotoHandle(router, route?.children[0])
-          break
-        }
+      else if (route?.children?.length) {
+        await menuGotoHandle(router, route.children[0])
       }
       break
   }

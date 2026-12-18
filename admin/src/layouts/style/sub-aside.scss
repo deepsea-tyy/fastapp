@@ -47,6 +47,27 @@
       dark-bg-dark-3 hover-dark-bg-dark-1 dark-text-gray-1
     ;
   }
+
+  // 顶部图标栏
+  & .mine-sub-aside-header {
+    @apply relative flex-center h-[var(--mine-g-header-height)] w-full;
+
+    &.is-collapse .mine-logo-img {
+      @apply h-7 w-7;
+    }
+
+    &.is-collapse .mine-sub-aside-collapse {
+      @apply p-1;
+    }
+  }
+
+  // 折叠开关：绝对定位，不占用布局宽度
+  & .mine-sub-aside-collapse {
+    @apply absolute left-0 top-1/2 z-1 flex-center cursor-pointer rounded p-2 transition
+      text-gray-5 hover-text-[rgb(var(--ui-primary))] dark-text-gray-3
+    ;
+    transform: translateY(-50%);
+  }
 }
 
 // 菜单栏底部工具栏：垂直排版

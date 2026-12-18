@@ -12,9 +12,7 @@ export interface MenuProps {
   value: string
   accordion?: boolean
   defaultOpens?: string[]
-  mode?: 'horizontal' | 'vertical'
   collapse?: boolean
-  showCollapseName?: boolean
 }
 
 export interface MenuInjection {

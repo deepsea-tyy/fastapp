@@ -49,7 +49,10 @@ final class UserController extends AbstractController
     #[GetMapping(path: '/admin/user/selectUser')]
     public function selectUser(Request $request): Result
     {
-        return $this->success($this->currentUser->selectUser($request->input('keyword', '')));
+        return $this->success($this->currentUser->selectUser(
+            $request->input('keyword', ''),
+            $request->input('userId', ''),
+        ));
     }
     #[GetMapping(path: '/admin/user/clearCache')]
     public function clearCache(): Result

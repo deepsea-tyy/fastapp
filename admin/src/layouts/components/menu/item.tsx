@@ -105,15 +105,8 @@ export default defineComponent({
                       <div class="mine-menu-link-left" style={unref(indentStyle)}>
                         {item?.meta?.icon && <ma-svg-icon name={item.meta.icon} size={20} class="mine-menu-icon" async />}
                         {
-                          !(rootMenu.isMenuPopup && level === 0 && !rootMenu.props.showCollapseName)
-                          && (
-                            <span
-                              class={{
-                                'title transition-height transition-opacity transition-width': true,
-                                'opacity-0 w-0 h-0': rootMenu.isMenuPopup && level === 0 && !rootMenu.props.showCollapseName,
-                                'w-full text-center': rootMenu.isMenuPopup && level === 0 && rootMenu.props.showCollapseName,
-                              }}
-                            >
+                          !(rootMenu.isMenuPopup && level < 1) && (
+                            <span class="title transition-height transition-opacity transition-width">
                               {displayI18n(getString(item.meta?.i18n), getString(item.meta?.title))}
                             </span>
                           )

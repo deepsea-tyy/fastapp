@@ -526,7 +526,7 @@ class CurrentUser
     /**
      * 用户选择器（按关键词搜索）
      */
-    public function selectUser(string $keyword): Collection
+    public function selectUser(string $keyword, string|int $userId = ''): Collection
     {
         $query = User::query()
             ->select(['id', 'username', 'email', 'mobile'])
@@ -539,6 +539,8 @@ class CurrentUser
                     ->orWhere('email', 'like', $keyword . '%')
                     ->orWhere('mobile', 'like', $keyword . '%');
             });
+        } elseif ($userId) {
+            $query->whereKey($userId);
         }
 
         return $query->get()->map(function ($item) {

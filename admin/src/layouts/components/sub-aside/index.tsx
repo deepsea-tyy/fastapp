@@ -16,7 +16,8 @@ export default defineComponent ({
     const {
       getSettings,
       getMenuCollapseState,
-      showMineSubAside,
+      setMenuCollapseState,
+      getFixedAsideState,
       getMobileState,
       setMobileSubmenuState,
       getMobileSubmenuState,
@@ -36,6 +37,12 @@ export default defineComponent ({
         'shadow-bottom': shadowBottom.value,
       }
     })
+
+    function toggleMenuCollapse() {
+      setMenuCollapseState(!getMenuCollapseState())
+      menuStore.setSubAsideWidthByDefault()
+    }
+
     return () => {
       return (
         <Transition name="mine-sub-aside-container">
@@ -47,15 +54,17 @@ export default defineComponent ({
               '!w-[var(--mine-g-sub-aside-width)]': getMobileState() && getMobileSubmenuState(),
             }}
           >
-            {
-              showMineSubAside() || getMobileState()
-              && (
-                <Logo
-                  showLogo={showMineSubAside() || getMenuCollapseState()}
-                  showTitle={!getMenuCollapseState()}
-                />
-              )
-            }
+            <div class={{ 'mine-sub-aside-header': true, 'is-collapse': getMenuCollapseState() }}>
+              <Logo showTitle={!getMenuCollapseState()} />
+              {!getMobileState() && getSettings('subAside').showCollapseButton && !getFixedAsideState() && (
+                <div class="mine-sub-aside-collapse" onClick={toggleMenuCollapse}>
+                  <ma-svg-icon
+                    name={getMenuCollapseState() ? 'ic:round-keyboard-arrow-right' : 'ic:round-keyboard-arrow-left'}
+                    size={18}
+                  />
+                </div>
+              )}
+            </div>
             <div ref={subAsideRef} class={asideListClass.value} onScroll={onSubAsideScroll}>
               <MineMenu
                 menu={menuStore.allMenu}
