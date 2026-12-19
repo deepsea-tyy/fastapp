@@ -53,6 +53,8 @@ const globalConfigSettings: SystemSettings.all = {
     { name: 'translate', show: true },
     // switchMode 颜色模式快捷切换
     { name: 'switchMode', show: true },
+    // systemInfo 系统信息
+    { name: 'systemInfo', show: false },
   ],
 
   // 底部版权

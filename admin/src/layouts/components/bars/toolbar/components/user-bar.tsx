@@ -11,8 +11,10 @@ export default defineComponent({
     const router = useRouter()
     const userInfo = userStore.getUserInfo()
     const { t } = useI18n()
+    const settingStore = useSettingStore()
+    const showSystemInfo = computed(() => settingStore.getSettings('toolBars').find((item: { name: string }) => item.name == 'systemInfo').show)
 
-    const links: any[] = [
+    const links = computed<any[]>(() => [
       {
         label: 'base.userBar.uc',
         icon: 'material-symbols:account-circle-outline',
@@ -27,18 +29,17 @@ export default defineComponent({
         },
       },
       { label: 'divider' },
-      {
+      ...(showSystemInfo.value ? [{
         label: 'base.userBar.systemInfo',
         icon: 'i-bi:info-circle',
         handle: () => userStore.setDropdownMenuState('systemInfo', true),
-      },
-      { label: 'divider' },
+      }, { label: 'divider' }] : []),
       {
         label: 'base.userBar.logout',
         icon: 'hugeicons:logout-04',
         handle: () => userStore.logout(),
       },
-    ]
+    ])
 
     return () => (
       <div class="mine-user-bar">
@@ -57,9 +58,9 @@ export default defineComponent({
             ),
             popper: () => (
               <div>
-                {links.map((item: any) => (
+                {links.value.map((item: any) => (
                   <div>
-                    {item.label !== 'divider' && (
+                    {item.label != 'divider' && (
                       <m-dropdown-item
                         type="default"
                         handle={item.handle}
@@ -69,7 +70,7 @@ export default defineComponent({
                         }}
                       />
                     )}
-                    {item.label === 'divider' && <m-dropdown-divider />}
+                    {item.label == 'divider' && <m-dropdown-divider />}
                   </div>
                 ),
                 )}

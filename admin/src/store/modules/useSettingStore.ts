@@ -19,15 +19,6 @@ const useSettingStore = defineStore(
     const { setWatermark, clear } = useWatermark()
     const isMobile = ref<boolean>(false)
     const mobileMenuState = ref<boolean>(false)
-    const userBarState = ref<boolean>(false)
-
-    function setUserBarState(state: boolean) {
-      userBarState.value = state
-    }
-
-    function getUserBarState() {
-      return userBarState.value
-    }
 
     function setMobileState(state: boolean) {
       isMobile.value = state
@@ -143,8 +134,6 @@ const useSettingStore = defineStore(
       title,
       colorMode,
       initColorMode,
-      setUserBarState,
-      getUserBarState,
       setMobileState,
       getMobileState,
       setMobileSubmenuState,
