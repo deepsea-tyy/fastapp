@@ -1,0 +1,125 @@
+{
+  "templates": [
+    {
+      "id": "fire_rise",
+      "type": "quarks",
+      "category": "fire"
+    },
+    {
+      "id": "smoke_rise",
+      "type": "quarks",
+      "category": "smoke"
+    },
+    {
+      "id": "explosion_burst",
+      "type": "quarks",
+      "category": "explosion"
+    },
+    {
+      "id": "explosion_atlas",
+      "type": "flipbook",
+      "category": "explosion"
+    },
+    {
+      "id": "lightning_jet",
+      "type": "quarks",
+      "category": "lightning"
+    },
+    {
+      "id": "magic_ring",
+      "type": "quarks",
+      "category": "magic"
+    },
+    {
+      "id": "magic_circle",
+      "type": "threejs",
+      "category": "magic_circle"
+    },
+    {
+      "id": "shield_basic",
+      "type": "threejs",
+      "category": "shield"
+    },
+    {
+      "id": "portal_basic",
+      "type": "threejs",
+      "category": "portal"
+    },
+    {
+      "id": "precision_sword_rain",
+      "type": "threejs",
+      "category": "shockwave"
+    },
+    {
+      "id": "trail_jet",
+      "type": "quarks",
+      "category": "trail"
+    },
+    {
+      "id": "sparks_jet",
+      "type": "quarks",
+      "category": "sparks"
+    },
+    {
+      "id": "weather_rain",
+      "type": "quarks",
+      "category": "weather"
+    },
+    {
+      "id": "energy_noise",
+      "type": "quarks",
+      "category": "energy"
+    },
+    {
+      "id": "trail_burst",
+      "type": "quarks",
+      "category": "trail"
+    },
+    {
+      "id": "muzzle_flash",
+      "type": "quarks",
+      "category": "sparks"
+    },
+    {
+      "id": "cfxr_explosion",
+      "type": "quarks",
+      "category": "explosion"
+    },
+    {
+      "id": "acid_boiling",
+      "type": "quarks",
+      "category": "water"
+    },
+    {
+      "id": "nuke_burst",
+      "type": "quarks",
+      "category": "explosion"
+    }
+  ],
+  "images": {
+    "particles": [
+      "dot",
+      "rain",
+      "snow",
+      "hail",
+      "petal",
+      "leaf",
+      "spark",
+      "smoke",
+      "circle",
+      "bubble"
+    ],
+    "textures": [
+      "energy"
+    ],
+    "gradients": [
+      "warm"
+    ],
+    "masks": [
+      "circle"
+    ],
+    "flipbooks": [
+      "explosion"
+    ]
+  }
+}

@@ -1,0 +1,256 @@
+{
+  "id": "weather_rain",
+  "name": "weather_rain",
+  "type": "quarks",
+  "category": "weather",
+  "images": {
+    "sprite": {
+      "kind": "particles",
+      "path": "images/quarks/particles/rain.png"
+    }
+  },
+  "parameters": [
+    {
+      "name": "count",
+      "label": "count",
+      "control": "number",
+      "default": 40,
+      "min": 0,
+      "max": 200,
+      "unit": "",
+      "map": "emissionOverTime"
+    },
+    {
+      "name": "size",
+      "label": "size",
+      "control": "pair",
+      "default": [
+        0.024,
+        0.04
+      ],
+      "min": 0.001,
+      "max": 1,
+      "unit": "m",
+      "map": "startSize"
+    },
+    {
+      "name": "speed",
+      "label": "speed",
+      "control": "pair",
+      "default": 0.35,
+      "min": 0,
+      "max": 5,
+      "unit": "",
+      "map": "startSpeed"
+    },
+    {
+      "name": "life",
+      "label": "life",
+      "control": "pair",
+      "default": [
+        1200,
+        2400
+      ],
+      "min": 50,
+      "max": 20000,
+      "unit": "ms",
+      "map": "startLife"
+    },
+    {
+      "name": "range",
+      "label": "range",
+      "control": "range",
+      "default": {
+        "radius": 1.6
+      },
+      "min": 0.01,
+      "max": 8,
+      "unit": "m",
+      "map": "shape.radius"
+    },
+    {
+      "name": "color",
+      "label": "color",
+      "control": "color",
+      "default": {
+        "r": 0.75,
+        "g": 0.85,
+        "b": 1,
+        "a": 1
+      },
+      "map": "startColor"
+    },
+    {
+      "name": "spread",
+      "label": "spread",
+      "control": "number",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "unit": "",
+      "map": "shape.angle"
+    },
+    {
+      "name": "duration",
+      "label": "duration",
+      "control": "duration",
+      "default": 1000,
+      "min": 100,
+      "max": 60000,
+      "unit": "ms",
+      "map": "duration"
+    },
+    {
+      "name": "alphaOverLife",
+      "label": "alphaOverLife",
+      "control": "pair",
+      "default": [
+        1,
+        0
+      ],
+      "min": 0,
+      "max": 1,
+      "unit": "",
+      "map": "ColorOverLife.alpha"
+    },
+    {
+      "name": "sizeOverLife",
+      "label": "sizeOverLife",
+      "control": "pair",
+      "default": [
+        1,
+        0
+      ],
+      "min": 0,
+      "max": 2,
+      "unit": "",
+      "map": "SizeOverLife"
+    }
+  ],
+  "duration": 1000,
+  "license": "internal",
+  "source": "storyStudio",
+  "version": 1,
+  "multilayer": true,
+  "emitter_euler": [
+    90,
+    0,
+    0
+  ],
+  "config": {
+    "autoDestroy": false,
+    "prewarm": false,
+    "onlyUsedByOther": false,
+    "startRotation": {
+      "type": "ConstantValue",
+      "value": 0
+    },
+    "emissionOverDistance": {
+      "type": "ConstantValue",
+      "value": 0
+    },
+    "startTileIndex": {
+      "type": "ConstantValue",
+      "value": 0
+    },
+    "uTileCount": 1,
+    "vTileCount": 1,
+    "blendTiles": false,
+    "softParticles": false,
+    "softNearFade": 0,
+    "softFarFade": 1,
+    "renderOrder": 0,
+    "worldSpace": true,
+    "emissionBursts": [],
+    "rendererEmitterSettings": {
+      "speedFactor": 0.4,
+      "lengthFactor": 2.2
+    },
+    "looping": true,
+    "duration": 1,
+    "shape": {
+      "type": "cone",
+      "radius": 1.6,
+      "arc": 6.283185307179586,
+      "thickness": 1,
+      "angle": 0,
+      "mode": 0,
+      "spread": 0,
+      "speed": {
+        "type": "ConstantValue",
+        "value": 1
+      }
+    },
+    "startLife": {
+      "type": "IntervalValue",
+      "a": 1.2,
+      "b": 2.4
+    },
+    "startSpeed": {
+      "type": "ConstantValue",
+      "value": 0.35
+    },
+    "startSize": {
+      "type": "IntervalValue",
+      "a": 0.024,
+      "b": 0.04
+    },
+    "startColor": {
+      "type": "ConstantColor",
+      "color": {
+        "r": 0.75,
+        "g": 0.85,
+        "b": 1,
+        "a": 1
+      }
+    },
+    "emissionOverTime": {
+      "type": "ConstantValue",
+      "value": 40
+    },
+    "renderMode": 1,
+    "behaviors": [
+      {
+        "type": "ApplyForce",
+        "direction": [
+          0.08,
+          -1,
+          0
+        ],
+        "magnitude": {
+          "type": "ConstantValue",
+          "value": 0.55
+        }
+      },
+      {
+        "type": "ApplyForce",
+        "direction": [
+          1,
+          0,
+          0
+        ],
+        "magnitude": {
+          "type": "ConstantValue",
+          "value": 0.05
+        }
+      },
+      {
+        "type": "SizeOverLife",
+        "size": {
+          "type": "PiecewiseBezier",
+          "functions": [
+            {
+              "function": {
+                "p0": 1,
+                "p1": 0.85,
+                "p2": 0.35,
+                "p3": 0
+              },
+              "start": 0
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

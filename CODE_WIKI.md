@@ -36,11 +36,3 @@
 
 总表：[docs/README.md](server/plugin/ds/storyStudio/docs/README.md)。按入口：剧本创作 / 视频创作 / 视频合成 / 3D 创作 / 素材创作。字典翻译：[翻译链路](code/翻译链路.md)。
 
-### 插件编辑器交互约定
-
-| 类别 | 约定 | 说明 |
-|---|---|---|
-| UI | 剧情帧播放高亮 | 调试播放（debugPlayStoryFrames）期间，`debugPlayStoryFramesBusy=true`，DockFrameCol 当前剧情帧下全部挂载对象行（mount-row：素材/编辑动作）追加 `--playing` 类：蓝色背景 `light-7` + 边框 `light-5`；结束 Busy=false 自动还原。帧列、mount 容器不变。 |
-| 音频 | 手势批量解锁 | `debugPlayStoryFrames()` 用户手势栈内：建完 audioPool 立刻对全部 `hasAudio` 轨道做「静音 play()→then pause/还原 muted」一次性解锁。避免后续异步回调中非手势触发的 play() 被浏览器策略拦截（NotAllowedError）。 |
-| 音频 | 单次播放语义 + 循环预留 | 每次调试播放会话：`audioPlayedIndices` Set 记录已播放轨道下标，`syncAudioAt` 在 `!loopAudio` 时对已播轨道跳过。会话结束 `clearAudio()` 清空 Set，下次播放重新计数。预留 `audioLoopEnabled=false`（ContentScenePlayback 字段）与 `loopAudio` 参数，后续接 UI 开关只需改字段来源。 |
-

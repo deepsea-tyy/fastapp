@@ -1,0 +1,222 @@
+{
+  "id": "energy_noise",
+  "name": "energy_noise",
+  "type": "quarks",
+  "category": "energy",
+  "images": {
+    "sprite": {
+      "kind": "particles",
+      "path": "images/quarks/particles/dot.png"
+    }
+  },
+  "parameters": [
+    {
+      "name": "count",
+      "label": "count",
+      "control": "number",
+      "default": 40,
+      "min": 0,
+      "max": 500,
+      "unit": "",
+      "map": "emissionOverTime"
+    },
+    {
+      "name": "size",
+      "label": "size",
+      "control": "pair",
+      "default": 0.03,
+      "min": 0.001,
+      "max": 1,
+      "unit": "m",
+      "map": "startSize"
+    },
+    {
+      "name": "speed",
+      "label": "speed",
+      "control": "pair",
+      "default": [
+        0.35,
+        0.45
+      ],
+      "min": 0,
+      "max": 5,
+      "unit": "",
+      "map": "startSpeed"
+    },
+    {
+      "name": "life",
+      "label": "life",
+      "control": "pair",
+      "default": 4000,
+      "min": 50,
+      "max": 20000,
+      "unit": "ms",
+      "map": "startLife"
+    },
+    {
+      "name": "range",
+      "label": "range",
+      "control": "range",
+      "default": {
+        "radius": 0.12
+      },
+      "min": 0.01,
+      "max": 8,
+      "unit": "m",
+      "map": "shape.radius"
+    },
+    {
+      "name": "color",
+      "label": "color",
+      "control": "color",
+      "default": {
+        "r": 1,
+        "g": 1,
+        "b": 1,
+        "a": 1
+      },
+      "map": "startColor"
+    },
+    {
+      "name": "spread",
+      "label": "spread",
+      "control": "number",
+      "default": 0.318,
+      "min": 0,
+      "max": 1,
+      "unit": "",
+      "map": "shape.angle"
+    },
+    {
+      "name": "duration",
+      "label": "duration",
+      "control": "duration",
+      "default": 1000,
+      "min": 100,
+      "max": 60000,
+      "unit": "ms",
+      "map": "duration"
+    },
+    {
+      "name": "alphaOverLife",
+      "label": "alphaOverLife",
+      "control": "pair",
+      "default": [
+        1,
+        0
+      ],
+      "min": 0,
+      "max": 1,
+      "unit": "",
+      "map": "ColorOverLife.alpha"
+    },
+    {
+      "name": "sizeOverLife",
+      "label": "sizeOverLife",
+      "control": "pair",
+      "default": [
+        1,
+        0
+      ],
+      "min": 0,
+      "max": 2,
+      "unit": "",
+      "map": "SizeOverLife"
+    }
+  ],
+  "duration": 1000,
+  "license": "MIT",
+  "source": "three.quarks/quarks.examples",
+  "version": 1,
+  "multilayer": false,
+  "emitter_euler": [
+    -90,
+    0,
+    0
+  ],
+  "config": {
+    "version": "3.0",
+    "autoDestroy": false,
+    "prewarm": false,
+    "onlyUsedByOther": false,
+    "startRotation": {
+      "type": "ConstantValue",
+      "value": 0
+    },
+    "emissionOverDistance": {
+      "type": "ConstantValue",
+      "value": 0
+    },
+    "startTileIndex": {
+      "type": "ConstantValue",
+      "value": 0
+    },
+    "uTileCount": 1,
+    "vTileCount": 1,
+    "blendTiles": false,
+    "softParticles": false,
+    "softNearFade": 0,
+    "softFarFade": 1,
+    "renderOrder": 0,
+    "worldSpace": true,
+    "emissionBursts": [],
+    "rendererEmitterSettings": {},
+    "looping": true,
+    "duration": 1,
+    "shape": {
+      "type": "cone",
+      "radius": 0.12,
+      "angle": 0.5,
+      "arc": 6.283185307179586,
+      "thickness": 1
+    },
+    "startLife": {
+      "type": "ConstantValue",
+      "value": 4
+    },
+    "startSpeed": {
+      "type": "IntervalValue",
+      "a": 0.35,
+      "b": 0.45
+    },
+    "startSize": {
+      "type": "ConstantValue",
+      "value": 0.03
+    },
+    "startColor": {
+      "type": "ConstantColor",
+      "color": {
+        "r": 1,
+        "g": 1,
+        "b": 1,
+        "a": 1
+      }
+    },
+    "emissionOverTime": {
+      "type": "ConstantValue",
+      "value": 40
+    },
+    "renderMode": 0,
+    "behaviors": [
+      {
+        "type": "Noise",
+        "frequency": {
+          "type": "ConstantValue",
+          "value": 1
+        },
+        "power": {
+          "type": "ConstantValue",
+          "value": 0.08
+        },
+        "positionAmount": {
+          "type": "ConstantValue",
+          "value": 1
+        },
+        "rotationAmount": {
+          "type": "ConstantValue",
+          "value": 0
+        }
+      }
+    ]
+  }
+}

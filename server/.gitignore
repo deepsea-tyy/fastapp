@@ -5,7 +5,11 @@ vendor/
 .env
 .DS_Store
 *.lock
-storage
+storage/*
+!storage/vfx/
+!storage/vfx/**
+storage/vfx/user/
+storage/vfx/user/**
 code-generator.php
 composer.phar
 swoole-cli

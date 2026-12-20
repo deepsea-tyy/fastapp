@@ -1,0 +1,111 @@
+{
+  "id": "precision_sword_rain",
+  "name": "precision_sword_rain",
+  "type": "threejs",
+  "category": "shockwave",
+  "space": "range",
+  "images": {},
+  "parameters": [
+    {
+      "name": "duration",
+      "label": "duration",
+      "control": "duration",
+      "default": 7000,
+      "min": 100,
+      "max": 60000,
+      "unit": "ms",
+      "map": "duration"
+    },
+    {
+      "name": "count",
+      "label": "count",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 1,
+      "unit": "",
+      "map": "count"
+    },
+    {
+      "name": "range",
+      "label": "range",
+      "control": "range",
+      "default": {
+        "radius": 1
+      },
+      "min": 0.5,
+      "max": 1.5,
+      "unit": "",
+      "map": "range"
+    },
+    {
+      "name": "color",
+      "label": "color",
+      "control": "color",
+      "default": {
+        "r": 0.361,
+        "g": 0.882,
+        "b": 1,
+        "a": 1
+      },
+      "map": "color"
+    },
+    {
+      "name": "size",
+      "label": "size",
+      "control": "number",
+      "default": 0.22,
+      "min": 0.05,
+      "max": 0.5,
+      "unit": "m",
+      "map": "size"
+    },
+    {
+      "name": "swordScale",
+      "label": "swordScale",
+      "control": "number",
+      "default": 1.15,
+      "min": 0.45,
+      "max": 1.65,
+      "unit": "",
+      "map": "swordScale"
+    },
+    {
+      "name": "intensity",
+      "label": "intensity",
+      "control": "number",
+      "default": 1.05,
+      "min": 0.4,
+      "max": 2,
+      "unit": "",
+      "map": "intensity"
+    },
+    {
+      "name": "trailLength",
+      "label": "trailLength",
+      "control": "number",
+      "default": 1.2,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "trailLength"
+    },
+    {
+      "name": "dissolveDrift",
+      "label": "dissolveDrift",
+      "control": "number",
+      "default": 1.15,
+      "min": 0.25,
+      "max": 2.2,
+      "unit": "",
+      "map": "dissolveDrift"
+    }
+  ],
+  "duration": 7000,
+  "license": "MIT",
+  "source": "00GameDevs",
+  "version": 1,
+  "config": {
+    "effect": "precision_sword_rain"
+  }
+}

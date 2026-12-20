@@ -1,0 +1,1040 @@
+{
+  "id": "muzzle_flash",
+  "name": "muzzle_flash",
+  "type": "quarks",
+  "category": "sparks",
+  "images": {
+    "atlas": {
+      "kind": "flipbooks",
+      "path": "images/quarks/flipbooks/muzzle_atlas.png",
+      "fixed": true
+    }
+  },
+  "parameters": [
+    {
+      "name": "count",
+      "label": "count",
+      "control": "number",
+      "default": 18,
+      "min": 0,
+      "max": 500,
+      "unit": "",
+      "map": "emissionBursts.0.count"
+    },
+    {
+      "name": "size",
+      "label": "size",
+      "control": "pair",
+      "default": [
+        0.05,
+        0.25
+      ],
+      "min": 0.001,
+      "max": 1,
+      "unit": "m",
+      "map": "startSize"
+    },
+    {
+      "name": "speed",
+      "label": "speed",
+      "control": "pair",
+      "default": [
+        0.4,
+        6
+      ],
+      "min": 0,
+      "max": 8,
+      "unit": "",
+      "map": "startSpeed"
+    },
+    {
+      "name": "life",
+      "label": "life",
+      "control": "pair",
+      "default": [
+        100,
+        200
+      ],
+      "min": 50,
+      "max": 20000,
+      "unit": "ms",
+      "map": "startLife"
+    },
+    {
+      "name": "range",
+      "label": "range",
+      "control": "range",
+      "default": {
+        "radius": 0.015
+      },
+      "min": 0.01,
+      "max": 8,
+      "unit": "m",
+      "map": "shape.radius"
+    },
+    {
+      "name": "color",
+      "label": "color",
+      "control": "color",
+      "default": {
+        "r": 1,
+        "g": 0.585716,
+        "b": 0.1691176,
+        "a": 1
+      },
+      "map": "startColor"
+    },
+    {
+      "name": "spread",
+      "label": "spread",
+      "control": "number",
+      "default": 0.222,
+      "min": 0,
+      "max": 1,
+      "unit": "",
+      "map": "shape.angle"
+    },
+    {
+      "name": "duration",
+      "label": "duration",
+      "control": "duration",
+      "default": 1000,
+      "min": 100,
+      "max": 60000,
+      "unit": "ms",
+      "map": "duration"
+    }
+  ],
+  "duration": 1000,
+  "license": "MIT",
+  "source": "three.quarks/quarks.examples",
+  "version": 1,
+  "multilayer": false,
+  "emitter_euler": null,
+  "config": {
+    "metadata": {
+      "version": 4.6,
+      "type": "Object",
+      "generator": "Object3D.toJSON"
+    },
+    "geometries": [],
+    "materials": [
+      {
+        "uuid": "0d7c349a-1ade-4a16-8e17-fe970a2868f6",
+        "type": "MeshBasicMaterial",
+        "color": 16777215,
+        "blending": 2,
+        "transparent": true,
+        "depthWrite": false,
+        "side": 2
+      },
+      {
+        "uuid": "b34652c2-78a1-4922-b146-b3c1ad061179",
+        "type": "MeshBasicMaterial",
+        "color": 16777215,
+        "blending": 1,
+        "transparent": true,
+        "depthWrite": false,
+        "side": 2
+      }
+    ],
+    "object": {
+      "uuid": "4da9e60d-58a9-4e9e-97a7-cf651bdefc1f",
+      "type": "Group",
+      "name": "muzzle_flash",
+      "layers": 1,
+      "matrix": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "children": [
+        {
+          "uuid": "669ab46f-339e-4c6d-bda1-bb4e3e9329a7",
+          "type": "ParticleEmitter",
+          "name": "beam",
+          "layers": 1,
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "ps": {
+            "version": "3.0",
+            "autoDestroy": false,
+            "prewarm": false,
+            "onlyUsedByOther": false,
+            "startRotation": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "emissionOverDistance": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "startTileIndex": {
+              "type": "ConstantValue",
+              "value": 1
+            },
+            "uTileCount": 10,
+            "vTileCount": 10,
+            "blendTiles": false,
+            "softParticles": false,
+            "softNearFade": 0,
+            "softFarFade": 1,
+            "renderOrder": 0,
+            "worldSpace": false,
+            "emissionBursts": [
+              {
+                "time": 0,
+                "count": {
+                  "type": "ConstantValue",
+                  "value": 1
+                },
+                "cycle": 1,
+                "interval": 0.01,
+                "probability": 1
+              }
+            ],
+            "rendererEmitterSettings": {},
+            "looping": false,
+            "duration": 1,
+            "shape": {
+              "type": "point"
+            },
+            "startLife": {
+              "type": "IntervalValue",
+              "a": 0.1,
+              "b": 0.2
+            },
+            "startSpeed": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "startSize": {
+              "type": "ConstantValue",
+              "value": 0.2
+            },
+            "startColor": {
+              "type": "ConstantColor",
+              "color": {
+                "r": 1,
+                "g": 0.585716,
+                "b": 0.1691176,
+                "a": 1
+              }
+            },
+            "emissionOverTime": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "renderMode": 0,
+            "behaviors": [
+              {
+                "type": "SizeOverLife",
+                "size": {
+                  "type": "PiecewiseBezier",
+                  "functions": [
+                    {
+                      "function": {
+                        "p0": 1,
+                        "p1": 0.95,
+                        "p2": 0.75,
+                        "p3": 0
+                      },
+                      "start": 0
+                    }
+                  ]
+                }
+              }
+            ],
+            "material": "0d7c349a-1ade-4a16-8e17-fe970a2868f6"
+          }
+        },
+        {
+          "uuid": "3b46b6e2-e164-4378-bb58-5088daa115a7",
+          "type": "ParticleEmitter",
+          "name": "muzzle1",
+          "layers": 1,
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0.05,
+            0,
+            0,
+            1
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "ps": {
+            "version": "3.0",
+            "autoDestroy": false,
+            "prewarm": false,
+            "onlyUsedByOther": false,
+            "startRotation": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "emissionOverDistance": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "startTileIndex": {
+              "type": "ConstantValue",
+              "value": 91
+            },
+            "uTileCount": 10,
+            "vTileCount": 10,
+            "blendTiles": false,
+            "softParticles": false,
+            "softNearFade": 0,
+            "softFarFade": 1,
+            "renderOrder": 2,
+            "worldSpace": false,
+            "emissionBursts": [
+              {
+                "time": 0,
+                "count": {
+                  "type": "ConstantValue",
+                  "value": 1
+                },
+                "cycle": 1,
+                "interval": 0.01,
+                "probability": 1
+              }
+            ],
+            "rendererEmitterSettings": {},
+            "looping": false,
+            "duration": 1,
+            "shape": {
+              "type": "point"
+            },
+            "startLife": {
+              "type": "IntervalValue",
+              "a": 0.1,
+              "b": 0.2
+            },
+            "startSpeed": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "startSize": {
+              "type": "IntervalValue",
+              "a": 0.05,
+              "b": 0.25
+            },
+            "startColor": {
+              "type": "ConstantColor",
+              "color": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+              }
+            },
+            "emissionOverTime": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "renderMode": 2,
+            "behaviors": [
+              {
+                "type": "ColorOverLife",
+                "color": {
+                  "type": "ColorRange",
+                  "a": {
+                    "r": 1,
+                    "g": 0.3882312,
+                    "b": 0.125,
+                    "a": 1
+                  },
+                  "b": {
+                    "r": 1,
+                    "g": 0.826827,
+                    "b": 0.3014706,
+                    "a": 1
+                  }
+                }
+              },
+              {
+                "type": "SizeOverLife",
+                "size": {
+                  "type": "PiecewiseBezier",
+                  "functions": [
+                    {
+                      "function": {
+                        "p0": 1,
+                        "p1": 0.95,
+                        "p2": 0.75,
+                        "p3": 0
+                      },
+                      "start": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "FrameOverLife",
+                "frame": {
+                  "type": "PiecewiseBezier",
+                  "functions": [
+                    {
+                      "function": {
+                        "p0": 91,
+                        "p1": 94,
+                        "p2": 97,
+                        "p3": 100
+                      },
+                      "start": 0
+                    }
+                  ]
+                }
+              }
+            ],
+            "material": "0d7c349a-1ade-4a16-8e17-fe970a2868f6"
+          }
+        },
+        {
+          "uuid": "7cb3bc4a-a909-44f1-b690-3076f531d8e8",
+          "type": "ParticleEmitter",
+          "name": "muzzle2",
+          "layers": 1,
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            -1,
+            0,
+            0,
+            0.05,
+            0,
+            0,
+            1
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "ps": {
+            "version": "3.0",
+            "autoDestroy": false,
+            "prewarm": false,
+            "onlyUsedByOther": false,
+            "startRotation": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "emissionOverDistance": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "startTileIndex": {
+              "type": "ConstantValue",
+              "value": 91
+            },
+            "uTileCount": 10,
+            "vTileCount": 10,
+            "blendTiles": false,
+            "softParticles": false,
+            "softNearFade": 0,
+            "softFarFade": 1,
+            "renderOrder": 2,
+            "worldSpace": false,
+            "emissionBursts": [
+              {
+                "time": 0,
+                "count": {
+                  "type": "ConstantValue",
+                  "value": 1
+                },
+                "cycle": 1,
+                "interval": 0.01,
+                "probability": 1
+              }
+            ],
+            "rendererEmitterSettings": {},
+            "looping": false,
+            "duration": 1,
+            "shape": {
+              "type": "point"
+            },
+            "startLife": {
+              "type": "IntervalValue",
+              "a": 0.1,
+              "b": 0.2
+            },
+            "startSpeed": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "startSize": {
+              "type": "IntervalValue",
+              "a": 0.05,
+              "b": 0.25
+            },
+            "startColor": {
+              "type": "ConstantColor",
+              "color": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+              }
+            },
+            "emissionOverTime": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "renderMode": 2,
+            "behaviors": [
+              {
+                "type": "ColorOverLife",
+                "color": {
+                  "type": "ColorRange",
+                  "a": {
+                    "r": 1,
+                    "g": 0.3882312,
+                    "b": 0.125,
+                    "a": 1
+                  },
+                  "b": {
+                    "r": 1,
+                    "g": 0.826827,
+                    "b": 0.3014706,
+                    "a": 1
+                  }
+                }
+              },
+              {
+                "type": "SizeOverLife",
+                "size": {
+                  "type": "PiecewiseBezier",
+                  "functions": [
+                    {
+                      "function": {
+                        "p0": 1,
+                        "p1": 0.95,
+                        "p2": 0.75,
+                        "p3": 0
+                      },
+                      "start": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "FrameOverLife",
+                "frame": {
+                  "type": "PiecewiseBezier",
+                  "functions": [
+                    {
+                      "function": {
+                        "p0": 91,
+                        "p1": 94,
+                        "p2": 97,
+                        "p3": 100
+                      },
+                      "start": 0
+                    }
+                  ]
+                }
+              }
+            ],
+            "material": "0d7c349a-1ade-4a16-8e17-fe970a2868f6"
+          }
+        },
+        {
+          "uuid": "47f79178-34c8-40c4-8242-8f18cd3e0bc3",
+          "type": "ParticleEmitter",
+          "name": "flash",
+          "layers": 1,
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "ps": {
+            "version": "3.0",
+            "autoDestroy": false,
+            "prewarm": false,
+            "onlyUsedByOther": false,
+            "startRotation": {
+              "type": "IntervalValue",
+              "a": -3.141592653589793,
+              "b": 3.141592653589793
+            },
+            "emissionOverDistance": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "startTileIndex": {
+              "type": "ConstantValue",
+              "value": 81
+            },
+            "uTileCount": 10,
+            "vTileCount": 10,
+            "blendTiles": false,
+            "softParticles": false,
+            "softNearFade": 0,
+            "softFarFade": 1,
+            "renderOrder": 2,
+            "worldSpace": false,
+            "emissionBursts": [
+              {
+                "time": 0,
+                "count": {
+                  "type": "ConstantValue",
+                  "value": 2
+                },
+                "cycle": 1,
+                "interval": 0.01,
+                "probability": 1
+              }
+            ],
+            "rendererEmitterSettings": {},
+            "looping": false,
+            "duration": 1,
+            "shape": {
+              "type": "point"
+            },
+            "startLife": {
+              "type": "IntervalValue",
+              "a": 0.1,
+              "b": 0.2
+            },
+            "startSpeed": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "startSize": {
+              "type": "IntervalValue",
+              "a": 0.05,
+              "b": 0.125
+            },
+            "startColor": {
+              "type": "ConstantColor",
+              "color": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+              }
+            },
+            "emissionOverTime": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "renderMode": 0,
+            "behaviors": [
+              {
+                "type": "ColorOverLife",
+                "color": {
+                  "type": "ColorRange",
+                  "a": {
+                    "r": 1,
+                    "g": 0.95,
+                    "b": 0.82,
+                    "a": 1
+                  },
+                  "b": {
+                    "r": 1,
+                    "g": 0.38,
+                    "b": 0.12,
+                    "a": 1
+                  }
+                }
+              },
+              {
+                "type": "FrameOverLife",
+                "frame": {
+                  "type": "PiecewiseBezier",
+                  "functions": [
+                    {
+                      "function": {
+                        "p0": 81,
+                        "p1": 84.333,
+                        "p2": 87.666,
+                        "p3": 91
+                      },
+                      "start": 0
+                    }
+                  ]
+                }
+              }
+            ],
+            "material": "0d7c349a-1ade-4a16-8e17-fe970a2868f6"
+          }
+        },
+        {
+          "uuid": "318021e2-3548-44c7-bfa0-8e39eb33c6ba",
+          "type": "ParticleEmitter",
+          "name": "smoke",
+          "layers": 1,
+          "matrix": [
+            0,
+            0,
+            -1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "ps": {
+            "version": "3.0",
+            "autoDestroy": false,
+            "prewarm": false,
+            "onlyUsedByOther": false,
+            "startRotation": {
+              "type": "IntervalValue",
+              "a": -3.141592653589793,
+              "b": 3.141592653589793
+            },
+            "emissionOverDistance": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "startTileIndex": {
+              "type": "ConstantValue",
+              "value": 81
+            },
+            "uTileCount": 10,
+            "vTileCount": 10,
+            "blendTiles": false,
+            "softParticles": false,
+            "softNearFade": 0,
+            "softFarFade": 1,
+            "renderOrder": -2,
+            "worldSpace": true,
+            "emissionBursts": [
+              {
+                "time": 0,
+                "count": {
+                  "type": "ConstantValue",
+                  "value": 5
+                },
+                "cycle": 1,
+                "interval": 0.01,
+                "probability": 1
+              }
+            ],
+            "rendererEmitterSettings": {},
+            "looping": false,
+            "duration": 2.5,
+            "shape": {
+              "type": "cone",
+              "angle": 0.3490658503988659,
+              "radius": 0.015,
+              "thickness": 1,
+              "arc": 6.283185307179586
+            },
+            "startLife": {
+              "type": "IntervalValue",
+              "a": 0.6,
+              "b": 0.8
+            },
+            "startSpeed": {
+              "type": "IntervalValue",
+              "a": 0.04000000000000001,
+              "b": 1.2000000000000002
+            },
+            "startSize": {
+              "type": "IntervalValue",
+              "a": 0.037500000000000006,
+              "b": 0.07500000000000001
+            },
+            "startColor": {
+              "type": "RandomColor",
+              "a": {
+                "r": 0.6323,
+                "g": 0.6323,
+                "b": 0.6323,
+                "a": 0.31
+              },
+              "b": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 0.54
+              }
+            },
+            "emissionOverTime": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "renderMode": 0,
+            "behaviors": [
+              {
+                "type": "ColorOverLife",
+                "color": {
+                  "type": "ColorRange",
+                  "a": {
+                    "r": 1,
+                    "g": 1,
+                    "b": 1,
+                    "a": 1
+                  },
+                  "b": {
+                    "r": 1,
+                    "g": 1,
+                    "b": 1,
+                    "a": 0
+                  }
+                }
+              },
+              {
+                "type": "RotationOverLife",
+                "angularVelocity": {
+                  "type": "IntervalValue",
+                  "a": -0.7853981633974483,
+                  "b": 0.7853981633974483
+                }
+              },
+              {
+                "type": "FrameOverLife",
+                "frame": {
+                  "type": "PiecewiseBezier",
+                  "functions": [
+                    {
+                      "function": {
+                        "p0": 28,
+                        "p1": 31,
+                        "p2": 34,
+                        "p3": 37
+                      },
+                      "start": 0
+                    }
+                  ]
+                }
+              }
+            ],
+            "material": "b34652c2-78a1-4922-b146-b3c1ad061179"
+          }
+        },
+        {
+          "uuid": "ac297c0d-2543-4786-9b7e-d0660a162164",
+          "type": "ParticleEmitter",
+          "name": "particles",
+          "layers": 1,
+          "matrix": [
+            0,
+            0,
+            -1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "ps": {
+            "version": "3.0",
+            "autoDestroy": false,
+            "prewarm": false,
+            "onlyUsedByOther": false,
+            "startRotation": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "emissionOverDistance": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "startTileIndex": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "uTileCount": 10,
+            "vTileCount": 10,
+            "blendTiles": false,
+            "softParticles": false,
+            "softNearFade": 0,
+            "softFarFade": 1,
+            "renderOrder": 1,
+            "worldSpace": true,
+            "emissionBursts": [
+              {
+                "time": 0,
+                "count": {
+                  "type": "ConstantValue",
+                  "value": 8
+                },
+                "cycle": 1,
+                "interval": 0.01,
+                "probability": 1
+              }
+            ],
+            "rendererEmitterSettings": {
+              "speedFactor": 0.4
+            },
+            "looping": false,
+            "duration": 1,
+            "shape": {
+              "type": "cone",
+              "angle": 0.3490658503988659,
+              "radius": 0.015,
+              "thickness": 1,
+              "arc": 6.283185307179586
+            },
+            "startLife": {
+              "type": "IntervalValue",
+              "a": 0.2,
+              "b": 0.6
+            },
+            "startSpeed": {
+              "type": "IntervalValue",
+              "a": 0.4,
+              "b": 6
+            },
+            "startSize": {
+              "type": "IntervalValue",
+              "a": 0.005000000000000001,
+              "b": 0.015
+            },
+            "startColor": {
+              "type": "RandomColor",
+              "a": {
+                "r": 1,
+                "g": 0.91,
+                "b": 0.51,
+                "a": 1
+              },
+              "b": {
+                "r": 1,
+                "g": 0.44,
+                "b": 0.16,
+                "a": 1
+              }
+            },
+            "emissionOverTime": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "renderMode": 1,
+            "behaviors": [
+              {
+                "type": "SizeOverLife",
+                "size": {
+                  "type": "PiecewiseBezier",
+                  "functions": [
+                    {
+                      "function": {
+                        "p0": 1,
+                        "p1": 0.95,
+                        "p2": 0.75,
+                        "p3": 0
+                      },
+                      "start": 0
+                    }
+                  ]
+                }
+              }
+            ],
+            "material": "0d7c349a-1ade-4a16-8e17-fe970a2868f6"
+          }
+        }
+      ]
+    },
+    "images": [],
+    "textures": []
+  }
+}
