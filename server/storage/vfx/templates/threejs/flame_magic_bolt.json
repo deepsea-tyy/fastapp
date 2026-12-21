@@ -1,0 +1,47 @@
+{
+  "id": "flame_magic_bolt",
+  "name": "flame_magic_bolt",
+  "type": "threejs",
+  "category": "projectile",
+  "space": "range",
+  "images": {},
+  "parameters": [
+    {
+      "name": "duration",
+      "label": "duration",
+      "control": "duration",
+      "default": 3400,
+      "min": 100,
+      "max": 60000,
+      "unit": "ms",
+      "map": "duration"
+    },
+    {
+      "name": "size",
+      "label": "size",
+      "control": "number",
+      "default": 0.813,
+      "min": 0.203,
+      "max": 3.252,
+      "unit": "m",
+      "map": "size"
+    },
+    {
+      "name": "speed",
+      "label": "speed",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "speed"
+    }
+  ],
+  "duration": 3400,
+  "license": "MIT",
+  "source": "00GameDevs",
+  "version": 1,
+  "config": {
+    "effect": "flame_magic_bolt"
+  }
+}

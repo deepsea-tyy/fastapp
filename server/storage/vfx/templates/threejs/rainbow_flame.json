@@ -1,0 +1,196 @@
+{
+  "id": "rainbow_flame",
+  "name": "rainbow_flame",
+  "type": "threejs",
+  "category": "area",
+  "space": "range",
+  "images": {},
+  "parameters": [
+    {
+      "name": "duration",
+      "label": "duration",
+      "control": "duration",
+      "default": 8000,
+      "min": 3000,
+      "max": 20000,
+      "unit": "ms",
+      "map": "duration"
+    },
+    {
+      "name": "count",
+      "label": "count",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 1,
+      "unit": "",
+      "map": "count"
+    },
+    {
+      "name": "size",
+      "label": "size",
+      "control": "number",
+      "default": 0.467,
+      "min": 0.117,
+      "max": 1.868,
+      "unit": "m",
+      "map": "size"
+    },
+    {
+      "name": "speed",
+      "label": "speed",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "speed"
+    },
+    {
+      "name": "glowIntensity",
+      "label": "glowIntensity",
+      "control": "number",
+      "default": 1,
+      "min": 0,
+      "max": 2.2,
+      "unit": "",
+      "map": "glowIntensity"
+    },
+    {
+      "name": "intensity",
+      "label": "intensity",
+      "control": "number",
+      "default": 1.05,
+      "min": 0.45,
+      "max": 1.85,
+      "unit": "",
+      "map": "intensity"
+    },
+    {
+      "name": "turbulence",
+      "label": "turbulence",
+      "control": "number",
+      "default": 1.08,
+      "min": 0.2,
+      "max": 2,
+      "unit": "",
+      "map": "turbulence"
+    },
+    {
+      "name": "wingSpread",
+      "label": "wingSpread",
+      "control": "number",
+      "default": 1,
+      "min": 0.6,
+      "max": 1.45,
+      "unit": "",
+      "map": "wingSpread"
+    },
+    {
+      "name": "starIntensity",
+      "label": "starIntensity",
+      "control": "number",
+      "default": 1.15,
+      "min": 0,
+      "max": 2,
+      "unit": "",
+      "map": "starIntensity"
+    },
+    {
+      "name": "saturation",
+      "label": "saturation",
+      "control": "number",
+      "default": 1.16,
+      "min": 0.5,
+      "max": 1.5,
+      "unit": "",
+      "map": "saturation"
+    },
+    {
+      "name": "colorCore",
+      "label": "colorCore",
+      "control": "color",
+      "default": {
+        "r": 1,
+        "g": 0.9490196078431372,
+        "b": 0.6980392156862745,
+        "a": 1
+      },
+      "map": "colorCore"
+    },
+    {
+      "name": "colorWarm",
+      "label": "colorWarm",
+      "control": "color",
+      "default": {
+        "r": 1,
+        "g": 0.3607843137254902,
+        "b": 0,
+        "a": 1
+      },
+      "map": "colorWarm"
+    },
+    {
+      "name": "colorMagenta",
+      "label": "colorMagenta",
+      "control": "color",
+      "default": {
+        "r": 1,
+        "g": 0.03137254901960784,
+        "b": 0.4980392156862745,
+        "a": 1
+      },
+      "map": "colorMagenta"
+    },
+    {
+      "name": "colorEmerald",
+      "label": "colorEmerald",
+      "control": "color",
+      "default": {
+        "r": 0.0392156862745098,
+        "g": 0.9019607843137255,
+        "b": 0.6196078431372549,
+        "a": 1
+      },
+      "map": "colorEmerald"
+    },
+    {
+      "name": "colorCobalt",
+      "label": "colorCobalt",
+      "control": "color",
+      "default": {
+        "r": 0.08627450980392157,
+        "g": 0.27058823529411763,
+        "b": 1,
+        "a": 1
+      },
+      "map": "colorCobalt"
+    },
+    {
+      "name": "colorVoid",
+      "label": "colorVoid",
+      "control": "color",
+      "default": {
+        "r": 0.16862745098039217,
+        "g": 0.023529411764705882,
+        "b": 0.34901960784313724,
+        "a": 1
+      },
+      "map": "colorVoid"
+    },
+    {
+      "name": "quality",
+      "label": "quality",
+      "control": "text",
+      "default": "high",
+      "map": "quality"
+    }
+  ],
+  "duration": 8000,
+  "license": "MIT",
+  "source": "00GameDevs",
+  "version": 1,
+  "config": {
+    "effect": "rainbow_flame"
+  }
+}

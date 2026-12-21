@@ -1,0 +1,59 @@
+{
+  "id": "anime_flame_shield",
+  "name": "anime_flame_shield",
+  "type": "threejs",
+  "category": "shield",
+  "space": "range",
+  "images": {},
+  "parameters": [
+    {
+      "name": "duration",
+      "label": "duration",
+      "control": "duration",
+      "default": 6250,
+      "min": 100,
+      "max": 60000,
+      "unit": "ms",
+      "map": "duration"
+    },
+    {
+      "name": "color",
+      "label": "color",
+      "control": "color",
+      "default": {
+        "r": 1,
+        "g": 0.4627450980392157,
+        "b": 0.12156862745098039,
+        "a": 1
+      },
+      "map": "color"
+    },
+    {
+      "name": "size",
+      "label": "size",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 4,
+      "unit": "m",
+      "map": "size"
+    },
+    {
+      "name": "speed",
+      "label": "speed",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "speed"
+    }
+  ],
+  "duration": 6250,
+  "license": "MIT",
+  "source": "00GameDevs",
+  "version": 1,
+  "config": {
+    "effect": "anime_flame_shield"
+  }
+}

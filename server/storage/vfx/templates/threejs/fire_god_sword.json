@@ -1,0 +1,125 @@
+{
+  "id": "fire_god_sword",
+  "name": "fire_god_sword",
+  "type": "threejs",
+  "category": "descent",
+  "space": "range",
+  "images": {},
+  "parameters": [
+    {
+      "name": "duration",
+      "label": "duration",
+      "control": "duration",
+      "default": 12450,
+      "min": 100,
+      "max": 60000,
+      "unit": "ms",
+      "map": "duration"
+    },
+    {
+      "name": "size",
+      "label": "size",
+      "control": "number",
+      "default": 0.046,
+      "min": 0.011,
+      "max": 0.184,
+      "unit": "m",
+      "map": "size"
+    },
+    {
+      "name": "coreColor",
+      "label": "coreColor",
+      "control": "color",
+      "default": {
+        "r": 1,
+        "g": 0.9607843137254902,
+        "b": 0.7686274509803922,
+        "a": 1
+      },
+      "map": "coreColor"
+    },
+    {
+      "name": "flameColor",
+      "label": "flameColor",
+      "control": "color",
+      "default": {
+        "r": 1,
+        "g": 0.47843137254901963,
+        "b": 0.0784313725490196,
+        "a": 1
+      },
+      "map": "flameColor"
+    },
+    {
+      "name": "deepColor",
+      "label": "deepColor",
+      "control": "color",
+      "default": {
+        "r": 0.611764705882353,
+        "g": 0.07058823529411765,
+        "b": 0.1411764705882353,
+        "a": 1
+      },
+      "map": "deepColor"
+    },
+    {
+      "name": "cloudColor",
+      "label": "cloudColor",
+      "control": "color",
+      "default": {
+        "r": 0.10980392156862745,
+        "g": 0.0784313725490196,
+        "b": 0.11372549019607843,
+        "a": 1
+      },
+      "map": "cloudColor"
+    },
+    {
+      "name": "speed",
+      "label": "speed",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "speed"
+    },
+    {
+      "name": "glowIntensity",
+      "label": "glowIntensity",
+      "control": "number",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "unit": "",
+      "map": "glowIntensity"
+    },
+    {
+      "name": "turbulence",
+      "label": "turbulence",
+      "control": "number",
+      "default": 1,
+      "min": 0,
+      "max": 3,
+      "unit": "",
+      "map": "turbulence"
+    },
+    {
+      "name": "blastScale",
+      "label": "blastScale",
+      "control": "number",
+      "default": 1,
+      "min": 0.5,
+      "max": 2,
+      "unit": "",
+      "map": "blastScale"
+    }
+  ],
+  "duration": 12450,
+  "license": "MIT",
+  "source": "00GameDevs",
+  "version": 1,
+  "config": {
+    "effect": "fire_god_sword"
+  }
+}

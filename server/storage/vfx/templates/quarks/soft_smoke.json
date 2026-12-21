@@ -1,0 +1,355 @@
+{
+  "id": "soft_smoke",
+  "name": "soft_smoke",
+  "type": "quarks",
+  "category": "smoke",
+  "space": "range",
+  "images": {
+    "smoke": {
+      "kind": "flipbooks",
+      "path": "images/quarks/flipbooks/cfxr_smoke.png",
+      "fixed": true
+    }
+  },
+  "parameters": [
+    {
+      "name": "count",
+      "label": "count",
+      "control": "number",
+      "default": 60,
+      "min": 0,
+      "max": 500,
+      "unit": "",
+      "map": "emissionOverTime"
+    },
+    {
+      "name": "size",
+      "label": "size",
+      "control": "pair",
+      "default": 0.36,
+      "min": 0.007,
+      "max": 8,
+      "unit": "m",
+      "map": "startSize"
+    },
+    {
+      "name": "speed",
+      "label": "speed",
+      "control": "pair",
+      "default": 1.8,
+      "min": 0,
+      "max": 8,
+      "unit": "",
+      "map": "startSpeed"
+    },
+    {
+      "name": "life",
+      "label": "life",
+      "control": "pair",
+      "default": 2000,
+      "min": 50,
+      "max": 20000,
+      "unit": "ms",
+      "map": "startLife"
+    },
+    {
+      "name": "range",
+      "label": "range",
+      "control": "range",
+      "default": {
+        "radius": 0.5
+      },
+      "min": 0.05,
+      "max": 50,
+      "unit": "m",
+      "map": "shape.radius"
+    },
+    {
+      "name": "color",
+      "label": "color",
+      "control": "color",
+      "default": {
+        "r": 1,
+        "g": 1,
+        "b": 1,
+        "a": 1
+      },
+      "map": "startColor"
+    },
+    {
+      "name": "spread",
+      "label": "spread",
+      "control": "number",
+      "default": 0.2,
+      "min": 0,
+      "max": 1,
+      "unit": "",
+      "map": "shape.angle"
+    },
+    {
+      "name": "duration",
+      "label": "duration",
+      "control": "duration",
+      "default": 1000,
+      "min": 100,
+      "max": 60000,
+      "unit": "ms",
+      "map": "duration"
+    }
+  ],
+  "duration": 1000,
+  "license": "MIT",
+  "source": "three.quarks/quarks.examples",
+  "version": 1,
+  "multilayer": false,
+  "emitter_euler": null,
+  "config": {
+    "metadata": {
+      "version": 4.7,
+      "type": "Object",
+      "generator": "Object3D.toJSON"
+    },
+    "geometries": [
+      {
+        "uuid": "e8471e56-6da0-4a4e-a414-87c937f164cf",
+        "type": "PlaneGeometry",
+        "name": "",
+        "width": 1,
+        "height": 1,
+        "widthSegments": 1,
+        "heightSegments": 1
+      }
+    ],
+    "materials": [
+      {
+        "uuid": "51d4fff1-12ed-414e-9564-df85ba717b64",
+        "type": "MeshBasicMaterial",
+        "blending": 1,
+        "side": 2,
+        "shadowSide": null,
+        "vertexColors": false,
+        "opacity": 1,
+        "transparent": true,
+        "blendSrc": 204,
+        "blendDst": 205,
+        "blendEquation": 100,
+        "blendSrcAlpha": null,
+        "blendDstAlpha": null,
+        "blendEquationAlpha": null,
+        "blendColor": 0,
+        "blendAlpha": 0,
+        "depthFunc": 3,
+        "depthTest": true,
+        "depthWrite": false,
+        "colorWrite": true,
+        "clipIntersection": false,
+        "clipShadows": false,
+        "stencilWriteMask": 255,
+        "stencilFunc": 519,
+        "stencilRef": 0,
+        "stencilFuncMask": 255,
+        "stencilFail": 7680,
+        "stencilZFail": 7680,
+        "stencilZPass": 7680,
+        "stencilWrite": false,
+        "polygonOffset": false,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": 0,
+        "dithering": false,
+        "alphaTest": 0,
+        "alphaHash": false,
+        "alphaToCoverage": false,
+        "premultipliedAlpha": false,
+        "forceSinglePass": false,
+        "allowOverride": true,
+        "visible": true,
+        "toneMapped": true,
+        "name": "",
+        "color": 16777215,
+        "envMapRotation": [
+          0,
+          0,
+          0,
+          "XYZ"
+        ],
+        "reflectivity": 1,
+        "refractionRatio": 0.98,
+        "wireframe": false,
+        "wireframeLinewidth": 1,
+        "wireframeLinecap": "round",
+        "wireframeLinejoin": "round",
+        "fog": true
+      }
+    ],
+    "object": {
+      "uuid": "935422dd-46d0-42cc-b776-926a78e2775a",
+      "type": "Group",
+      "name": "soft_smoke",
+      "castShadow": false,
+      "receiveShadow": false,
+      "visible": true,
+      "frustumCulled": true,
+      "renderOrder": 0,
+      "static": false,
+      "matrixAutoUpdate": true,
+      "layers": 1,
+      "matrix": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "children": [
+        {
+          "uuid": "3ebb5380-0366-4819-b09a-2c11ed561ba4",
+          "type": "ParticleEmitter",
+          "name": "beam",
+          "castShadow": false,
+          "receiveShadow": false,
+          "visible": true,
+          "frustumCulled": true,
+          "renderOrder": 0,
+          "static": false,
+          "matrixAutoUpdate": true,
+          "layers": 1,
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "ps": {
+            "version": "3.0",
+            "autoDestroy": false,
+            "looping": true,
+            "prewarm": false,
+            "duration": 2,
+            "shape": {
+              "type": "point"
+            },
+            "startLife": {
+              "type": "ConstantValue",
+              "value": 2
+            },
+            "startSpeed": {
+              "type": "ConstantValue",
+              "value": 1.7999999999999998
+            },
+            "startRotation": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "startSize": {
+              "type": "ConstantValue",
+              "value": 0.36
+            },
+            "startColor": {
+              "type": "ConstantColor",
+              "color": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+              }
+            },
+            "emissionOverTime": {
+              "type": "ConstantValue",
+              "value": 60
+            },
+            "emissionOverDistance": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "emissionBursts": [],
+            "onlyUsedByOther": false,
+            "instancingGeometry": "e8471e56-6da0-4a4e-a414-87c937f164cf",
+            "renderOrder": 0,
+            "renderMode": 0,
+            "rendererEmitterSettings": {},
+            "material": "51d4fff1-12ed-414e-9564-df85ba717b64",
+            "layers": 1,
+            "startTileIndex": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "uTileCount": 2,
+            "vTileCount": 2,
+            "blendTiles": true,
+            "softParticles": false,
+            "softFarFade": 1,
+            "softNearFade": 0,
+            "behaviors": [
+              {
+                "type": "FrameOverLife",
+                "frame": {
+                  "type": "PiecewiseBezier",
+                  "functions": [
+                    {
+                      "function": {
+                        "p0": 0,
+                        "p1": 1.33333,
+                        "p2": 2.66667,
+                        "p3": 4
+                      },
+                      "start": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "ForceOverLife",
+                "x": {
+                  "type": "ConstantValue",
+                  "value": 0
+                },
+                "y": {
+                  "type": "ConstantValue",
+                  "value": -1.7999999999999998
+                },
+                "z": {
+                  "type": "ConstantValue",
+                  "value": 0
+                }
+              }
+            ],
+            "worldSpace": true
+          }
+        }
+      ]
+    }
+  }
+}

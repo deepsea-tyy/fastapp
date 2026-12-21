@@ -1,0 +1,157 @@
+{
+  "id": "comic_ink_arcs",
+  "name": "comic_ink_arcs",
+  "type": "threejs",
+  "category": "burst",
+  "space": "range",
+  "images": {},
+  "parameters": [
+    {
+      "name": "duration",
+      "label": "duration",
+      "control": "duration",
+      "default": 1530,
+      "min": 100,
+      "max": 60000,
+      "unit": "ms",
+      "map": "duration"
+    },
+    {
+      "name": "size",
+      "label": "size",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 4,
+      "unit": "m",
+      "map": "size"
+    },
+    {
+      "name": "speed",
+      "label": "speed",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "speed"
+    },
+    {
+      "name": "inkStyle",
+      "label": "inkStyle",
+      "control": "number",
+      "default": 0,
+      "min": 0,
+      "max": 7,
+      "unit": "",
+      "map": "inkStyle"
+    },
+    {
+      "name": "inkArcCount",
+      "label": "inkArcCount",
+      "control": "number",
+      "default": 9,
+      "min": 0,
+      "max": 32,
+      "unit": "",
+      "map": "inkArcCount"
+    },
+    {
+      "name": "inkArcWidth",
+      "label": "inkArcWidth",
+      "control": "number",
+      "default": 0.25,
+      "min": 0.25,
+      "max": 3,
+      "unit": "",
+      "map": "inkArcWidth"
+    },
+    {
+      "name": "inkArcLength",
+      "label": "inkArcLength",
+      "control": "number",
+      "default": 0.9,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "inkArcLength"
+    },
+    {
+      "name": "inkRadius",
+      "label": "inkRadius",
+      "control": "number",
+      "default": 0.7,
+      "min": 0.5,
+      "max": 2,
+      "unit": "",
+      "map": "inkRadius"
+    },
+    {
+      "name": "inkSpeed",
+      "label": "inkSpeed",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "inkSpeed"
+    },
+    {
+      "name": "inkIrregularity",
+      "label": "inkIrregularity",
+      "control": "number",
+      "default": 0,
+      "min": 0,
+      "max": 1,
+      "unit": "",
+      "map": "inkIrregularity"
+    },
+    {
+      "name": "inkDryness",
+      "label": "inkDryness",
+      "control": "number",
+      "default": 0.46,
+      "min": 0,
+      "max": 1,
+      "unit": "",
+      "map": "inkDryness"
+    },
+    {
+      "name": "inkOpacity",
+      "label": "inkOpacity",
+      "control": "number",
+      "default": 0.9,
+      "min": 0.1,
+      "max": 1,
+      "unit": "",
+      "map": "inkOpacity"
+    },
+    {
+      "name": "inkArcDuration",
+      "label": "inkArcDuration",
+      "control": "number",
+      "default": 0.75,
+      "min": 0.2,
+      "max": 1.5,
+      "unit": "",
+      "map": "inkArcDuration"
+    },
+    {
+      "name": "inkFadeStart",
+      "label": "inkFadeStart",
+      "control": "number",
+      "default": 0.45,
+      "min": 0.2,
+      "max": 0.8,
+      "unit": "",
+      "map": "inkFadeStart"
+    }
+  ],
+  "duration": 1530,
+  "license": "MIT",
+  "source": "00GameDevs",
+  "version": 1,
+  "config": {
+    "effect": "comic_ink_arcs"
+  }
+}

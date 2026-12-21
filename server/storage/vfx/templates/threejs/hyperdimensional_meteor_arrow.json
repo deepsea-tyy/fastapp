@@ -1,0 +1,87 @@
+{
+  "id": "hyperdimensional_meteor_arrow",
+  "name": "hyperdimensional_meteor_arrow",
+  "type": "threejs",
+  "category": "descent",
+  "space": "range",
+  "images": {},
+  "parameters": [
+    {
+      "name": "duration",
+      "label": "duration",
+      "control": "duration",
+      "default": 7500,
+      "min": 100,
+      "max": 60000,
+      "unit": "ms",
+      "map": "duration"
+    },
+    {
+      "name": "size",
+      "label": "size",
+      "control": "number",
+      "default": 0.209,
+      "min": 0.052,
+      "max": 0.836,
+      "unit": "m",
+      "map": "size"
+    },
+    {
+      "name": "speed",
+      "label": "speed",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "speed"
+    },
+    {
+      "name": "quantity",
+      "label": "quantity",
+      "control": "number",
+      "default": 60,
+      "min": 12,
+      "max": 60,
+      "unit": "",
+      "map": "quantity"
+    },
+    {
+      "name": "arrowSize",
+      "label": "arrowSize",
+      "control": "number",
+      "default": 1,
+      "min": 0.5,
+      "max": 1.75,
+      "unit": "",
+      "map": "arrowSize"
+    },
+    {
+      "name": "blastSize",
+      "label": "blastSize",
+      "control": "number",
+      "default": 1,
+      "min": 0.5,
+      "max": 1.5,
+      "unit": "",
+      "map": "blastSize"
+    },
+    {
+      "name": "blastGlow",
+      "label": "blastGlow",
+      "control": "number",
+      "default": 1,
+      "min": 0,
+      "max": 2,
+      "unit": "",
+      "map": "blastGlow"
+    }
+  ],
+  "duration": 7500,
+  "license": "MIT",
+  "source": "00GameDevs",
+  "version": 1,
+  "config": {
+    "effect": "hyperdimensional_meteor_arrow"
+  }
+}

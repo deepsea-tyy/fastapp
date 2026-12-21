@@ -1,0 +1,172 @@
+{
+  "id": "thunderstorm",
+  "name": "thunderstorm",
+  "type": "threejs",
+  "category": "environment",
+  "space": "range",
+  "images": {},
+  "parameters": [
+    {
+      "name": "duration",
+      "label": "duration",
+      "control": "duration",
+      "default": 10000,
+      "min": 100,
+      "max": 60000,
+      "unit": "ms",
+      "map": "duration"
+    },
+    {
+      "name": "color",
+      "label": "color",
+      "control": "color",
+      "default": {
+        "r": 0.1568627450980392,
+        "g": 0.7215686274509804,
+        "b": 1,
+        "a": 1
+      },
+      "map": "color"
+    },
+    {
+      "name": "size",
+      "label": "size",
+      "control": "number",
+      "default": 0.122,
+      "min": 0.03,
+      "max": 0.488,
+      "unit": "m",
+      "map": "size"
+    },
+    {
+      "name": "secondaryColor",
+      "label": "secondaryColor",
+      "control": "color",
+      "default": {
+        "r": 0.6588235294117647,
+        "g": 0.3333333333333333,
+        "b": 0.9686274509803922,
+        "a": 1
+      },
+      "map": "secondaryColor"
+    },
+    {
+      "name": "cloudColor",
+      "label": "cloudColor",
+      "control": "color",
+      "default": {
+        "r": 0.19607843137254902,
+        "g": 0.25882352941176473,
+        "b": 0.3764705882352941,
+        "a": 1
+      },
+      "map": "cloudColor"
+    },
+    {
+      "name": "sparkColor",
+      "label": "sparkColor",
+      "control": "color",
+      "default": {
+        "r": 1,
+        "g": 0.5215686274509804,
+        "b": 0.1568627450980392,
+        "a": 1
+      },
+      "map": "sparkColor"
+    },
+    {
+      "name": "speed",
+      "label": "speed",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "speed"
+    },
+    {
+      "name": "bloomIntensity",
+      "label": "bloomIntensity",
+      "control": "number",
+      "default": 0,
+      "min": 0,
+      "max": 2,
+      "unit": "",
+      "map": "bloomIntensity"
+    },
+    {
+      "name": "strikeDensity",
+      "label": "strikeDensity",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 1.22,
+      "unit": "",
+      "map": "strikeDensity"
+    },
+    {
+      "name": "boltThickness",
+      "label": "boltThickness",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "boltThickness"
+    },
+    {
+      "name": "swirlSpeed",
+      "label": "swirlSpeed",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "swirlSpeed"
+    },
+    {
+      "name": "rainIntensity",
+      "label": "rainIntensity",
+      "control": "number",
+      "default": 1,
+      "min": 0,
+      "max": 2,
+      "unit": "",
+      "map": "rainIntensity"
+    },
+    {
+      "name": "erosionSharpness",
+      "label": "erosionSharpness",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "erosionSharpness"
+    },
+    {
+      "name": "cloudHeight",
+      "label": "cloudHeight",
+      "control": "number",
+      "default": 2,
+      "min": 1,
+      "max": 3,
+      "unit": "",
+      "map": "cloudHeight"
+    },
+    {
+      "name": "quality",
+      "label": "quality",
+      "control": "text",
+      "default": "high",
+      "map": "quality"
+    }
+  ],
+  "duration": 10000,
+  "license": "MIT",
+  "source": "00GameDevs",
+  "version": 1,
+  "config": {
+    "effect": "thunderstorm"
+  }
+}

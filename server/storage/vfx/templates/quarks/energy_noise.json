@@ -2,7 +2,8 @@
   "id": "energy_noise",
   "name": "energy_noise",
   "type": "quarks",
-  "category": "energy",
+  "category": "jet",
+  "space": "range",
   "images": {
     "sprite": {
       "kind": "particles",
@@ -24,9 +25,9 @@
       "name": "size",
       "label": "size",
       "control": "pair",
-      "default": 0.03,
-      "min": 0.001,
-      "max": 1,
+      "default": 0.188,
+      "min": 0.006,
+      "max": 6.25,
       "unit": "m",
       "map": "startSize"
     },
@@ -58,10 +59,10 @@
       "label": "range",
       "control": "range",
       "default": {
-        "radius": 0.12
+        "radius": 0.75
       },
-      "min": 0.01,
-      "max": 8,
+      "min": 0.062,
+      "max": 50,
       "unit": "m",
       "map": "shape.radius"
     },
@@ -165,7 +166,7 @@
     "duration": 1,
     "shape": {
       "type": "cone",
-      "radius": 0.12,
+      "radius": 0.75,
       "angle": 0.5,
       "arc": 6.283185307179586,
       "thickness": 1
@@ -181,7 +182,7 @@
     },
     "startSize": {
       "type": "ConstantValue",
-      "value": 0.03
+      "value": 0.188
     },
     "startColor": {
       "type": "ConstantColor",

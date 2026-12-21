@@ -3,6 +3,7 @@
   "name": "weather_rain",
   "type": "quarks",
   "category": "weather",
+  "space": "range",
   "images": {
     "sprite": {
       "kind": "particles",

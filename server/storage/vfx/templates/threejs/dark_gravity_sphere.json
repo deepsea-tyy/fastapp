@@ -1,0 +1,47 @@
+{
+  "id": "dark_gravity_sphere",
+  "name": "dark_gravity_sphere",
+  "type": "threejs",
+  "category": "area",
+  "space": "range",
+  "images": {},
+  "parameters": [
+    {
+      "name": "duration",
+      "label": "duration",
+      "control": "duration",
+      "default": 5500,
+      "min": 100,
+      "max": 60000,
+      "unit": "ms",
+      "map": "duration"
+    },
+    {
+      "name": "size",
+      "label": "size",
+      "control": "number",
+      "default": 0.088,
+      "min": 0.022,
+      "max": 0.352,
+      "unit": "m",
+      "map": "size"
+    },
+    {
+      "name": "speed",
+      "label": "speed",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "speed"
+    }
+  ],
+  "duration": 5500,
+  "license": "MIT",
+  "source": "00GameDevs",
+  "version": 1,
+  "config": {
+    "effect": "dark_gravity_sphere"
+  }
+}

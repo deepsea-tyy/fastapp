@@ -1,0 +1,141 @@
+{
+  "id": "impact_frame_2",
+  "name": "impact_frame_2",
+  "type": "threejs",
+  "category": "impact",
+  "space": "plane",
+  "images": {},
+  "parameters": [
+    {
+      "name": "duration",
+      "label": "duration",
+      "control": "duration",
+      "default": 667,
+      "min": 100,
+      "max": 60000,
+      "unit": "ms",
+      "map": "duration"
+    },
+    {
+      "name": "count",
+      "label": "count",
+      "control": "number",
+      "default": 1,
+      "min": 0.125,
+      "max": 1,
+      "unit": "",
+      "map": "count"
+    },
+    {
+      "name": "color",
+      "label": "color",
+      "control": "color",
+      "default": {
+        "r": 1,
+        "g": 1,
+        "b": 1,
+        "a": 1
+      },
+      "map": "color"
+    },
+    {
+      "name": "size",
+      "label": "size",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 4,
+      "unit": "m",
+      "map": "size"
+    },
+    {
+      "name": "secondaryColor",
+      "label": "secondaryColor",
+      "control": "color",
+      "default": {
+        "r": 0,
+        "g": 0,
+        "b": 0,
+        "a": 1
+      },
+      "map": "secondaryColor"
+    },
+    {
+      "name": "speed",
+      "label": "speed",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "speed"
+    },
+    {
+      "name": "detail",
+      "label": "detail",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "detail"
+    },
+    {
+      "name": "strength",
+      "label": "strength",
+      "control": "number",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "unit": "",
+      "map": "strength"
+    },
+    {
+      "name": "sceneContrast",
+      "label": "sceneContrast",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "sceneContrast"
+    },
+    {
+      "name": "starPower",
+      "label": "starPower",
+      "control": "number",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "unit": "",
+      "map": "starPower"
+    },
+    {
+      "name": "dragLength",
+      "label": "dragLength",
+      "control": "number",
+      "default": 1,
+      "min": 0,
+      "max": 2,
+      "unit": "",
+      "map": "dragLength"
+    },
+    {
+      "name": "backgroundInk",
+      "label": "backgroundInk",
+      "control": "number",
+      "default": 0.68,
+      "min": 0,
+      "max": 1,
+      "unit": "",
+      "map": "backgroundInk"
+    }
+  ],
+  "duration": 667,
+  "license": "MIT",
+  "source": "00GameDevs",
+  "version": 1,
+  "config": {
+    "effect": "impact_frame_2"
+  }
+}

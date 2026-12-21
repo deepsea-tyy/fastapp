@@ -1,0 +1,151 @@
+{
+  "id": "dark_annihilation_beam",
+  "name": "dark_annihilation_beam",
+  "type": "threejs",
+  "category": "beam",
+  "space": "range",
+  "images": {},
+  "parameters": [
+    {
+      "name": "duration",
+      "label": "duration",
+      "control": "duration",
+      "default": 7000,
+      "min": 100,
+      "max": 60000,
+      "unit": "ms",
+      "map": "duration"
+    },
+    {
+      "name": "count",
+      "label": "count",
+      "control": "number",
+      "default": 1,
+      "min": 0.35,
+      "max": 1,
+      "unit": "",
+      "map": "count"
+    },
+    {
+      "name": "color",
+      "label": "color",
+      "control": "color",
+      "default": {
+        "r": 1,
+        "g": 0.03137254901960784,
+        "b": 0.40784313725490196,
+        "a": 1
+      },
+      "map": "color"
+    },
+    {
+      "name": "size",
+      "label": "size",
+      "control": "number",
+      "default": 0.158,
+      "min": 0.04,
+      "max": 0.632,
+      "unit": "m",
+      "map": "size"
+    },
+    {
+      "name": "outerAuraColor",
+      "label": "outerAuraColor",
+      "control": "color",
+      "default": {
+        "r": 0.42745098039215684,
+        "g": 0.10980392156862745,
+        "b": 1,
+        "a": 1
+      },
+      "map": "outerAuraColor"
+    },
+    {
+      "name": "beamRadius",
+      "label": "beamRadius",
+      "control": "number",
+      "default": 1,
+      "min": 0.4,
+      "max": 2.2,
+      "unit": "",
+      "map": "beamRadius"
+    },
+    {
+      "name": "orbScale",
+      "label": "orbScale",
+      "control": "number",
+      "default": 1,
+      "min": 0.4,
+      "max": 2,
+      "unit": "",
+      "map": "orbScale"
+    },
+    {
+      "name": "impactScale",
+      "label": "impactScale",
+      "control": "number",
+      "default": 1,
+      "min": 0.4,
+      "max": 2,
+      "unit": "",
+      "map": "impactScale"
+    },
+    {
+      "name": "rockScale",
+      "label": "rockScale",
+      "control": "number",
+      "default": 1,
+      "min": 0.3,
+      "max": 2.5,
+      "unit": "",
+      "map": "rockScale"
+    },
+    {
+      "name": "inkTurbulence",
+      "label": "inkTurbulence",
+      "control": "number",
+      "default": 1,
+      "min": 0.2,
+      "max": 2,
+      "unit": "",
+      "map": "inkTurbulence"
+    },
+    {
+      "name": "glowIntensity",
+      "label": "glowIntensity",
+      "control": "number",
+      "default": 1,
+      "min": 0,
+      "max": 2.2,
+      "unit": "",
+      "map": "glowIntensity"
+    },
+    {
+      "name": "beamDuration",
+      "label": "beamDuration",
+      "control": "number",
+      "default": 4,
+      "min": 1,
+      "max": 12,
+      "unit": "",
+      "map": "beamDuration"
+    },
+    {
+      "name": "speed",
+      "label": "speed",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "speed"
+    }
+  ],
+  "duration": 7000,
+  "license": "MIT",
+  "source": "00GameDevs",
+  "version": 1,
+  "config": {
+    "effect": "dark_annihilation_beam"
+  }
+}

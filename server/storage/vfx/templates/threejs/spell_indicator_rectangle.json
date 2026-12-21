@@ -1,0 +1,93 @@
+{
+  "id": "spell_indicator_rectangle",
+  "name": "spell_indicator_rectangle",
+  "type": "threejs",
+  "category": "area",
+  "space": "plane",
+  "images": {},
+  "parameters": [
+    {
+      "name": "duration",
+      "label": "duration",
+      "control": "duration",
+      "default": 2150,
+      "min": 100,
+      "max": 60000,
+      "unit": "ms",
+      "map": "duration"
+    },
+    {
+      "name": "color",
+      "label": "color",
+      "control": "color",
+      "default": {
+        "r": 1,
+        "g": 0.18823529411764706,
+        "b": 0.24313725490196078,
+        "a": 1
+      },
+      "map": "color"
+    },
+    {
+      "name": "length",
+      "label": "length",
+      "control": "number",
+      "default": 6,
+      "min": 0.25,
+      "max": 20,
+      "unit": "",
+      "map": "length"
+    },
+    {
+      "name": "width",
+      "label": "width",
+      "control": "number",
+      "default": 3,
+      "min": 0.25,
+      "max": 20,
+      "unit": "",
+      "map": "width"
+    },
+    {
+      "name": "fillMode",
+      "label": "fillMode",
+      "control": "text",
+      "default": "forward",
+      "map": "fillMode"
+    },
+    {
+      "name": "detail",
+      "label": "detail",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "detail"
+    },
+    {
+      "name": "warningDuration",
+      "label": "warningDuration",
+      "control": "number",
+      "default": 2,
+      "min": 0.1,
+      "max": 30,
+      "unit": "",
+      "map": "warningDuration"
+    },
+    {
+      "name": "progressMode",
+      "label": "progressMode",
+      "control": "text",
+      "default": "auto",
+      "map": "progressMode"
+    }
+  ],
+  "duration": 2150,
+  "license": "MIT",
+  "source": "00GameDevs",
+  "version": 1,
+  "config": {
+    "effect": "spell_indicator_rectangle"
+  }
+}

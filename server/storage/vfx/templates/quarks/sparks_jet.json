@@ -2,7 +2,8 @@
   "id": "sparks_jet",
   "name": "sparks_jet",
   "type": "quarks",
-  "category": "sparks",
+  "category": "jet",
+  "space": "range",
   "images": {
     "sprite": {
       "kind": "particles",
@@ -25,11 +26,11 @@
       "label": "size",
       "control": "pair",
       "default": [
-        0.02,
-        0.04
+        0.157,
+        0.315
       ],
-      "min": 0.001,
-      "max": 1,
+      "min": 0.008,
+      "max": 7.874,
       "unit": "m",
       "map": "startSize"
     },
@@ -64,10 +65,10 @@
       "label": "range",
       "control": "range",
       "default": {
-        "radius": 0.1
+        "radius": 0.787
       },
-      "min": 0.01,
-      "max": 8,
+      "min": 0.079,
+      "max": 62.992,
       "unit": "m",
       "map": "shape.radius"
     },
@@ -170,7 +171,7 @@
     "duration": 1,
     "shape": {
       "type": "cone",
-      "radius": 0.1,
+      "radius": 0.787,
       "arc": 6.283185307179586,
       "thickness": 1,
       "angle": 0.3,
@@ -193,8 +194,8 @@
     },
     "startSize": {
       "type": "IntervalValue",
-      "a": 0.02,
-      "b": 0.04
+      "a": 0.157,
+      "b": 0.315
     },
     "startColor": {
       "type": "ConstantColor",

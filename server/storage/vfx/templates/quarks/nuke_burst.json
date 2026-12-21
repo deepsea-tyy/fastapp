@@ -2,7 +2,8 @@
   "id": "nuke_burst",
   "name": "nuke_burst",
   "type": "quarks",
-  "category": "explosion",
+  "category": "burst",
+  "space": "range",
   "images": {
     "cloud": {
       "kind": "flipbooks",
@@ -40,11 +41,11 @@
       "label": "size",
       "control": "pair",
       "default": [
-        0.042,
-        0.051
+        0.222,
+        0.269
       ],
-      "min": 0.001,
-      "max": 1,
+      "min": 0.005,
+      "max": 5.277,
       "unit": "m",
       "map": "startSize"
     },
@@ -79,10 +80,10 @@
       "label": "range",
       "control": "range",
       "default": {
-        "radius": 0.024
+        "radius": 0.127
       },
-      "min": 0.01,
-      "max": 8,
+      "min": 0.053,
+      "max": 42.216,
       "unit": "m",
       "map": "shape.radius"
     },
@@ -447,7 +448,7 @@
                 "duration": 1,
                 "shape": {
                   "type": "cone",
-                  "radius": 0.006,
+                  "radius": 0.032,
                   "arc": 6.283185307179586,
                   "thickness": 1,
                   "angle": 0.19198621771937624
@@ -469,8 +470,8 @@
                 },
                 "startSize": {
                   "type": "IntervalValue",
-                  "a": 0.041999999999999996,
-                  "b": 0.051
+                  "a": 0.222,
+                  "b": 0.269
                 },
                 "startColor": {
                   "type": "RandomColorBetweenGradient",
@@ -774,7 +775,7 @@
                 "duration": 1,
                 "shape": {
                   "type": "circle",
-                  "radius": 0.012,
+                  "radius": 0.063,
                   "arc": 6.283185307179586,
                   "thickness": 0
                 },
@@ -795,8 +796,8 @@
                 },
                 "startSize": {
                   "type": "IntervalValue",
-                  "a": 0.0299999982,
-                  "b": 0.051
+                  "a": 0.158,
+                  "b": 0.269
                 },
                 "startColor": {
                   "type": "RandomColorBetweenGradient",
@@ -1100,7 +1101,7 @@
                 "duration": 1,
                 "shape": {
                   "type": "cone",
-                  "radius": 0.024,
+                  "radius": 0.127,
                   "arc": 6.283185307179586,
                   "thickness": 1,
                   "angle": 0.7312929565856241
@@ -1121,8 +1122,8 @@
                 },
                 "startSize": {
                   "type": "IntervalValue",
-                  "a": 0.012,
-                  "b": 0.012
+                  "a": 0.063,
+                  "b": 0.063
                 },
                 "startColor": {
                   "type": "ConstantColor",
@@ -1326,7 +1327,7 @@
                 "duration": 0.2,
                 "shape": {
                   "type": "hemisphere",
-                  "radius": 0.0003,
+                  "radius": 0.002,
                   "arc": 6.283185307179586,
                   "thickness": 0
                 },
@@ -1347,8 +1348,8 @@
                 },
                 "startSize": {
                   "type": "IntervalValue",
-                  "a": 0.018,
-                  "b": 0.039
+                  "a": 0.095,
+                  "b": 0.206
                 },
                 "startColor": {
                   "type": "ConstantColor",
@@ -1567,7 +1568,7 @@
                 "duration": 2,
                 "shape": {
                   "type": "sphere",
-                  "radius": 0.0003,
+                  "radius": 0.002,
                   "arc": 6.283185307179586,
                   "thickness": 1
                 },
@@ -1586,7 +1587,7 @@
                 },
                 "startSize": {
                   "type": "ConstantValue",
-                  "value": 0.177
+                  "value": 0.934
                 },
                 "startColor": {
                   "type": "ConstantColor",
@@ -1801,7 +1802,7 @@
                 },
                 "startSize": {
                   "type": "ConstantValue",
-                  "value": 0.24
+                  "value": 1.266
                 },
                 "startColor": {
                   "type": "ConstantColor",
@@ -2069,10 +2070,10 @@
                       "functions": [
                         {
                           "function": {
-                            "p0": 0.03,
-                            "p1": 0.03,
-                            "p2": 0.017062499999999998,
-                            "p3": 0.017062499999999998
+                            "p0": 0.158,
+                            "p1": 0.158,
+                            "p2": 0.09,
+                            "p3": 0.09
                           },
                           "start": 0
                         }
@@ -2268,7 +2269,7 @@
                 "duration": 1,
                 "shape": {
                   "type": "cone",
-                  "radius": 0.012,
+                  "radius": 0.063,
                   "arc": 6.283185307179586,
                   "thickness": 0,
                   "angle": 0.5612978874413763
@@ -2290,7 +2291,7 @@
                 },
                 "startSize": {
                   "type": "ConstantValue",
-                  "value": 0.0135
+                  "value": 0.071
                 },
                 "startColor": {
                   "type": "ConstantColor",
@@ -2499,7 +2500,7 @@
             },
             "startSize": {
               "type": "ConstantValue",
-              "value": 0.36
+              "value": 1.9
             },
             "startColor": {
               "type": "ConstantColor",

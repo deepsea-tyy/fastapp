@@ -1,0 +1,216 @@
+{
+  "id": "rainbow_black_hole",
+  "name": "rainbow_black_hole",
+  "type": "threejs",
+  "category": "area",
+  "space": "range",
+  "images": {},
+  "parameters": [
+    {
+      "name": "duration",
+      "label": "duration",
+      "control": "duration",
+      "default": 10000,
+      "min": 100,
+      "max": 60000,
+      "unit": "ms",
+      "map": "duration"
+    },
+    {
+      "name": "size",
+      "label": "size",
+      "control": "number",
+      "default": 0.246,
+      "min": 0.061,
+      "max": 0.984,
+      "unit": "m",
+      "map": "size"
+    },
+    {
+      "name": "speed",
+      "label": "speed",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "speed"
+    },
+    {
+      "name": "tiltDeg",
+      "label": "tiltDeg",
+      "control": "number",
+      "default": 32,
+      "min": -90,
+      "max": 90,
+      "unit": "",
+      "map": "tiltDeg"
+    },
+    {
+      "name": "coreScale",
+      "label": "coreScale",
+      "control": "number",
+      "default": 1,
+      "min": 0.5,
+      "max": 1.8,
+      "unit": "",
+      "map": "coreScale"
+    },
+    {
+      "name": "jetIntensity",
+      "label": "jetIntensity",
+      "control": "number",
+      "default": 1,
+      "min": 0,
+      "max": 2,
+      "unit": "",
+      "map": "jetIntensity"
+    },
+    {
+      "name": "ribbonIntensity",
+      "label": "ribbonIntensity",
+      "control": "number",
+      "default": 1.1,
+      "min": 0,
+      "max": 2,
+      "unit": "",
+      "map": "ribbonIntensity"
+    },
+    {
+      "name": "flareIntensity",
+      "label": "flareIntensity",
+      "control": "number",
+      "default": 1.2,
+      "min": 0,
+      "max": 2,
+      "unit": "",
+      "map": "flareIntensity"
+    },
+    {
+      "name": "finaleIntensity",
+      "label": "finaleIntensity",
+      "control": "number",
+      "default": 1,
+      "min": 0,
+      "max": 2,
+      "unit": "",
+      "map": "finaleIntensity"
+    },
+    {
+      "name": "warpStrength",
+      "label": "warpStrength",
+      "control": "number",
+      "default": 0.95,
+      "min": 0,
+      "max": 2,
+      "unit": "",
+      "map": "warpStrength"
+    },
+    {
+      "name": "warpRadius",
+      "label": "warpRadius",
+      "control": "number",
+      "default": 2.25,
+      "min": 1.35,
+      "max": 3.5,
+      "unit": "",
+      "map": "warpRadius"
+    },
+    {
+      "name": "chromaticStrength",
+      "label": "chromaticStrength",
+      "control": "number",
+      "default": 0.45,
+      "min": 0,
+      "max": 1.5,
+      "unit": "",
+      "map": "chromaticStrength"
+    },
+    {
+      "name": "gold",
+      "label": "gold",
+      "control": "color",
+      "default": {
+        "r": 1,
+        "g": 0.792156862745098,
+        "b": 0.1568627450980392,
+        "a": 1
+      },
+      "map": "gold"
+    },
+    {
+      "name": "magenta",
+      "label": "magenta",
+      "control": "color",
+      "default": {
+        "r": 1,
+        "g": 0,
+        "b": 0.6,
+        "a": 1
+      },
+      "map": "magenta"
+    },
+    {
+      "name": "cyan",
+      "label": "cyan",
+      "control": "color",
+      "default": {
+        "r": 0,
+        "g": 0.8980392156862745,
+        "b": 1,
+        "a": 1
+      },
+      "map": "cyan"
+    },
+    {
+      "name": "lime",
+      "label": "lime",
+      "control": "color",
+      "default": {
+        "r": 0.6352941176470588,
+        "g": 1,
+        "b": 0,
+        "a": 1
+      },
+      "map": "lime"
+    },
+    {
+      "name": "violet",
+      "label": "violet",
+      "control": "color",
+      "default": {
+        "r": 0.3607843137254902,
+        "g": 0.07058823529411765,
+        "b": 1,
+        "a": 1
+      },
+      "map": "violet"
+    },
+    {
+      "name": "orange",
+      "label": "orange",
+      "control": "color",
+      "default": {
+        "r": 1,
+        "g": 0.3333333333333333,
+        "b": 0,
+        "a": 1
+      },
+      "map": "orange"
+    },
+    {
+      "name": "quality",
+      "label": "quality",
+      "control": "text",
+      "default": "high",
+      "map": "quality"
+    }
+  ],
+  "duration": 10000,
+  "license": "MIT",
+  "source": "00GameDevs",
+  "version": 1,
+  "config": {
+    "effect": "rainbow_black_hole"
+  }
+}

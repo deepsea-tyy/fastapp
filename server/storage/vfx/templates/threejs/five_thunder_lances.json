@@ -1,0 +1,170 @@
+{
+  "id": "five_thunder_lances",
+  "name": "five_thunder_lances",
+  "type": "threejs",
+  "category": "descent",
+  "space": "range",
+  "images": {},
+  "parameters": [
+    {
+      "name": "duration",
+      "label": "duration",
+      "control": "duration",
+      "default": 8800,
+      "min": 100,
+      "max": 60000,
+      "unit": "ms",
+      "map": "duration"
+    },
+    {
+      "name": "count",
+      "label": "count",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 1,
+      "unit": "",
+      "map": "count"
+    },
+    {
+      "name": "size",
+      "label": "size",
+      "control": "number",
+      "default": 0.235,
+      "min": 0.059,
+      "max": 0.94,
+      "unit": "m",
+      "map": "size"
+    },
+    {
+      "name": "speed",
+      "label": "speed",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "speed"
+    },
+    {
+      "name": "quality",
+      "label": "quality",
+      "control": "text",
+      "default": "high",
+      "map": "quality"
+    },
+    {
+      "name": "coreColor",
+      "label": "coreColor",
+      "control": "color",
+      "default": {
+        "r": 1,
+        "g": 0.9725490196078431,
+        "b": 0.8862745098039215,
+        "a": 1
+      },
+      "map": "coreColor"
+    },
+    {
+      "name": "midColor",
+      "label": "midColor",
+      "control": "color",
+      "default": {
+        "r": 1,
+        "g": 0.7215686274509804,
+        "b": 0.1607843137254902,
+        "a": 1
+      },
+      "map": "midColor"
+    },
+    {
+      "name": "outerColor",
+      "label": "outerColor",
+      "control": "color",
+      "default": {
+        "r": 0.7686274509803922,
+        "g": 0.25882352941176473,
+        "b": 0.0196078431372549,
+        "a": 1
+      },
+      "map": "outerColor"
+    },
+    {
+      "name": "energyIntensity",
+      "label": "energyIntensity",
+      "control": "number",
+      "default": 1,
+      "min": 0.4,
+      "max": 1.8,
+      "unit": "",
+      "map": "energyIntensity"
+    },
+    {
+      "name": "jitterScale",
+      "label": "jitterScale",
+      "control": "number",
+      "default": 2,
+      "min": 0,
+      "max": 4,
+      "unit": "",
+      "map": "jitterScale"
+    },
+    {
+      "name": "pillarHeight",
+      "label": "pillarHeight",
+      "control": "number",
+      "default": 1,
+      "min": 0.4,
+      "max": 2,
+      "unit": "",
+      "map": "pillarHeight"
+    },
+    {
+      "name": "pillarRadius",
+      "label": "pillarRadius",
+      "control": "number",
+      "default": 1,
+      "min": 0.4,
+      "max": 2,
+      "unit": "",
+      "map": "pillarRadius"
+    },
+    {
+      "name": "formationSpread",
+      "label": "formationSpread",
+      "control": "number",
+      "default": 1,
+      "min": 0.5,
+      "max": 1.8,
+      "unit": "",
+      "map": "formationSpread"
+    },
+    {
+      "name": "spearScale",
+      "label": "spearScale",
+      "control": "number",
+      "default": 1,
+      "min": 0.5,
+      "max": 2,
+      "unit": "",
+      "map": "spearScale"
+    },
+    {
+      "name": "burstDuration",
+      "label": "burstDuration",
+      "control": "number",
+      "default": 2.45,
+      "min": 1,
+      "max": 6,
+      "unit": "",
+      "map": "burstDuration"
+    }
+  ],
+  "duration": 8800,
+  "license": "MIT",
+  "source": "00GameDevs",
+  "version": 1,
+  "config": {
+    "effect": "five_thunder_lances"
+  }
+}

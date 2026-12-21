@@ -2,7 +2,8 @@
   "id": "lightning_jet",
   "name": "lightning_jet",
   "type": "quarks",
-  "category": "lightning",
+  "category": "jet",
+  "space": "range",
   "images": {
     "sprite": {
       "kind": "particles",
@@ -25,11 +26,11 @@
       "label": "size",
       "control": "pair",
       "default": [
-        0.012,
-        0.028
+        0.106,
+        0.247
       ],
-      "min": 0.001,
-      "max": 1,
+      "min": 0.009,
+      "max": 8.811,
       "unit": "m",
       "map": "startSize"
     },
@@ -64,10 +65,10 @@
       "label": "range",
       "control": "range",
       "default": {
-        "radius": 0.05
+        "radius": 0.441
       },
-      "min": 0.01,
-      "max": 8,
+      "min": 0.088,
+      "max": 70.485,
       "unit": "m",
       "map": "shape.radius"
     },
@@ -173,7 +174,7 @@
     "duration": 1,
     "shape": {
       "type": "cone",
-      "radius": 0.05,
+      "radius": 0.441,
       "arc": 6.283185307179586,
       "thickness": 1,
       "angle": 0.07853981633974483,
@@ -196,8 +197,8 @@
     },
     "startSize": {
       "type": "IntervalValue",
-      "a": 0.012,
-      "b": 0.028
+      "a": 0.106,
+      "b": 0.247
     },
     "startColor": {
       "type": "ConstantColor",

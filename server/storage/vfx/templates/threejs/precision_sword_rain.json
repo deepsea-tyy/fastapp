@@ -2,7 +2,7 @@
   "id": "precision_sword_rain",
   "name": "precision_sword_rain",
   "type": "threejs",
-  "category": "shockwave",
+  "category": "descent",
   "space": "range",
   "images": {},
   "parameters": [
@@ -18,7 +18,7 @@
     },
     {
       "name": "count",
-      "label": "count",
+      "label": "碎晶与火星密度",
       "control": "number",
       "default": 1,
       "min": 0.25,
@@ -28,7 +28,7 @@
     },
     {
       "name": "range",
-      "label": "range",
+      "label": "空中剑阵范围",
       "control": "range",
       "default": {
         "radius": 1
@@ -52,7 +52,7 @@
     },
     {
       "name": "size",
-      "label": "size",
+      "label": "整体大小",
       "control": "number",
       "default": 0.22,
       "min": 0.05,
@@ -62,7 +62,7 @@
     },
     {
       "name": "swordScale",
-      "label": "swordScale",
+      "label": "剑体比例",
       "control": "number",
       "default": 1.15,
       "min": 0.45,
@@ -72,7 +72,7 @@
     },
     {
       "name": "intensity",
-      "label": "intensity",
+      "label": "光刃亮度",
       "control": "number",
       "default": 1.05,
       "min": 0.4,
@@ -82,7 +82,7 @@
     },
     {
       "name": "trailLength",
-      "label": "trailLength",
+      "label": "贯穿光束长度",
       "control": "number",
       "default": 1.2,
       "min": 0.25,
@@ -92,13 +92,33 @@
     },
     {
       "name": "dissolveDrift",
-      "label": "dissolveDrift",
+      "label": "金光飘散幅度",
       "control": "number",
       "default": 1.15,
       "min": 0.25,
       "max": 2.2,
       "unit": "",
       "map": "dissolveDrift"
+    },
+    {
+      "name": "glowIntensity",
+      "label": "剑光外晕强度",
+      "control": "number",
+      "default": 1,
+      "min": 0,
+      "max": 2.2,
+      "unit": "",
+      "map": "glowIntensity"
+    },
+    {
+      "name": "speed",
+      "label": "演出速度",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "speed"
     }
   ],
   "duration": 7000,

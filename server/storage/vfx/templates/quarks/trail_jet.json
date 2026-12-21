@@ -2,7 +2,8 @@
   "id": "trail_jet",
   "name": "trail_jet",
   "type": "quarks",
-  "category": "trail",
+  "category": "jet",
+  "space": "range",
   "images": {
     "sprite": {
       "kind": "particles",
@@ -25,11 +26,11 @@
       "label": "size",
       "control": "pair",
       "default": [
-        0.02,
-        0.04
+        0.115,
+        0.229
       ],
-      "min": 0.001,
-      "max": 1,
+      "min": 0.006,
+      "max": 5.731,
       "unit": "m",
       "map": "startSize"
     },
@@ -64,10 +65,10 @@
       "label": "range",
       "control": "range",
       "default": {
-        "radius": 0.1
+        "radius": 0.573
       },
-      "min": 0.01,
-      "max": 8,
+      "min": 0.057,
+      "max": 45.845,
       "unit": "m",
       "map": "shape.radius"
     },
@@ -170,7 +171,7 @@
     "duration": 1,
     "shape": {
       "type": "cone",
-      "radius": 0.1,
+      "radius": 0.573,
       "arc": 6.283185307179586,
       "thickness": 1,
       "angle": 0.3,
@@ -193,8 +194,8 @@
     },
     "startSize": {
       "type": "IntervalValue",
-      "a": 0.02,
-      "b": 0.04
+      "a": 0.115,
+      "b": 0.229
     },
     "startColor": {
       "type": "ConstantColor",

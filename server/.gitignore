@@ -8,8 +8,6 @@ vendor/
 storage/*
 !storage/vfx/
 !storage/vfx/**
-storage/vfx/user/
-storage/vfx/user/**
 code-generator.php
 composer.phar
 swoole-cli

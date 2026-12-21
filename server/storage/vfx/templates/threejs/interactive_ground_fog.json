@@ -1,0 +1,67 @@
+{
+  "id": "interactive_ground_fog",
+  "name": "interactive_ground_fog",
+  "type": "threejs",
+  "category": "smoke",
+  "space": "range",
+  "images": {},
+  "parameters": [
+    {
+      "name": "duration",
+      "label": "duration",
+      "control": "duration",
+      "default": 1000,
+      "min": 100,
+      "max": 60000,
+      "unit": "ms",
+      "map": "duration"
+    },
+    {
+      "name": "count",
+      "label": "count",
+      "control": "number",
+      "default": 1,
+      "min": 0.3,
+      "max": 2,
+      "unit": "",
+      "map": "count"
+    },
+    {
+      "name": "strength",
+      "label": "strength",
+      "control": "number",
+      "default": 1,
+      "min": 0.3,
+      "max": 2,
+      "unit": "",
+      "map": "strength"
+    },
+    {
+      "name": "swirl",
+      "label": "swirl",
+      "control": "number",
+      "default": 1,
+      "min": 0,
+      "max": 2,
+      "unit": "",
+      "map": "swirl"
+    },
+    {
+      "name": "recovery",
+      "label": "recovery",
+      "control": "number",
+      "default": 1,
+      "min": 0.5,
+      "max": 2,
+      "unit": "",
+      "map": "recovery"
+    }
+  ],
+  "duration": 1000,
+  "license": "MIT",
+  "source": "00GameDevs",
+  "version": 1,
+  "config": {
+    "effect": "interactive_ground_fog"
+  }
+}

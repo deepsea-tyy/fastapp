@@ -2,7 +2,8 @@
   "id": "magic_ring",
   "name": "magic_ring",
   "type": "quarks",
-  "category": "magic",
+  "category": "ring",
+  "space": "range",
   "images": {
     "sprite": {
       "kind": "particles",
@@ -25,11 +26,11 @@
       "label": "size",
       "control": "pair",
       "default": [
-        0.04,
-        0.08
+        0.128,
+        0.256
       ],
-      "min": 0.001,
-      "max": 1,
+      "min": 0.003,
+      "max": 3.205,
       "unit": "m",
       "map": "startSize"
     },
@@ -61,10 +62,10 @@
       "label": "range",
       "control": "range",
       "default": {
-        "radius": 0.04
+        "radius": 0.128
       },
-      "min": 0.01,
-      "max": 8,
+      "min": 0.032,
+      "max": 25.641,
       "unit": "m",
       "map": "shape.radius"
     },
@@ -174,7 +175,7 @@
     "duration": 1,
     "shape": {
       "type": "circle",
-      "radius": 0.04,
+      "radius": 0.128,
       "arc": 6.283185307179586,
       "thickness": 1,
       "mode": 0,
@@ -195,8 +196,8 @@
     },
     "startSize": {
       "type": "IntervalValue",
-      "a": 0.04,
-      "b": 0.08
+      "a": 0.128,
+      "b": 0.256
     },
     "startColor": {
       "type": "ConstantColor",

@@ -3,6 +3,7 @@
   "name": "trail_burst",
   "type": "quarks",
   "category": "trail",
+  "space": "range",
   "images": {
     "sprite": {
       "kind": "particles",
@@ -24,9 +25,9 @@
       "name": "size",
       "label": "size",
       "control": "pair",
-      "default": 0.03,
-      "min": 0.001,
-      "max": 1,
+      "default": 0.073,
+      "min": 0.002,
+      "max": 2.418,
       "unit": "m",
       "map": "startSize"
     },
@@ -61,10 +62,10 @@
       "label": "range",
       "control": "range",
       "default": {
-        "radius": 0.04
+        "radius": 0.097
       },
-      "min": 0.01,
-      "max": 8,
+      "min": 0.024,
+      "max": 19.347,
       "unit": "m",
       "map": "shape.radius"
     },
@@ -184,7 +185,7 @@
     "duration": 1,
     "shape": {
       "type": "cone",
-      "radius": 0.04,
+      "radius": 0.097,
       "angle": 1,
       "arc": 6.283185307179586,
       "thickness": 1
@@ -201,7 +202,7 @@
     },
     "startSize": {
       "type": "ConstantValue",
-      "value": 0.03
+      "value": 0.073
     },
     "startColor": {
       "type": "ConstantColor",

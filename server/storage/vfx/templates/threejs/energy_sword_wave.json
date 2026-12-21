@@ -1,0 +1,84 @@
+{
+  "id": "energy_sword_wave",
+  "name": "energy_sword_wave",
+  "type": "threejs",
+  "category": "slash",
+  "space": "range",
+  "images": {},
+  "parameters": [
+    {
+      "name": "duration",
+      "label": "duration",
+      "control": "duration",
+      "default": 1550,
+      "min": 100,
+      "max": 60000,
+      "unit": "ms",
+      "map": "duration"
+    },
+    {
+      "name": "spread",
+      "label": "spread",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "spread"
+    },
+    {
+      "name": "size",
+      "label": "size",
+      "control": "number",
+      "default": 0.254,
+      "min": 0.064,
+      "max": 1.016,
+      "unit": "m",
+      "map": "size"
+    },
+    {
+      "name": "quantity",
+      "label": "quantity",
+      "control": "number",
+      "default": 5,
+      "min": 1,
+      "max": 5,
+      "unit": "",
+      "map": "quantity"
+    },
+    {
+      "name": "theme",
+      "label": "theme",
+      "control": "text",
+      "default": "azure",
+      "map": "theme"
+    },
+    {
+      "name": "speed",
+      "label": "speed",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "speed"
+    },
+    {
+      "name": "detail",
+      "label": "detail",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "detail"
+    }
+  ],
+  "duration": 1550,
+  "license": "MIT",
+  "source": "00GameDevs",
+  "version": 1,
+  "config": {
+    "effect": "energy_sword_wave"
+  }
+}

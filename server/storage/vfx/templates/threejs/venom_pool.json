@@ -1,0 +1,89 @@
+{
+  "id": "venom_pool",
+  "name": "venom_pool",
+  "type": "threejs",
+  "category": "area",
+  "space": "range",
+  "images": {},
+  "parameters": [
+    {
+      "name": "duration",
+      "label": "duration",
+      "control": "duration",
+      "default": 5000,
+      "min": 100,
+      "max": 60000,
+      "unit": "ms",
+      "map": "duration"
+    },
+    {
+      "name": "count",
+      "label": "count",
+      "control": "number",
+      "default": 0.5,
+      "min": 0.125,
+      "max": 1,
+      "unit": "",
+      "map": "count"
+    },
+    {
+      "name": "color",
+      "label": "color",
+      "control": "color",
+      "default": {
+        "r": 0.6745098039215687,
+        "g": 0.8627450980392157,
+        "b": 0.43529411764705883,
+        "a": 1
+      },
+      "map": "color"
+    },
+    {
+      "name": "size",
+      "label": "size",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 4,
+      "unit": "m",
+      "map": "size"
+    },
+    {
+      "name": "speed",
+      "label": "speed",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "speed"
+    },
+    {
+      "name": "detail",
+      "label": "detail",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "detail"
+    },
+    {
+      "name": "quantity",
+      "label": "quantity",
+      "control": "number",
+      "default": 7,
+      "min": 1,
+      "max": 14,
+      "unit": "",
+      "map": "quantity"
+    }
+  ],
+  "duration": 5000,
+  "license": "MIT",
+  "source": "00GameDevs",
+  "version": 1,
+  "config": {
+    "effect": "venom_pool"
+  }
+}

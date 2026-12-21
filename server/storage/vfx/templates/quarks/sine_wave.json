@@ -1,0 +1,356 @@
+{
+  "id": "sine_wave",
+  "name": "sine_wave",
+  "type": "quarks",
+  "category": "field",
+  "space": "plane",
+  "images": {
+    "atlas": {
+      "kind": "flipbooks",
+      "path": "images/quarks/flipbooks/muzzle_atlas.png",
+      "fixed": true
+    }
+  },
+  "parameters": [
+    {
+      "name": "count",
+      "label": "count",
+      "control": "number",
+      "default": 2500,
+      "min": 0,
+      "max": 10000,
+      "unit": "",
+      "map": "emissionBursts.0.count"
+    },
+    {
+      "name": "size",
+      "label": "size",
+      "control": "pair",
+      "default": 0.022,
+      "min": 0.001,
+      "max": 8,
+      "unit": "m",
+      "map": "startSize"
+    },
+    {
+      "name": "speed",
+      "label": "speed",
+      "control": "pair",
+      "default": 0,
+      "min": 0,
+      "max": 8,
+      "unit": "",
+      "map": "startSpeed"
+    },
+    {
+      "name": "life",
+      "label": "life",
+      "control": "pair",
+      "default": 10000000,
+      "min": 50,
+      "max": 20000,
+      "unit": "ms",
+      "map": "startLife"
+    },
+    {
+      "name": "range",
+      "label": "range",
+      "control": "range",
+      "default": {
+        "radius": 1.65
+      },
+      "min": 0.165,
+      "max": 50,
+      "unit": "m",
+      "map": "shape.radius"
+    },
+    {
+      "name": "color",
+      "label": "color",
+      "control": "color",
+      "default": {
+        "r": 1,
+        "g": 1,
+        "b": 1,
+        "a": 1
+      },
+      "map": "startColor"
+    },
+    {
+      "name": "spread",
+      "label": "spread",
+      "control": "number",
+      "default": 0.2,
+      "min": 0,
+      "max": 1,
+      "unit": "",
+      "map": "shape.angle"
+    },
+    {
+      "name": "duration",
+      "label": "duration",
+      "control": "duration",
+      "default": 1000,
+      "min": 100,
+      "max": 60000,
+      "unit": "ms",
+      "map": "duration"
+    }
+  ],
+  "duration": 1000,
+  "license": "MIT",
+  "source": "three.quarks/quarks.examples",
+  "version": 1,
+  "multilayer": false,
+  "emitter_euler": null,
+  "config": {
+    "metadata": {
+      "version": 4.7,
+      "type": "Object",
+      "generator": "Object3D.toJSON"
+    },
+    "geometries": [
+      {
+        "uuid": "e8471e56-6da0-4a4e-a414-87c937f164cf",
+        "type": "PlaneGeometry",
+        "name": "",
+        "width": 1,
+        "height": 1,
+        "widthSegments": 1,
+        "heightSegments": 1
+      }
+    ],
+    "materials": [
+      {
+        "uuid": "6f27712d-1e00-4d84-a2a2-214d355f0fa4",
+        "type": "MeshBasicMaterial",
+        "blending": 2,
+        "side": 0,
+        "shadowSide": null,
+        "vertexColors": false,
+        "opacity": 1,
+        "transparent": true,
+        "blendSrc": 204,
+        "blendDst": 205,
+        "blendEquation": 100,
+        "blendSrcAlpha": null,
+        "blendDstAlpha": null,
+        "blendEquationAlpha": null,
+        "blendColor": 0,
+        "blendAlpha": 0,
+        "depthFunc": 3,
+        "depthTest": true,
+        "depthWrite": false,
+        "colorWrite": true,
+        "clipIntersection": false,
+        "clipShadows": false,
+        "stencilWriteMask": 255,
+        "stencilFunc": 519,
+        "stencilRef": 0,
+        "stencilFuncMask": 255,
+        "stencilFail": 7680,
+        "stencilZFail": 7680,
+        "stencilZPass": 7680,
+        "stencilWrite": false,
+        "polygonOffset": false,
+        "polygonOffsetFactor": 0,
+        "polygonOffsetUnits": 0,
+        "dithering": false,
+        "alphaTest": 0,
+        "alphaHash": false,
+        "alphaToCoverage": false,
+        "premultipliedAlpha": false,
+        "forceSinglePass": false,
+        "allowOverride": true,
+        "visible": true,
+        "toneMapped": true,
+        "name": "",
+        "color": 16777215,
+        "envMapRotation": [
+          0,
+          0,
+          0,
+          "XYZ"
+        ],
+        "reflectivity": 1,
+        "refractionRatio": 0.98,
+        "wireframe": false,
+        "wireframeLinewidth": 1,
+        "wireframeLinecap": "round",
+        "wireframeLinejoin": "round",
+        "fog": true
+      }
+    ],
+    "object": {
+      "uuid": "a4762e53-e202-49b3-b06d-0959cc67f3aa",
+      "type": "Group",
+      "name": "sine_wave",
+      "castShadow": false,
+      "receiveShadow": false,
+      "visible": true,
+      "frustumCulled": true,
+      "renderOrder": 0,
+      "static": false,
+      "matrixAutoUpdate": true,
+      "layers": 1,
+      "matrix": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "up": [
+        0,
+        1,
+        0
+      ],
+      "children": [
+        {
+          "uuid": "2cc13489-56f5-4b51-84af-c1eab2bd3170",
+          "type": "ParticleEmitter",
+          "name": "ps",
+          "castShadow": false,
+          "receiveShadow": false,
+          "visible": true,
+          "frustumCulled": true,
+          "renderOrder": 0,
+          "static": false,
+          "matrixAutoUpdate": true,
+          "layers": 1,
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "up": [
+            0,
+            1,
+            0
+          ],
+          "ps": {
+            "version": "3.0",
+            "autoDestroy": false,
+            "looping": false,
+            "prewarm": false,
+            "duration": 10000,
+            "shape": {
+              "type": "grid",
+              "width": 3.3,
+              "height": 3.3,
+              "column": 50,
+              "row": 50
+            },
+            "startLife": {
+              "type": "ConstantValue",
+              "value": 10000
+            },
+            "startSpeed": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "startRotation": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "startSize": {
+              "type": "ConstantValue",
+              "value": 0.022000000000000002
+            },
+            "startColor": {
+              "type": "ColorRange",
+              "a": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+              },
+              "b": {
+                "r": 1,
+                "g": 1,
+                "b": 1,
+                "a": 1
+              }
+            },
+            "emissionOverTime": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "emissionOverDistance": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "emissionBursts": [
+              {
+                "time": 0,
+                "count": {
+                  "type": "ConstantValue",
+                  "value": 2500
+                },
+                "probability": 1,
+                "interval": 1,
+                "cycle": 1
+              }
+            ],
+            "onlyUsedByOther": false,
+            "instancingGeometry": "e8471e56-6da0-4a4e-a414-87c937f164cf",
+            "renderOrder": 0,
+            "renderMode": 0,
+            "rendererEmitterSettings": {},
+            "material": "6f27712d-1e00-4d84-a2a2-214d355f0fa4",
+            "layers": 1,
+            "startTileIndex": {
+              "type": "ConstantValue",
+              "value": 0
+            },
+            "uTileCount": 10,
+            "vTileCount": 10,
+            "blendTiles": false,
+            "softParticles": false,
+            "softFarFade": 0,
+            "softNearFade": 0,
+            "behaviors": [
+              {
+                "type": "SinWave",
+                "frequency": {
+                  "type": "ConstantValue",
+                  "value": 2
+                },
+                "height": {
+                  "type": "ConstantValue",
+                  "value": 1.1
+                },
+                "waveSize": 1.1
+              }
+            ],
+            "worldSpace": false
+          }
+        }
+      ]
+    }
+  }
+}

@@ -2,7 +2,8 @@
   "id": "fire_rise",
   "name": "fire_rise",
   "type": "quarks",
-  "category": "fire",
+  "category": "jet",
+  "space": "range",
   "images": {
     "sprite": {
       "kind": "particles",
@@ -25,11 +26,11 @@
       "label": "size",
       "control": "pair",
       "default": [
-        0.06,
-        0.12
+        0.486,
+        0.972
       ],
-      "min": 0.001,
-      "max": 1,
+      "min": 0.008,
+      "max": 8.097,
       "unit": "m",
       "map": "startSize"
     },
@@ -61,10 +62,10 @@
       "label": "range",
       "control": "range",
       "default": {
-        "radius": 0.08
+        "radius": 0.648
       },
-      "min": 0.01,
-      "max": 8,
+      "min": 0.081,
+      "max": 64.777,
       "unit": "m",
       "map": "shape.radius"
     },
@@ -167,7 +168,7 @@
     "duration": 1,
     "shape": {
       "type": "cone",
-      "radius": 0.08,
+      "radius": 0.648,
       "arc": 6.283185307179586,
       "thickness": 1,
       "angle": 0.28,
@@ -189,8 +190,8 @@
     },
     "startSize": {
       "type": "IntervalValue",
-      "a": 0.06,
-      "b": 0.12
+      "a": 0.486,
+      "b": 0.972
     },
     "startColor": {
       "type": "ConstantColor",

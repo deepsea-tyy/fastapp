@@ -1,0 +1,77 @@
+{
+  "id": "dark_pillar_burst",
+  "name": "dark_pillar_burst",
+  "type": "threejs",
+  "category": "burst",
+  "space": "range",
+  "images": {},
+  "parameters": [
+    {
+      "name": "duration",
+      "label": "duration",
+      "control": "duration",
+      "default": 17840,
+      "min": 100,
+      "max": 60000,
+      "unit": "ms",
+      "map": "duration"
+    },
+    {
+      "name": "size",
+      "label": "size",
+      "control": "number",
+      "default": 0.168,
+      "min": 0.042,
+      "max": 0.672,
+      "unit": "m",
+      "map": "size"
+    },
+    {
+      "name": "speed",
+      "label": "speed",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "speed"
+    },
+    {
+      "name": "circleDiameter",
+      "label": "circleDiameter",
+      "control": "number",
+      "default": 2,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "circleDiameter"
+    },
+    {
+      "name": "pillarHeight",
+      "label": "pillarHeight",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "pillarHeight"
+    },
+    {
+      "name": "pillarWidth",
+      "label": "pillarWidth",
+      "control": "number",
+      "default": 2,
+      "min": 0.25,
+      "max": 4,
+      "unit": "",
+      "map": "pillarWidth"
+    }
+  ],
+  "duration": 17840,
+  "license": "MIT",
+  "source": "00GameDevs",
+  "version": 1,
+  "config": {
+    "effect": "dark_pillar_burst"
+  }
+}

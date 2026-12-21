@@ -3,7 +3,47 @@
     {
       "id": "fire_rise",
       "type": "quarks",
-      "category": "fire"
+      "category": "jet"
+    },
+    {
+      "id": "sparks_jet",
+      "type": "quarks",
+      "category": "jet"
+    },
+    {
+      "id": "lightning_jet",
+      "type": "quarks",
+      "category": "jet"
+    },
+    {
+      "id": "energy_noise",
+      "type": "quarks",
+      "category": "jet"
+    },
+    {
+      "id": "trail_jet",
+      "type": "quarks",
+      "category": "jet"
+    },
+    {
+      "id": "explosion_burst",
+      "type": "quarks",
+      "category": "burst"
+    },
+    {
+      "id": "muzzle_flash",
+      "type": "quarks",
+      "category": "burst"
+    },
+    {
+      "id": "cfxr_explosion",
+      "type": "quarks",
+      "category": "burst"
+    },
+    {
+      "id": "nuke_burst",
+      "type": "quarks",
+      "category": "burst"
     },
     {
       "id": "smoke_rise",
@@ -11,64 +51,9 @@
       "category": "smoke"
     },
     {
-      "id": "explosion_burst",
+      "id": "soft_smoke",
       "type": "quarks",
-      "category": "explosion"
-    },
-    {
-      "id": "explosion_atlas",
-      "type": "flipbook",
-      "category": "explosion"
-    },
-    {
-      "id": "lightning_jet",
-      "type": "quarks",
-      "category": "lightning"
-    },
-    {
-      "id": "magic_ring",
-      "type": "quarks",
-      "category": "magic"
-    },
-    {
-      "id": "magic_circle",
-      "type": "threejs",
-      "category": "magic_circle"
-    },
-    {
-      "id": "shield_basic",
-      "type": "threejs",
-      "category": "shield"
-    },
-    {
-      "id": "portal_basic",
-      "type": "threejs",
-      "category": "portal"
-    },
-    {
-      "id": "precision_sword_rain",
-      "type": "threejs",
-      "category": "shockwave"
-    },
-    {
-      "id": "trail_jet",
-      "type": "quarks",
-      "category": "trail"
-    },
-    {
-      "id": "sparks_jet",
-      "type": "quarks",
-      "category": "sparks"
-    },
-    {
-      "id": "weather_rain",
-      "type": "quarks",
-      "category": "weather"
-    },
-    {
-      "id": "energy_noise",
-      "type": "quarks",
-      "category": "energy"
+      "category": "smoke"
     },
     {
       "id": "trail_burst",
@@ -76,24 +61,979 @@
       "category": "trail"
     },
     {
-      "id": "muzzle_flash",
+      "id": "magic_ring",
       "type": "quarks",
-      "category": "sparks"
-    },
-    {
-      "id": "cfxr_explosion",
-      "type": "quarks",
-      "category": "explosion"
+      "category": "ring"
     },
     {
       "id": "acid_boiling",
       "type": "quarks",
-      "category": "water"
+      "category": "liquid"
     },
     {
-      "id": "nuke_burst",
+      "id": "weather_rain",
       "type": "quarks",
-      "category": "explosion"
+      "category": "weather"
+    },
+    {
+      "id": "burst_leaves",
+      "type": "quarks",
+      "category": "mesh"
+    },
+    {
+      "id": "cone_capsules",
+      "type": "quarks",
+      "category": "mesh"
+    },
+    {
+      "id": "sine_wave",
+      "type": "quarks",
+      "category": "field"
+    },
+    {
+      "id": "dark_projectile_01",
+      "type": "flipbook",
+      "category": "projectile"
+    },
+    {
+      "id": "dark_projectile_02",
+      "type": "flipbook",
+      "category": "projectile"
+    },
+    {
+      "id": "dark_projectile_03",
+      "type": "flipbook",
+      "category": "projectile"
+    },
+    {
+      "id": "fire_projectile_01",
+      "type": "flipbook",
+      "category": "projectile"
+    },
+    {
+      "id": "fire_projectile_02",
+      "type": "flipbook",
+      "category": "projectile"
+    },
+    {
+      "id": "fire_projectile_03",
+      "type": "flipbook",
+      "category": "projectile"
+    },
+    {
+      "id": "ice_projectile_01",
+      "type": "flipbook",
+      "category": "projectile"
+    },
+    {
+      "id": "ice_projectile_02",
+      "type": "flipbook",
+      "category": "projectile"
+    },
+    {
+      "id": "ice_projectile_03",
+      "type": "flipbook",
+      "category": "projectile"
+    },
+    {
+      "id": "poison_projectile_01",
+      "type": "flipbook",
+      "category": "projectile"
+    },
+    {
+      "id": "poison_projectile_02",
+      "type": "flipbook",
+      "category": "projectile"
+    },
+    {
+      "id": "poison_projectile_03",
+      "type": "flipbook",
+      "category": "projectile"
+    },
+    {
+      "id": "dark_impact_01",
+      "type": "flipbook",
+      "category": "impact"
+    },
+    {
+      "id": "dark_impact_02",
+      "type": "flipbook",
+      "category": "impact"
+    },
+    {
+      "id": "dark_impact_03",
+      "type": "flipbook",
+      "category": "impact"
+    },
+    {
+      "id": "fire_impact_01",
+      "type": "flipbook",
+      "category": "impact"
+    },
+    {
+      "id": "fire_impact_02",
+      "type": "flipbook",
+      "category": "impact"
+    },
+    {
+      "id": "fire_impact_03",
+      "type": "flipbook",
+      "category": "impact"
+    },
+    {
+      "id": "ice_impact_01",
+      "type": "flipbook",
+      "category": "impact"
+    },
+    {
+      "id": "ice_impact_02",
+      "type": "flipbook",
+      "category": "impact"
+    },
+    {
+      "id": "ice_impact_03",
+      "type": "flipbook",
+      "category": "impact"
+    },
+    {
+      "id": "light_impact_01",
+      "type": "flipbook",
+      "category": "impact"
+    },
+    {
+      "id": "light_impact_02",
+      "type": "flipbook",
+      "category": "impact"
+    },
+    {
+      "id": "light_impact_03",
+      "type": "flipbook",
+      "category": "impact"
+    },
+    {
+      "id": "poison_impact_01",
+      "type": "flipbook",
+      "category": "impact"
+    },
+    {
+      "id": "poison_impact_02",
+      "type": "flipbook",
+      "category": "impact"
+    },
+    {
+      "id": "poison_impact_03",
+      "type": "flipbook",
+      "category": "impact"
+    },
+    {
+      "id": "rock_impact_01",
+      "type": "flipbook",
+      "category": "impact"
+    },
+    {
+      "id": "rock_impact_02",
+      "type": "flipbook",
+      "category": "impact"
+    },
+    {
+      "id": "rock_impact_03",
+      "type": "flipbook",
+      "category": "impact"
+    },
+    {
+      "id": "thunder_impact_01",
+      "type": "flipbook",
+      "category": "impact"
+    },
+    {
+      "id": "thunder_impact_02",
+      "type": "flipbook",
+      "category": "impact"
+    },
+    {
+      "id": "thunder_impact_03",
+      "type": "flipbook",
+      "category": "impact"
+    },
+    {
+      "id": "water_impact_01",
+      "type": "flipbook",
+      "category": "impact"
+    },
+    {
+      "id": "water_impact_02",
+      "type": "flipbook",
+      "category": "impact"
+    },
+    {
+      "id": "water_impact_03",
+      "type": "flipbook",
+      "category": "impact"
+    },
+    {
+      "id": "wind_impact_01",
+      "type": "flipbook",
+      "category": "impact"
+    },
+    {
+      "id": "wind_impact_02",
+      "type": "flipbook",
+      "category": "impact"
+    },
+    {
+      "id": "wind_impact_03",
+      "type": "flipbook",
+      "category": "impact"
+    },
+    {
+      "id": "light_column_01",
+      "type": "flipbook",
+      "category": "column"
+    },
+    {
+      "id": "light_column_02",
+      "type": "flipbook",
+      "category": "column"
+    },
+    {
+      "id": "light_column_03",
+      "type": "flipbook",
+      "category": "column"
+    },
+    {
+      "id": "rock_column_01",
+      "type": "flipbook",
+      "category": "column"
+    },
+    {
+      "id": "rock_column_02",
+      "type": "flipbook",
+      "category": "column"
+    },
+    {
+      "id": "rock_column_03",
+      "type": "flipbook",
+      "category": "column"
+    },
+    {
+      "id": "water_column_01",
+      "type": "flipbook",
+      "category": "column"
+    },
+    {
+      "id": "water_column_02",
+      "type": "flipbook",
+      "category": "column"
+    },
+    {
+      "id": "water_column_03",
+      "type": "flipbook",
+      "category": "column"
+    },
+    {
+      "id": "wind_vortex_01",
+      "type": "flipbook",
+      "category": "vortex"
+    },
+    {
+      "id": "wind_vortex_02",
+      "type": "flipbook",
+      "category": "vortex"
+    },
+    {
+      "id": "wind_vortex_03",
+      "type": "flipbook",
+      "category": "vortex"
+    },
+    {
+      "id": "thunder_strike_01",
+      "type": "flipbook",
+      "category": "strike"
+    },
+    {
+      "id": "thunder_strike_02",
+      "type": "flipbook",
+      "category": "strike"
+    },
+    {
+      "id": "thunder_strike_03",
+      "type": "flipbook",
+      "category": "strike"
+    },
+    {
+      "id": "dark_aura_01",
+      "type": "flipbook",
+      "category": "aura"
+    },
+    {
+      "id": "fire_aura_01",
+      "type": "flipbook",
+      "category": "aura"
+    },
+    {
+      "id": "ice_aura_01",
+      "type": "flipbook",
+      "category": "aura"
+    },
+    {
+      "id": "light_aura_01",
+      "type": "flipbook",
+      "category": "aura"
+    },
+    {
+      "id": "poison_aura_01",
+      "type": "flipbook",
+      "category": "aura"
+    },
+    {
+      "id": "rock_aura_01",
+      "type": "flipbook",
+      "category": "aura"
+    },
+    {
+      "id": "thunder_aura_01",
+      "type": "flipbook",
+      "category": "aura"
+    },
+    {
+      "id": "water_aura_01",
+      "type": "flipbook",
+      "category": "aura"
+    },
+    {
+      "id": "wind_aura_01",
+      "type": "flipbook",
+      "category": "aura"
+    },
+    {
+      "id": "dark_charge_01",
+      "type": "flipbook",
+      "category": "charge"
+    },
+    {
+      "id": "fire_charge_01",
+      "type": "flipbook",
+      "category": "charge"
+    },
+    {
+      "id": "ice_charge_01",
+      "type": "flipbook",
+      "category": "charge"
+    },
+    {
+      "id": "light_charge_01",
+      "type": "flipbook",
+      "category": "charge"
+    },
+    {
+      "id": "poison_charge_01",
+      "type": "flipbook",
+      "category": "charge"
+    },
+    {
+      "id": "rock_charge_01",
+      "type": "flipbook",
+      "category": "charge"
+    },
+    {
+      "id": "thunder_charge_01",
+      "type": "flipbook",
+      "category": "charge"
+    },
+    {
+      "id": "water_charge_01",
+      "type": "flipbook",
+      "category": "charge"
+    },
+    {
+      "id": "wind_charge_01",
+      "type": "flipbook",
+      "category": "charge"
+    },
+    {
+      "id": "dark_shield_01",
+      "type": "flipbook",
+      "category": "shield"
+    },
+    {
+      "id": "fire_shield_01",
+      "type": "flipbook",
+      "category": "shield"
+    },
+    {
+      "id": "ice_shield_01",
+      "type": "flipbook",
+      "category": "shield"
+    },
+    {
+      "id": "light_shield_01",
+      "type": "flipbook",
+      "category": "shield"
+    },
+    {
+      "id": "poison_shield_01",
+      "type": "flipbook",
+      "category": "shield"
+    },
+    {
+      "id": "rock_shield_01",
+      "type": "flipbook",
+      "category": "shield"
+    },
+    {
+      "id": "thunder_shield_01",
+      "type": "flipbook",
+      "category": "shield"
+    },
+    {
+      "id": "water_shield_01",
+      "type": "flipbook",
+      "category": "shield"
+    },
+    {
+      "id": "wind_shield_01",
+      "type": "flipbook",
+      "category": "shield"
+    },
+    {
+      "id": "dark_slash_01",
+      "type": "flipbook",
+      "category": "slash"
+    },
+    {
+      "id": "fire_slash_01",
+      "type": "flipbook",
+      "category": "slash"
+    },
+    {
+      "id": "ice_slash_01",
+      "type": "flipbook",
+      "category": "slash"
+    },
+    {
+      "id": "light_slash_01",
+      "type": "flipbook",
+      "category": "slash"
+    },
+    {
+      "id": "poison_slash_01",
+      "type": "flipbook",
+      "category": "slash"
+    },
+    {
+      "id": "rock_slash_01",
+      "type": "flipbook",
+      "category": "slash"
+    },
+    {
+      "id": "thunder_slash_01",
+      "type": "flipbook",
+      "category": "slash"
+    },
+    {
+      "id": "water_slash_01",
+      "type": "flipbook",
+      "category": "slash"
+    },
+    {
+      "id": "wind_slash_01",
+      "type": "flipbook",
+      "category": "slash"
+    },
+    {
+      "id": "arcane_missile",
+      "type": "threejs",
+      "category": "projectile"
+    },
+    {
+      "id": "electric_magic_arrow_strike",
+      "type": "threejs",
+      "category": "projectile"
+    },
+    {
+      "id": "fireball",
+      "type": "threejs",
+      "category": "projectile"
+    },
+    {
+      "id": "flame_magic_bolt",
+      "type": "threejs",
+      "category": "projectile"
+    },
+    {
+      "id": "frost_wheel",
+      "type": "threejs",
+      "category": "projectile"
+    },
+    {
+      "id": "ice_lance_study",
+      "type": "threejs",
+      "category": "projectile"
+    },
+    {
+      "id": "ice_shard",
+      "type": "threejs",
+      "category": "projectile"
+    },
+    {
+      "id": "plasma_bolt",
+      "type": "threejs",
+      "category": "projectile"
+    },
+    {
+      "id": "shadow_glaive",
+      "type": "threejs",
+      "category": "projectile"
+    },
+    {
+      "id": "spiral_gale",
+      "type": "threejs",
+      "category": "projectile"
+    },
+    {
+      "id": "arc_ray",
+      "type": "threejs",
+      "category": "beam"
+    },
+    {
+      "id": "charged_beam",
+      "type": "threejs",
+      "category": "beam"
+    },
+    {
+      "id": "continuous_beam",
+      "type": "threejs",
+      "category": "beam"
+    },
+    {
+      "id": "dark_annihilation_beam",
+      "type": "threejs",
+      "category": "beam"
+    },
+    {
+      "id": "pulse_beam",
+      "type": "threejs",
+      "category": "beam"
+    },
+    {
+      "id": "radiant_beam",
+      "type": "threejs",
+      "category": "beam"
+    },
+    {
+      "id": "soul_siphon",
+      "type": "threejs",
+      "category": "beam"
+    },
+    {
+      "id": "starblade_cataclysm",
+      "type": "threejs",
+      "category": "beam"
+    },
+    {
+      "id": "sustained_arc",
+      "type": "threejs",
+      "category": "beam"
+    },
+    {
+      "id": "venom_stream",
+      "type": "threejs",
+      "category": "beam"
+    },
+    {
+      "id": "arcane_matrix",
+      "type": "threejs",
+      "category": "area"
+    },
+    {
+      "id": "binding_curse",
+      "type": "threejs",
+      "category": "area"
+    },
+    {
+      "id": "black_hole",
+      "type": "threejs",
+      "category": "area"
+    },
+    {
+      "id": "burning_ground",
+      "type": "threejs",
+      "category": "area"
+    },
+    {
+      "id": "dark_gravity_sphere",
+      "type": "threejs",
+      "category": "area"
+    },
+    {
+      "id": "darkchain_detonation",
+      "type": "threejs",
+      "category": "area"
+    },
+    {
+      "id": "frost_field",
+      "type": "threejs",
+      "category": "area"
+    },
+    {
+      "id": "ground_freeze_study",
+      "type": "threejs",
+      "category": "area"
+    },
+    {
+      "id": "healing_field",
+      "type": "threejs",
+      "category": "area"
+    },
+    {
+      "id": "ice_pillar_skill",
+      "type": "threejs",
+      "category": "area"
+    },
+    {
+      "id": "quicksand_seal",
+      "type": "threejs",
+      "category": "area"
+    },
+    {
+      "id": "rainbow_black_hole",
+      "type": "threejs",
+      "category": "area"
+    },
+    {
+      "id": "rainbow_flame",
+      "type": "threejs",
+      "category": "area"
+    },
+    {
+      "id": "spell_indicator_circle",
+      "type": "threejs",
+      "category": "area"
+    },
+    {
+      "id": "spell_indicator_rectangle",
+      "type": "threejs",
+      "category": "area"
+    },
+    {
+      "id": "spell_indicator_sector",
+      "type": "threejs",
+      "category": "area"
+    },
+    {
+      "id": "thorn_crown",
+      "type": "threejs",
+      "category": "area"
+    },
+    {
+      "id": "venom_pool",
+      "type": "threejs",
+      "category": "area"
+    },
+    {
+      "id": "verdant_restoration",
+      "type": "threejs",
+      "category": "area"
+    },
+    {
+      "id": "astral_convergence",
+      "type": "threejs",
+      "category": "burst"
+    },
+    {
+      "id": "billowing_airburst",
+      "type": "threejs",
+      "category": "burst"
+    },
+    {
+      "id": "comic_ink_arcs",
+      "type": "threejs",
+      "category": "burst"
+    },
+    {
+      "id": "dark_lightning",
+      "type": "threejs",
+      "category": "burst"
+    },
+    {
+      "id": "dark_pillar_burst",
+      "type": "threejs",
+      "category": "burst"
+    },
+    {
+      "id": "energy_burst",
+      "type": "threejs",
+      "category": "burst"
+    },
+    {
+      "id": "fire_explosion",
+      "type": "threejs",
+      "category": "burst"
+    },
+    {
+      "id": "fireworks_bloom",
+      "type": "threejs",
+      "category": "burst"
+    },
+    {
+      "id": "flame_surge",
+      "type": "threejs",
+      "category": "burst"
+    },
+    {
+      "id": "hellfire_pillar",
+      "type": "threejs",
+      "category": "burst"
+    },
+    {
+      "id": "ice_shatter",
+      "type": "threejs",
+      "category": "burst"
+    },
+    {
+      "id": "magma_fissure",
+      "type": "threejs",
+      "category": "burst"
+    },
+    {
+      "id": "revival_bloom",
+      "type": "threejs",
+      "category": "burst"
+    },
+    {
+      "id": "rolling_fireburst",
+      "type": "threejs",
+      "category": "burst"
+    },
+    {
+      "id": "shockwave",
+      "type": "threejs",
+      "category": "burst"
+    },
+    {
+      "id": "starblade_explosion",
+      "type": "threejs",
+      "category": "burst"
+    },
+    {
+      "id": "stellar_explosion",
+      "type": "threejs",
+      "category": "burst"
+    },
+    {
+      "id": "thunder_strike",
+      "type": "threejs",
+      "category": "burst"
+    },
+    {
+      "id": "tidal_surge",
+      "type": "threejs",
+      "category": "burst"
+    },
+    {
+      "id": "dust_devil",
+      "type": "threejs",
+      "category": "vortex"
+    },
+    {
+      "id": "energy_vortex",
+      "type": "threejs",
+      "category": "vortex"
+    },
+    {
+      "id": "fire_vortex",
+      "type": "threejs",
+      "category": "vortex"
+    },
+    {
+      "id": "lightning_fire_tornado",
+      "type": "threejs",
+      "category": "vortex"
+    },
+    {
+      "id": "wind_vortex",
+      "type": "threejs",
+      "category": "vortex"
+    },
+    {
+      "id": "ground_fog",
+      "type": "threejs",
+      "category": "smoke"
+    },
+    {
+      "id": "interactive_ground_fog",
+      "type": "threejs",
+      "category": "smoke"
+    },
+    {
+      "id": "smoke_column",
+      "type": "threejs",
+      "category": "smoke"
+    },
+    {
+      "id": "smoke_puff",
+      "type": "threejs",
+      "category": "smoke"
+    },
+    {
+      "id": "steam_jet",
+      "type": "threejs",
+      "category": "smoke"
+    },
+    {
+      "id": "aegis_weave",
+      "type": "threejs",
+      "category": "shield"
+    },
+    {
+      "id": "anime_flame_shield",
+      "type": "threejs",
+      "category": "shield"
+    },
+    {
+      "id": "ice_shield_study",
+      "type": "threejs",
+      "category": "shield"
+    },
+    {
+      "id": "magic_barrier",
+      "type": "threejs",
+      "category": "shield"
+    },
+    {
+      "id": "prism_guard",
+      "type": "threejs",
+      "category": "shield"
+    },
+    {
+      "id": "prism_parry",
+      "type": "threejs",
+      "category": "shield"
+    },
+    {
+      "id": "astral_gate",
+      "type": "threejs",
+      "category": "portal"
+    },
+    {
+      "id": "azure_sweep",
+      "type": "threejs",
+      "category": "slash"
+    },
+    {
+      "id": "dimensional_rend",
+      "type": "threejs",
+      "category": "slash"
+    },
+    {
+      "id": "energy_blade_flying_slash",
+      "type": "threejs",
+      "category": "slash"
+    },
+    {
+      "id": "energy_sword_wave",
+      "type": "threejs",
+      "category": "slash"
+    },
+    {
+      "id": "spatial_smear",
+      "type": "threejs",
+      "category": "slash"
+    },
+    {
+      "id": "spatial_sweep",
+      "type": "threejs",
+      "category": "slash"
+    },
+    {
+      "id": "thousand_slashes",
+      "type": "threejs",
+      "category": "slash"
+    },
+    {
+      "id": "weapon_smear",
+      "type": "threejs",
+      "category": "slash"
+    },
+    {
+      "id": "arcane_arrow_rain",
+      "type": "threejs",
+      "category": "descent"
+    },
+    {
+      "id": "celestial_arrow_rain",
+      "type": "threejs",
+      "category": "descent"
+    },
+    {
+      "id": "colorful_big_explosion",
+      "type": "threejs",
+      "category": "descent"
+    },
+    {
+      "id": "doomsday_meteor",
+      "type": "threejs",
+      "category": "descent"
+    },
+    {
+      "id": "fire_god_sword",
+      "type": "threejs",
+      "category": "descent"
+    },
+    {
+      "id": "five_thunder_lances",
+      "type": "threejs",
+      "category": "descent"
+    },
+    {
+      "id": "frost_lance_rain",
+      "type": "threejs",
+      "category": "descent"
+    },
+    {
+      "id": "golden_chain_rain",
+      "type": "threejs",
+      "category": "descent"
+    },
+    {
+      "id": "hyperdimensional_meteor_arrow",
+      "type": "threejs",
+      "category": "descent"
+    },
+    {
+      "id": "meteor_strike",
+      "type": "threejs",
+      "category": "descent"
+    },
+    {
+      "id": "precision_sword_rain",
+      "type": "threejs",
+      "category": "descent"
+    },
+    {
+      "id": "sacred_relic_descent",
+      "type": "threejs",
+      "category": "descent"
+    },
+    {
+      "id": "painterly_grass",
+      "type": "threejs",
+      "category": "environment"
+    },
+    {
+      "id": "thunderstorm",
+      "type": "threejs",
+      "category": "environment"
+    },
+    {
+      "id": "watercolor_rose",
+      "type": "threejs",
+      "category": "environment"
+    },
+    {
+      "id": "impact_frame_2",
+      "type": "threejs",
+      "category": "impact"
     }
   ],
   "images": {
@@ -109,17 +1049,100 @@
       "circle",
       "bubble"
     ],
-    "textures": [
-      "energy"
-    ],
-    "gradients": [
-      "warm"
-    ],
-    "masks": [
-      "circle"
-    ],
+    "textures": [],
+    "gradients": [],
+    "masks": [],
     "flipbooks": [
-      "explosion"
+      "dark_projectile_01",
+      "dark_projectile_02",
+      "dark_projectile_03",
+      "fire_projectile_01",
+      "fire_projectile_02",
+      "fire_projectile_03",
+      "ice_projectile_01",
+      "ice_projectile_02",
+      "ice_projectile_03",
+      "poison_projectile_01",
+      "poison_projectile_02",
+      "poison_projectile_03",
+      "dark_impact_01",
+      "dark_impact_02",
+      "dark_impact_03",
+      "fire_impact_01",
+      "fire_impact_02",
+      "fire_impact_03",
+      "ice_impact_01",
+      "ice_impact_02",
+      "ice_impact_03",
+      "light_impact_01",
+      "light_impact_02",
+      "light_impact_03",
+      "poison_impact_01",
+      "poison_impact_02",
+      "poison_impact_03",
+      "rock_impact_01",
+      "rock_impact_02",
+      "rock_impact_03",
+      "thunder_impact_01",
+      "thunder_impact_02",
+      "thunder_impact_03",
+      "water_impact_01",
+      "water_impact_02",
+      "water_impact_03",
+      "wind_impact_01",
+      "wind_impact_02",
+      "wind_impact_03",
+      "light_column_01",
+      "light_column_02",
+      "light_column_03",
+      "rock_column_01",
+      "rock_column_02",
+      "rock_column_03",
+      "water_column_01",
+      "water_column_02",
+      "water_column_03",
+      "wind_vortex_01",
+      "wind_vortex_02",
+      "wind_vortex_03",
+      "thunder_strike_01",
+      "thunder_strike_02",
+      "thunder_strike_03",
+      "dark_aura_01",
+      "fire_aura_01",
+      "ice_aura_01",
+      "light_aura_01",
+      "poison_aura_01",
+      "rock_aura_01",
+      "thunder_aura_01",
+      "water_aura_01",
+      "wind_aura_01",
+      "dark_charge_01",
+      "fire_charge_01",
+      "ice_charge_01",
+      "light_charge_01",
+      "poison_charge_01",
+      "rock_charge_01",
+      "thunder_charge_01",
+      "water_charge_01",
+      "wind_charge_01",
+      "dark_shield_01",
+      "fire_shield_01",
+      "ice_shield_01",
+      "light_shield_01",
+      "poison_shield_01",
+      "rock_shield_01",
+      "thunder_shield_01",
+      "water_shield_01",
+      "wind_shield_01",
+      "dark_slash_01",
+      "fire_slash_01",
+      "ice_slash_01",
+      "light_slash_01",
+      "poison_slash_01",
+      "rock_slash_01",
+      "thunder_slash_01",
+      "water_slash_01",
+      "wind_slash_01"
     ]
   }
 }

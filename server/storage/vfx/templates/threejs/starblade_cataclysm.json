@@ -1,0 +1,101 @@
+{
+  "id": "starblade_cataclysm",
+  "name": "starblade_cataclysm",
+  "type": "threejs",
+  "category": "beam",
+  "space": "range",
+  "images": {},
+  "parameters": [
+    {
+      "name": "duration",
+      "label": "duration",
+      "control": "duration",
+      "default": 21000,
+      "min": 100,
+      "max": 60000,
+      "unit": "ms",
+      "map": "duration"
+    },
+    {
+      "name": "count",
+      "label": "count",
+      "control": "number",
+      "default": 0.5,
+      "min": 0.125,
+      "max": 1,
+      "unit": "",
+      "map": "count"
+    },
+    {
+      "name": "color",
+      "label": "color",
+      "control": "color",
+      "default": {
+        "r": 1,
+        "g": 0.8274509803921568,
+        "b": 0.35294117647058826,
+        "a": 1
+      },
+      "map": "color"
+    },
+    {
+      "name": "size",
+      "label": "size",
+      "control": "number",
+      "default": 0.277,
+      "min": 0.069,
+      "max": 1.108,
+      "unit": "m",
+      "map": "size"
+    },
+    {
+      "name": "speed",
+      "label": "speed",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "speed"
+    },
+    {
+      "name": "detail",
+      "label": "detail",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "detail"
+    },
+    {
+      "name": "swordColor",
+      "label": "swordColor",
+      "control": "color",
+      "default": {
+        "r": 1,
+        "g": 0.8313725490196079,
+        "b": 0.396078431372549,
+        "a": 1
+      },
+      "map": "swordColor"
+    },
+    {
+      "name": "swordSize",
+      "label": "swordSize",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "swordSize"
+    }
+  ],
+  "duration": 21000,
+  "license": "MIT",
+  "source": "00GameDevs",
+  "version": 1,
+  "config": {
+    "effect": "starblade_cataclysm"
+  }
+}

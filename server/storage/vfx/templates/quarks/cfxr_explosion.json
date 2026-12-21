@@ -2,7 +2,8 @@
   "id": "cfxr_explosion",
   "name": "cfxr_explosion",
   "type": "quarks",
-  "category": "explosion",
+  "category": "burst",
+  "space": "range",
   "images": {
     "stretch": {
       "kind": "particles",
@@ -36,11 +37,11 @@
       "label": "size",
       "control": "pair",
       "default": [
-        0.1,
-        0.2
+        0.548,
+        1.096
       ],
-      "min": 0.001,
-      "max": 1,
+      "min": 0.005,
+      "max": 5.479,
       "unit": "m",
       "map": "startSize"
     },
@@ -75,10 +76,10 @@
       "label": "range",
       "control": "range",
       "default": {
-        "radius": 0.1
+        "radius": 0.548
       },
-      "min": 0.01,
-      "max": 8,
+      "min": 0.055,
+      "max": 43.836,
       "unit": "m",
       "map": "shape.radius"
     },
@@ -1905,7 +1906,7 @@
                 "duration": 0.1,
                 "shape": {
                   "type": "sphere",
-                  "radius": 0.1,
+                  "radius": 0.548,
                   "arc": 6.283185307179586,
                   "thickness": 1
                 },
@@ -1925,7 +1926,7 @@
                 },
                 "startSize": {
                   "type": "ConstantValue",
-                  "value": 0.012
+                  "value": 0.066
                 },
                 "startColor": {
                   "type": "ConstantColor",
@@ -2114,7 +2115,7 @@
                 "duration": 2.5,
                 "shape": {
                   "type": "sphere",
-                  "radius": 0.000005,
+                  "radius": 0,
                   "arc": 6.283185307179586,
                   "thickness": 0
                 },
@@ -2133,7 +2134,7 @@
                 },
                 "startSize": {
                   "type": "ConstantValue",
-                  "value": 0.15000000000000002
+                  "value": 0.822
                 },
                 "startColor": {
                   "type": "ConstantColor",
@@ -2331,7 +2332,7 @@
                 "duration": 0.1,
                 "shape": {
                   "type": "sphere",
-                  "radius": 0.1,
+                  "radius": 0.548,
                   "arc": 6.283185307179586,
                   "thickness": 1
                 },
@@ -2351,7 +2352,7 @@
                 },
                 "startSize": {
                   "type": "ConstantValue",
-                  "value": 0.012
+                  "value": 0.066
                 },
                 "startColor": {
                   "type": "ConstantColor",
@@ -2524,7 +2525,7 @@
                 "duration": 0.2,
                 "shape": {
                   "type": "sphere",
-                  "radius": 0.000005,
+                  "radius": 0,
                   "arc": 6.283185307179586,
                   "thickness": 0
                 },
@@ -2546,8 +2547,8 @@
                 },
                 "startSize": {
                   "type": "IntervalValue",
-                  "a": 0.1,
-                  "b": 0.2
+                  "a": 0.548,
+                  "b": 1.096
                 },
                 "startColor": {
                   "type": "ConstantColor",
@@ -2762,7 +2763,7 @@
                 "duration": 1,
                 "shape": {
                   "type": "cone",
-                  "radius": 0.05,
+                  "radius": 0.274,
                   "arc": 6.283185307179586,
                   "thickness": 1,
                   "angle": 0.4363323129985824
@@ -2781,7 +2782,7 @@
                 },
                 "startSize": {
                   "type": "ConstantValue",
-                  "value": 0.125
+                  "value": 0.685
                 },
                 "startColor": {
                   "type": "ConstantColor",
@@ -2975,7 +2976,7 @@
             "duration": 2.5,
             "shape": {
               "type": "sphere",
-              "radius": 0.000005,
+              "radius": 0,
               "arc": 6.283185307179586,
               "thickness": 0
             },
@@ -2995,7 +2996,7 @@
             },
             "startSize": {
               "type": "ConstantValue",
-              "value": 0.25
+              "value": 1.37
             },
             "startColor": {
               "type": "ConstantColor",

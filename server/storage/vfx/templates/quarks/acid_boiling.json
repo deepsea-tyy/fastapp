@@ -2,7 +2,8 @@
   "id": "acid_boiling",
   "name": "acid_boiling",
   "type": "quarks",
-  "category": "water",
+  "category": "liquid",
+  "space": "range",
   "images": {
     "sprite": {
       "kind": "particles",
@@ -29,11 +30,11 @@
       "label": "size",
       "control": "pair",
       "default": [
-        0.112,
-        0.168
+        0.36,
+        0.539
       ],
-      "min": 0.001,
-      "max": 1,
+      "min": 0.003,
+      "max": 3.21,
       "unit": "m",
       "map": "startSize"
     },
@@ -68,10 +69,10 @@
       "label": "range",
       "control": "range",
       "default": {
-        "radius": 0.42
+        "radius": 1.348
       },
-      "min": 0.01,
-      "max": 8,
+      "min": 0.032,
+      "max": 25.682,
       "unit": "m",
       "map": "shape.radius"
     },
@@ -289,7 +290,7 @@
                 "duration": 5,
                 "shape": {
                   "type": "sphere",
-                  "radius": 0.05600000000000001,
+                  "radius": 0.18,
                   "arc": 6.283185307179586,
                   "thickness": 1
                 },
@@ -309,8 +310,8 @@
                 },
                 "startSize": {
                   "type": "IntervalValue",
-                  "a": 0.012,
-                  "b": 0.014000000000000002
+                  "a": 0.039,
+                  "b": 0.045
                 },
                 "startColor": {
                   "type": "ConstantColor",
@@ -457,7 +458,7 @@
                 "duration": 1,
                 "shape": {
                   "type": "cone",
-                  "radius": 0.28,
+                  "radius": 0.899,
                   "arc": 6.283185307179586,
                   "thickness": 1,
                   "angle": 0.08726646259971647
@@ -478,7 +479,7 @@
                 },
                 "startSize": {
                   "type": "ConstantValue",
-                  "value": 0.012
+                  "value": 0.039
                 },
                 "startColor": {
                   "type": "ConstantColor",
@@ -664,7 +665,7 @@
             "duration": 5,
             "shape": {
               "type": "circle",
-              "radius": 0.42000000000000004,
+              "radius": 1.348,
               "arc": 6.283185307179586,
               "thickness": 1
             },
@@ -683,8 +684,8 @@
             },
             "startSize": {
               "type": "IntervalValue",
-              "a": 0.11200000000000002,
-              "b": 0.168
+              "a": 0.36,
+              "b": 0.539
             },
             "startColor": {
               "type": "ConstantColor",

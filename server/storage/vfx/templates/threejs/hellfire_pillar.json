@@ -1,0 +1,54 @@
+{
+  "id": "hellfire_pillar",
+  "name": "hellfire_pillar",
+  "type": "threejs",
+  "category": "burst",
+  "space": "range",
+  "images": {},
+  "parameters": [
+    {
+      "name": "duration",
+      "label": "duration",
+      "control": "duration",
+      "default": 4200,
+      "min": 100,
+      "max": 60000,
+      "unit": "ms",
+      "map": "duration"
+    },
+    {
+      "name": "size",
+      "label": "size",
+      "control": "number",
+      "default": 0.153,
+      "min": 0.038,
+      "max": 0.612,
+      "unit": "m",
+      "map": "size"
+    },
+    {
+      "name": "theme",
+      "label": "theme",
+      "control": "text",
+      "default": "hellfire",
+      "map": "theme"
+    },
+    {
+      "name": "speed",
+      "label": "speed",
+      "control": "number",
+      "default": 1,
+      "min": 0.25,
+      "max": 2,
+      "unit": "",
+      "map": "speed"
+    }
+  ],
+  "duration": 4200,
+  "license": "MIT",
+  "source": "00GameDevs",
+  "version": 1,
+  "config": {
+    "effect": "hellfire_pillar"
+  }
+}
