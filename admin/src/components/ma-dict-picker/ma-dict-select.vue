@@ -1,5 +1,7 @@
 
 <script setup lang="ts">
+import { nextTick, ref } from 'vue'
+import type { ElSelect } from 'element-plus'
 import type { Dictionary } from '#/global'
 import { useI18nGlobal } from '@/utils/i18n.ts'
 import { isFunction } from 'radash'
@@ -48,10 +50,16 @@ const translatedOptions = computed(() => {
 })
 
 const model = defineModel<any>()
+
+/** 选中后主动失焦 */
+const selectRef = ref<InstanceType<typeof ElSelect>>()
+function onChange() {
+  void nextTick(() => selectRef.value?.blur())
+}
 </script>
 
 <template>
-  <el-select v-model="model" v-bind="$attrs">
+  <el-select ref="selectRef" v-model="model" v-bind="$attrs" @change="onChange">
     <!-- 默认插槽 -->
     <slot name="default">
       <template v-if="translatedOptions.length">
