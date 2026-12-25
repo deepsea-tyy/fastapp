@@ -1,0 +1,295 @@
+{
+  "id": "wawa_pulse_sparks",
+  "name": "wawa_pulse_sparks",
+  "type": "quarks",
+  "category": "jet",
+  "space": "range",
+  "images": {
+    "sprite": {
+      "kind": "particles",
+      "path": "images/quarks/particles/wawa_flame_01.png"
+    }
+  },
+  "parameters": [
+    {
+      "name": "count",
+      "label": "count",
+      "control": "number",
+      "default": 500,
+      "min": 0,
+      "max": 3000,
+      "unit": "",
+      "map": "emissionOverTime"
+    },
+    {
+      "name": "size",
+      "label": "size",
+      "control": "pair",
+      "default": [
+        0.04,
+        0.1
+      ],
+      "min": 0.001,
+      "max": 4,
+      "unit": "m",
+      "map": "startSize"
+    },
+    {
+      "name": "speed",
+      "label": "speed",
+      "control": "pair",
+      "default": [
+        0.3,
+        3.0
+      ],
+      "min": 0,
+      "max": 20,
+      "unit": "",
+      "map": "startSpeed"
+    },
+    {
+      "name": "life",
+      "label": "life",
+      "control": "pair",
+      "default": [
+        500,
+        2000
+      ],
+      "min": 50,
+      "max": 20000,
+      "unit": "ms",
+      "map": "startLife"
+    },
+    {
+      "name": "range",
+      "label": "range",
+      "control": "range",
+      "default": {
+        "radius": 0.03
+      },
+      "min": 0.003,
+      "max": 30,
+      "unit": "m",
+      "map": "shape.radius"
+    },
+    {
+      "name": "color",
+      "label": "color",
+      "control": "color",
+      "default": {
+        "r": 1,
+        "g": 1,
+        "b": 1,
+        "a": 1
+      },
+      "min": 0,
+      "max": 1,
+      "unit": "",
+      "map": "startColor"
+    },
+    {
+      "name": "spread",
+      "label": "spread",
+      "control": "number",
+      "default": 1,
+      "min": 0,
+      "max": 1,
+      "unit": "",
+      "map": "shape.arc"
+    },
+    {
+      "name": "duration",
+      "label": "duration",
+      "control": "duration",
+      "default": 1000,
+      "min": 100,
+      "max": 60000,
+      "unit": "ms",
+      "map": "duration"
+    },
+    {
+      "name": "alphaOverLife",
+      "label": "alphaOverLife",
+      "control": "pair",
+      "default": [
+        1,
+        0.3
+      ],
+      "min": 0,
+      "max": 1,
+      "unit": "",
+      "map": "ColorOverLife.alpha"
+    },
+    {
+      "name": "sizeOverLife",
+      "label": "sizeOverLife",
+      "control": "pair",
+      "default": [
+        0.6,
+        1
+      ],
+      "min": 0,
+      "max": 2,
+      "unit": "",
+      "map": "SizeOverLife"
+    }
+  ],
+  "duration": 1000,
+  "license": "MIT",
+  "source": "wawa-vfx/examples/three/src/vfx-example.js",
+  "version": 1,
+  "multilayer": false,
+  "emitter_euler": null,
+  "config": {
+    "autoDestroy": false,
+    "prewarm": false,
+    "onlyUsedByOther": false,
+    "startRotation": {
+      "type": "ConstantValue",
+      "value": 0
+    },
+    "emissionOverDistance": {
+      "type": "ConstantValue",
+      "value": 0
+    },
+    "startTileIndex": {
+      "type": "ConstantValue",
+      "value": 0
+    },
+    "uTileCount": 1,
+    "vTileCount": 1,
+    "blendTiles": false,
+    "softParticles": false,
+    "softNearFade": 0,
+    "softFarFade": 1,
+    "renderOrder": 0,
+    "worldSpace": true,
+    "emissionBursts": [],
+    "rendererEmitterSettings": {},
+    "looping": true,
+    "duration": 1,
+    "shape": {
+      "type": "sphere",
+      "radius": 0.03,
+      "arc": 6.283185307179586,
+      "thickness": 1,
+      "angle": 0,
+      "mode": 0,
+      "spread": 0,
+      "speed": {
+        "type": "ConstantValue",
+        "value": 1
+      }
+    },
+    "startLife": {
+      "type": "IntervalValue",
+      "a": 0.5,
+      "b": 2.0
+    },
+    "startSpeed": {
+      "type": "IntervalValue",
+      "a": 0.3,
+      "b": 3.0
+    },
+    "startSize": {
+      "type": "IntervalValue",
+      "a": 0.04,
+      "b": 0.1
+    },
+    "startColor": {
+      "type": "ConstantColor",
+      "color": {
+        "r": 1,
+        "g": 1,
+        "b": 1,
+        "a": 1
+      }
+    },
+    "emissionOverTime": {
+      "type": "ConstantValue",
+      "value": 500
+    },
+    "renderMode": 0,
+    "behaviors": [
+      {
+        "type": "ApplyForce",
+        "direction": [
+          0,
+          -1,
+          0
+        ],
+        "magnitude": {
+          "type": "ConstantValue",
+          "value": 2.94
+        }
+      },
+      {
+        "type": "ColorOverLife",
+        "color": {
+          "type": "Gradient",
+          "color": {
+            "type": "CLinearFunction",
+            "subType": "Color",
+            "keys": [
+              {
+                "value": {
+                  "r": 1.0,
+                  "g": 0.502,
+                  "b": 0.0
+                },
+                "pos": 0
+              },
+              {
+                "value": {
+                  "r": 1.0,
+                  "g": 1.0,
+                  "b": 1.0
+                },
+                "pos": 0.5
+              },
+              {
+                "value": {
+                  "r": 1.0,
+                  "g": 0.7529,
+                  "b": 0.7961
+                },
+                "pos": 1
+              }
+            ]
+          },
+          "alpha": {
+            "type": "CLinearFunction",
+            "subType": "Number",
+            "keys": [
+              {
+                "value": 1,
+                "pos": 0
+              },
+              {
+                "value": 0.3,
+                "pos": 1
+              }
+            ]
+          }
+        }
+      },
+      {
+        "type": "SizeOverLife",
+        "size": {
+          "type": "PiecewiseBezier",
+          "functions": [
+            {
+              "function": {
+                "p0": 0.6,
+                "p1": 0.66,
+                "p2": 0.86,
+                "p3": 1
+              },
+              "start": 0
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

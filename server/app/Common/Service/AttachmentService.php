@@ -133,7 +133,7 @@ final class AttachmentService extends IService
     public function findByHash(string $hash): ?Attachment
     {
         $hash = strtolower(trim($hash));
-        if ($hash === '') {
+        if (!$hash) {
             return null;
         }
 
@@ -221,7 +221,7 @@ final class AttachmentService extends IService
         if ($assetType) {
             $update['asset_type'] = $assetType;
         }
-        if ($source !== null) {
+        if ($source) {
             $update['source'] = $source;
         }
         $this->repository->updateById($att->id, $update);

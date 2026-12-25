@@ -22,6 +22,8 @@ final class ExtensionJobRunner
 
     /**
      * @param  array<string, mixed>  $body  SchedulerBody::extension(...)
+     * @param  callable(array<string, mixed>): void|null  $onStatus
+     * @param  callable(): bool|null  $shouldCancel
      * @return array<string, mixed>
      */
     public function pollUntilDone(
@@ -29,9 +31,14 @@ final class ExtensionJobRunner
         string $path,
         array $body,
         string $jobId,
+        ?callable $onStatus = null,
+        ?callable $shouldCancel = null,
     ): array {
         if (! $jobId) {
             throw new \InvalidArgumentException(trans('support.error.job_id_required'));
+        }
+        if ($shouldCancel && $shouldCancel()) {
+            throw new StoryStudioError(StoryStudioError::JobCancelled);
         }
 
         $body['job_id'] = $jobId;
@@ -46,9 +53,15 @@ final class ExtensionJobRunner
         if ($this->isTerminalStatus($initial)) {
             return $this->finishStatus($initial);
         }
+        if ($onStatus) {
+            $onStatus($initial);
+        }
 
         $deadline = microtime(true) + self::POLL_MAX_WAIT_SEC;
         while (microtime(true) < $deadline) {
+            if ($shouldCancel && $shouldCancel()) {
+                throw new StoryStudioError(StoryStudioError::JobCancelled);
+            }
             $status = $this->gateway->ensure(
                 $capability,
                 'GET',
@@ -58,6 +71,9 @@ final class ExtensionJobRunner
             );
             if ($this->isTerminalStatus($status)) {
                 return $this->finishStatus($status);
+            }
+            if ($onStatus) {
+                $onStatus($status);
             }
             Coroutine::sleep(self::POLL_INTERVAL_SEC);
         }
