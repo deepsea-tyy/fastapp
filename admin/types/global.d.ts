@@ -20,7 +20,7 @@ interface Dictionary {
   i18n?: string
   color?: string
   disabled?: boolean
-  options?: Dictionary[]
+  children?: Dictionary[]
 }
 
 interface PageList<T> {

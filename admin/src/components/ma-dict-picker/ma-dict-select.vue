@@ -35,11 +35,11 @@ const translatedOptions = computed(() => {
   if (!list) return []
   return list.map(item => {
     const label = item.i18n ? t(item.i18n) : item.label
-    if (item.options) {
+    if (item.children) {
       return {
         ...item,
         _label: label,
-        options: item.options.map(sub => ({
+        children: item.children.map(sub => ({
           ...sub,
           _label: sub.i18n ? t(sub.i18n) : sub.label,
         })),
@@ -66,12 +66,12 @@ function onChange() {
         <template v-for="item in translatedOptions" :key="item.value ?? item.label">
           <!-- 分组选项 -->
           <el-option-group
-            v-if="item.options"
+            v-if="item.children"
             :label="item._label"
             :disabled="item.disabled"
           >
             <el-option
-              v-for="sub in item.options"
+              v-for="sub in item.children"
               :key="sub.value"
               :value="sub.value"
               :label="sub._label"
