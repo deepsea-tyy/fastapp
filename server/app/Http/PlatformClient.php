@@ -13,7 +13,7 @@ use App\Model\User;
 use Hyperf\Guzzle\ClientFactory;
 
 /**
- * 桌面转发：调用方传入同路径，打到 PLATFORM_URL。说明只认 code/02-后端架构.md §九。
+ * 桌面转发：调用方传入同路径，打到 PLATFORM_URL。说明只认 code/architecture/02-后端架构.md §九。
  */
 final class PlatformClient
 {

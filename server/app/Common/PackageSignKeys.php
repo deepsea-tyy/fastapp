@@ -7,7 +7,7 @@ namespace App\Common;
 use App\Exception\BusinessException;
 
 /**
- * 全局签钥（说明只认 code/02-后端架构.md）。
+ * 全局签钥（说明只认 code/architecture/02-后端架构.md）。
  * Ed25519 签验 ⊥ Box 封包解包，互不穿插；Box 内正常 / 调试通道分流，算法不混写。
  */
 final class PackageSignKeys
