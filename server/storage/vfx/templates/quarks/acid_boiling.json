@@ -392,8 +392,7 @@
                       ]
                     }
                   }
-                ],
-                "worldSpace": true
+                ]
               }
             }
           ]
@@ -628,8 +627,7 @@
                     },
                     "dampen": 0.2
                   }
-                ],
-                "worldSpace": true
+                ]
               }
             }
           ]
@@ -758,8 +756,7 @@
                 "mode": 0,
                 "emitProbability": 1
               }
-            ],
-            "worldSpace": true
+            ]
           }
         }
       ]

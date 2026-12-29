@@ -709,8 +709,7 @@
                     },
                     "dampen": 0.3
                   }
-                ],
-                "worldSpace": true
+                ]
               }
             }
           ]
@@ -1035,8 +1034,7 @@
                     },
                     "dampen": 0.15
                   }
-                ],
-                "worldSpace": true
+                ]
               }
             }
           ]
@@ -1261,8 +1259,7 @@
                     },
                     "dampen": 0.15
                   }
-                ],
-                "worldSpace": true
+                ]
               }
             }
           ]
@@ -1502,8 +1499,7 @@
                     },
                     "dampen": 0.25
                   }
-                ],
-                "worldSpace": true
+                ]
               }
             }
           ]
@@ -1706,8 +1702,7 @@
                       }
                     }
                   }
-                ],
-                "worldSpace": true
+                ]
               }
             }
           ]
@@ -1955,8 +1950,7 @@
                     },
                     "dampen": 0.09
                   }
-                ],
-                "worldSpace": true
+                ]
               }
             }
           ]
@@ -2232,8 +2226,7 @@
                         },
                         "dampen": 0.05
                       }
-                    ],
-                    "worldSpace": true
+                    ]
                   }
                 }
               ]
@@ -2447,8 +2440,7 @@
                     "mode": 1,
                     "emitProbability": 1
                   }
-                ],
-                "worldSpace": true
+                ]
               }
             }
           ]
@@ -2645,8 +2637,7 @@
                 },
                 "dampen": 0.09
               }
-            ],
-            "worldSpace": true
+            ]
           }
         }
       ]

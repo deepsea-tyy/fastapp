@@ -162,7 +162,6 @@
     "softNearFade": 0,
     "softFarFade": 1,
     "renderOrder": 0,
-    "worldSpace": true,
     "emissionBursts": [
       {
         "time": 0,

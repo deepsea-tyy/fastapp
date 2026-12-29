@@ -1,4 +1,8 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { createRequire } from 'node:module'
 import type { Theme } from 'unocss/preset-uno'
+import { loadEnv } from 'vite'
 import {
   defineConfig,
   presetAttributify,
@@ -9,6 +13,17 @@ import {
   transformerDirectives,
   transformerVariantGroup,
 } from 'unocss'
+
+const require = createRequire(import.meta.url)
+const jsonDir = path.dirname(require.resolve('@iconify/json/json/mdi.json'))
+const localCollections = Object.fromEntries(
+  fs.readdirSync(jsonDir).filter(f => f.endsWith('.json')).map((f) => {
+    const prefix = f.slice(0, -5)
+    return [prefix, () => require(path.join(jsonDir, f))]
+  }),
+)
+const env = loadEnv(process.env.NODE_ENV == 'production' ? 'production' : 'development', process.cwd())
+const useLocalIcon = env.VITE_APP_ICON_LOCAL == 'true'
 
 export default defineConfig<Theme>({
   content: {
@@ -29,6 +44,7 @@ export default defineConfig<Theme>({
     presetUno(),
     presetAttributify(),
     presetIcons({
+      collections: useLocalIcon ? localCollections : undefined,
       extraProperties: {
         'display': 'inline-block',
         'vertical-align': 'middle',

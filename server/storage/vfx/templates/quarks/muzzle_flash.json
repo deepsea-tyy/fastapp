@@ -220,7 +220,6 @@
             "softNearFade": 0,
             "softFarFade": 1,
             "renderOrder": 0,
-            "worldSpace": false,
             "emissionBursts": [
               {
                 "time": 0,
@@ -340,7 +339,6 @@
             "softNearFade": 0,
             "softFarFade": 1,
             "renderOrder": 2,
-            "worldSpace": false,
             "emissionBursts": [
               {
                 "time": 0,
@@ -496,7 +494,6 @@
             "softNearFade": 0,
             "softFarFade": 1,
             "renderOrder": 2,
-            "worldSpace": false,
             "emissionBursts": [
               {
                 "time": 0,
@@ -653,7 +650,6 @@
             "softNearFade": 0,
             "softFarFade": 1,
             "renderOrder": 2,
-            "worldSpace": false,
             "emissionBursts": [
               {
                 "time": 0,
@@ -793,7 +789,6 @@
             "softNearFade": 0,
             "softFarFade": 1,
             "renderOrder": -2,
-            "worldSpace": true,
             "emissionBursts": [
               {
                 "time": 0,
@@ -951,7 +946,6 @@
             "softNearFade": 0,
             "softFarFade": 1,
             "renderOrder": 1,
-            "worldSpace": true,
             "emissionBursts": [
               {
                 "time": 0,

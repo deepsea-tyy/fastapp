@@ -1,14 +1,45 @@
+import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 import dayjs from 'dayjs'
-import { defineConfig, loadEnv } from 'vite'
+import { lookupCollection } from '@iconify/json'
+import { defineConfig, loadEnv, type PluginOption } from 'vite'
 import pkg from './package.json'
 import createVitePlugins from './vite'
 import { exclude, include } from './vite/optimize'
+import { generateOfflineIcons } from './scripts/gen.icons.mts'
+import iconifyConfig from './src/iconify/index.json'
+
+/** dev 时按需从 @iconify/json 落盘单个集合，避免全量铺开 */
+function createLocalIconPlugin(): PluginOption {
+  return {
+    name: 'iconify-local-on-demand',
+    configureServer(server) {
+      server.middlewares.use(async (req, _res, next) => {
+        const url = req.url ?? ''
+        const base = server.config.base
+        const rel = url.startsWith(base) ? url.slice(base.length) : url
+        const match = rel.match(/^icons\/([a-z0-9-]+)-raw\.json$/)
+        if (!match)
+          return next()
+        const prefix = match[1]
+        if (!iconifyConfig.collections.includes(prefix))
+          return next()
+        const file = path.resolve(process.cwd(), 'public/icons', `${prefix}-raw.json`)
+        if (fs.existsSync(file))
+          return next()
+        await fs.promises.writeFile(file, JSON.stringify(await lookupCollection(prefix)))
+        next()
+      })
+    },
+  }
+}
 
 // https://cn.vite.dev/config/
 export default async ({ mode, command }) => {
   const env = loadEnv(mode, process.cwd())
+  if (env.VITE_APP_ICON_LOCAL == 'true')
+    await generateOfflineIcons(command == 'build')
   function isProduction(): boolean {
     return mode === 'production'
   }
@@ -57,7 +88,10 @@ export default async ({ mode, command }) => {
         lastBuildTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
       }),
     },
-    plugins: createVitePlugins(env, command === 'build'),
+    plugins: [
+      ...createVitePlugins(env, command === 'build'),
+      ...(env.VITE_APP_ICON_LOCAL == 'true' ? [createLocalIconPlugin()] : []),
+    ],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, 'src'),

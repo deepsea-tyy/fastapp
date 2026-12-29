@@ -1,10 +1,16 @@
 
 <script setup lang="ts">
-import { Icon } from '@iconify/vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
+import { ensureCollection } from '@/iconify'
 
 defineOptions({
   name: 'MaSvgIcon',
 })
+
+const localIcon = import.meta.env.VITE_APP_ICON_LOCAL == 'true'
+const Icon = localIcon
+  ? defineAsyncComponent(() => import('@iconify/vue/offline').then(m => m.Icon))
+  : defineAsyncComponent(() => import('@iconify/vue').then(m => m.Icon))
 
 const props = defineProps<{
   name: string
@@ -25,6 +31,25 @@ const outputType = computed(() => {
     return 'svg'
   }
 })
+
+const ready = ref(!localIcon)
+
+watch([() => props.name, outputType], async ([name, type]) => {
+  if (!localIcon)
+    return
+  if (type != 'iconify') {
+    ready.value = true
+    return
+  }
+  ready.value = false
+  const prefix = name.split(':')[0]
+  if (!prefix) {
+    ready.value = true
+    return
+  }
+  await ensureCollection(prefix)
+  ready.value = true
+}, { immediate: true })
 
 const style = computed(() => {
   const transform: string[] = []
@@ -55,7 +80,7 @@ const style = computed(() => {
 
 <template>
   <i class="relative h-[1em] w-[1em] flex-inline items-center justify-center fill-current leading-[1em]" v-bind="$attrs" :class="{ [name]: outputType === 'unocss' }" :style="style">
-    <Icon v-if="outputType === 'iconify'" :icon="name" />
+    <Icon v-if="outputType == 'iconify' && ready" :icon="name" />
     <svg v-else-if="outputType === 'svg'" class="h-[1em] w-[1em]">
       <use :xlink:href="`#icon-${name}`" />
     </svg>

@@ -1741,8 +1741,7 @@
                   "eulerOrder": "XYZ"
                 }
               }
-            ],
-            "worldSpace": true
+            ]
           }
         }
       ]

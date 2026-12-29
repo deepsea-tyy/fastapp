@@ -1,13 +1,13 @@
-
 <script setup lang="ts">
 import type { Ref } from 'vue'
 import { useMagicKeys, useResizeObserver } from '@vueuse/core'
 import { ElDialog } from 'element-plus'
+import { Minus, Plus } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 
 defineOptions({ name: 'MaDialog' })
 
-const props = withDefaults(defineProps<{
+withDefaults(defineProps<{
   showFullscreen?: boolean
 }>(), {
   showFullscreen: true,
@@ -40,6 +40,49 @@ const attrs = useAttrs()
 const { t } = useI18n()
 
 const isOpen = defineModel<boolean>({ default: false })
+const collapsed = ref<boolean>(false)
+const canCollapse = computed(() => attrs.modal == false)
+const miniRef = ref<HTMLElement | null>(null)
+const miniOffset = ref<{ left: number, top: number } | null>(null)
+const miniDrag = ref<{ x: number, y: number, left: number, top: number } | null>(null)
+
+function onMiniPointerDown(ev: PointerEvent) {
+  if (ev.button != 0 || !miniRef.value)
+    return
+  const rect = miniRef.value.getBoundingClientRect()
+  miniDrag.value = { x: ev.clientX, y: ev.clientY, left: rect.left, top: rect.top }
+  miniOffset.value = { left: rect.left, top: rect.top }
+  miniRef.value.setPointerCapture(ev.pointerId)
+}
+
+function onMiniPointerMove(ev: PointerEvent) {
+  const start = miniDrag.value
+  if (!start)
+    return
+  miniOffset.value = {
+    left: start.left + (ev.clientX - start.x),
+    top: start.top + (ev.clientY - start.y),
+  }
+}
+
+function onMiniPointerUp(ev: PointerEvent) {
+  if (!miniDrag.value)
+    return
+  miniDrag.value = null
+  miniRef.value?.releasePointerCapture(ev.pointerId)
+}
+
+function toggleCollapse() {
+  collapsed.value = !collapsed.value
+}
+
+watch(isOpen, (open) => {
+  if (!open) {
+    collapsed.value = false
+    miniOffset.value = null
+    miniDrag.value = null
+  }
+})
 
 function ok() {
   emit('ok', { okLoadingState, attrs })
@@ -91,6 +134,7 @@ onMounted(() => {
     :width="dialogWidth"
     draggable
     v-bind="$attrs"
+    :style="[attrs.style, collapsed ? { display: 'none' } : null]"
   >
     <template #default>
       <div v-loading="$attrs.loading ?? false">
@@ -98,7 +142,7 @@ onMounted(() => {
       </div>
     </template>
     <template #header>
-      <div class="relative flex items-center justify-between">
+      <div class="flex items-center justify-between">
         <div>
           <slot name="header">
             {{ $attrs.title ?? '' }}
@@ -115,6 +159,15 @@ onMounted(() => {
             :size="15"
           />
         </el-link>
+        <button
+          v-if="canCollapse"
+          type="button"
+          class="el-dialog__headerbtn ma-dialog__collapse"
+          :title="t('crud.searchFold')"
+          @click.stop="toggleCollapse"
+        >
+          <el-icon class="el-dialog__close"><Minus /></el-icon>
+        </button>
       </div>
     </template>
     <template #footer>
@@ -130,8 +183,85 @@ onMounted(() => {
       <slot name="footerAfter" />
     </template>
   </ElDialog>
+  <div
+    v-if="collapsed"
+    ref="miniRef"
+    class="ma-dialog__mini"
+    :class="{ 'ma-dialog__mini--moved': miniOffset != null }"
+    :style="miniOffset ? { left: `${miniOffset.left}px`, top: `${miniOffset.top}px` } : null"
+    @pointerdown="onMiniPointerDown"
+    @pointermove="onMiniPointerMove"
+    @pointerup="onMiniPointerUp"
+    @pointercancel="onMiniPointerUp"
+  >
+    <span class="ma-dialog__mini-title">{{ $attrs.title ?? '' }}</span>
+    <button
+      type="button"
+      class="ma-dialog__mini-expand"
+      :title="t('crud.searchUnFold')"
+      @pointerdown.stop
+      @click.stop="toggleCollapse"
+    >
+      <el-icon><Plus /></el-icon>
+    </button>
+  </div>
 </template>
 
 <style scoped lang="scss">
+.ma-dialog__collapse {
+  right: 48px;
+}
 
+.ma-dialog__mini {
+  position: fixed;
+  top: 5vh;
+  left: 50%;
+  z-index: 3000;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 160px;
+  height: 40px;
+  padding: 0 8px 0 16px;
+  box-sizing: border-box;
+  border-radius: var(--el-border-radius-base);
+  background: var(--el-bg-color);
+  box-shadow: var(--el-box-shadow);
+  touch-action: none;
+  cursor: move;
+}
+
+.ma-dialog__mini--moved {
+  transform: none;
+}
+
+.ma-dialog__mini-title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--el-dialog-title-font-size);
+  line-height: var(--el-dialog-font-line-height);
+  color: var(--el-text-color-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ma-dialog__mini-expand {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--el-color-info);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--el-color-primary);
+  }
+}
 </style>

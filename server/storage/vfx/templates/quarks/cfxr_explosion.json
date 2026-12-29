@@ -2049,8 +2049,7 @@
                       "value": 0
                     }
                   }
-                ],
-                "worldSpace": true
+                ]
               },
               "name": "Sparks"
             }
@@ -2266,8 +2265,7 @@
                       "value": 0
                     }
                   }
-                ],
-                "worldSpace": true
+                ]
               },
               "name": "Impact small"
             }
@@ -2459,8 +2457,7 @@
                       "value": 0
                     }
                   }
-                ],
-                "worldSpace": true
+                ]
               },
               "name": "Lines"
             }
@@ -2697,8 +2694,7 @@
                       "value": 0
                     }
                   }
-                ],
-                "worldSpace": true
+                ]
               },
               "name": "Smoke"
             }
@@ -2910,8 +2906,7 @@
                       "value": 0
                     }
                   }
-                ],
-                "worldSpace": true
+                ]
               },
               "name": "Ring"
             }
@@ -3146,8 +3141,7 @@
                   "value": 0
                 }
               }
-            ],
-            "worldSpace": true
+            ]
           },
           "name": "CFXR Explosion 1"
         }
